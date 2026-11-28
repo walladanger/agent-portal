@@ -237,11 +237,11 @@ export function ChatComposer({
         </View>
       </View>
       <OverlaySheet visible={optionsVisible} compact fitContent title={t('chat:options.title')} testID="chat-options" onClose={() => setOptionsVisible(false)}>
-        <View style={{ gap: 10 }}>
+        <View style={{ gap: 10, paddingHorizontal: 12, paddingTop: 4 }}>
           <OptionRow testID="chat-attach-button" icon="paperclip" label={t('chat:composer.attachFiles')} palette={palette} onPress={() => { setOptionsVisible(false); onAttach(); }} />
           <View style={[optionStyles.row, { backgroundColor: palette.surfaceAlt, borderColor: palette.border }]}>
             <MaterialCommunityIcons name="creation-outline" size={22} color={palette.tint} />
-            <Text numberOfLines={1} style={[optionStyles.label, { color: palette.text, flex: 0 }]}>{t('chat:options.model')}</Text>
+            <Text numberOfLines={1} style={[optionStyles.fixedLabel, { color: palette.text }]}>{t('chat:options.model')}</Text>
             <View style={{ flex: 1, minWidth: 0, alignItems: 'flex-end' }}>{modelPicker}</View>
           </View>
           <NativeSelect
@@ -295,5 +295,6 @@ function OptionRow({ icon, iconColor, label, value, onPress, palette, testID, ac
 const optionStyles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, paddingHorizontal: 14, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth },
   label: { flex: 1, fontSize: 16, fontWeight: '600' },
+  fixedLabel: { flexShrink: 0, fontSize: 16, fontWeight: '600' },
   value: { maxWidth: '50%', fontSize: 14 },
 });

@@ -106,7 +106,10 @@ test('OpenCode 2 adds a server project from the shared picker', async ({ page, r
     await page.getByTestId('project-add-button').click();
     await page.getByTestId('project-add-path').fill('/workspace/v2-new-project');
     await page.getByTestId('project-add-submit').click();
-    await expect(page.getByRole('button', { name: /^Open chats/ })).toContainText('v2-new-project');
+    // The chat header no longer shows the project; the home menu does.
+    await page.getByTestId('nav-home-button').filter({ visible: true }).first().click();
+    await expect(page.getByTestId('home-menu')).toContainText('v2-new-project');
+    await page.getByTestId('home-item-chat').click();
     const serverProjects = await (await request.get(`http://127.0.0.1:${port}/api/project`)).json();
     expect(serverProjects.some((project) => project.canonical === '/workspace/v2-new-project')).toBe(true);
     const [promptResponse] = await Promise.all([

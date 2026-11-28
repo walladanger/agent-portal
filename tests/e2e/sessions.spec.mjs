@@ -270,7 +270,10 @@ test('chat library lists recently used sessions from other projects and switches
   await page.getByTestId('chat-library').getByRole('button', { name: 'Open Recent Secondary Session' }).first().click();
 
   await expect(page.locator('text=/Finished: Recent secondary work/ >> visible=true').first()).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByText('secondary-project', { exact: true }).first()).toBeVisible({ timeout: 20_000 });
+  // The active project now shows in the home menu instead of under the chat title.
+  await page.getByTestId('nav-home-button').filter({ visible: true }).first().click();
+  await expect(page.getByTestId('home-menu')).toContainText('secondary-project', { timeout: 20_000 });
+  await page.getByTestId('home-item-chat').click();
 
   // The group is connection-wide, so it is still listed after switching to the
   // project that owns the session (and the session is not duplicated below).

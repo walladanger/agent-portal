@@ -1,7 +1,7 @@
 import { Tabs } from 'expo-router';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { UpdateBanner } from '@/components/ui/update-notice';
@@ -22,8 +22,10 @@ export default function TabLayout() {
         <UpdateBanner notice={updates.notice} onUpdate={() => { void updates.update(); }} onLater={updates.later} />
       </View>}
       backBehavior="history"
+      screenLayout={({ children, navigation }) => <WebFocusGate focused={navigation.isFocused()}>{children}</WebFocusGate>}
       screenOptions={{
         headerShown: false,
+        tabBarHideOnKeyboard: false,
         // No tab bar to absorb the bottom inset any more, so each screen keeps clear of the gesture bar.
         sceneStyle: { backgroundColor: 'transparent', paddingBottom: insets.bottom },
       }}>
@@ -34,4 +36,12 @@ export default function TabLayout() {
       <Tabs.Screen name="settings" options={{ title: t('common:tabs.settings') }} />
     </Tabs>
   );
+}
+
+// Screens stay mounted when you switch (drafts and transcripts survive). Native detaches unfocused
+// screens; web only lowers their z-index, and with see-through glass screens they would show
+// through, so hide them there without unmounting.
+function WebFocusGate({ focused, children }: { focused: boolean; children: React.ReactNode }) {
+  if (Platform.OS !== 'web') return <>{children}</>;
+  return <View style={[{ flex: 1 }, !focused && ({ visibility: 'hidden' } as object)]} pointerEvents={focused ? 'auto' : 'none'}>{children}</View>;
 }

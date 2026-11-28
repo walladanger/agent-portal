@@ -317,17 +317,20 @@ test('composer exposes direct approvals, agent selection and thinking in the mod
   const approvals = page.getByTestId('chat-approve-button');
   const agent = page.getByTestId('chat-agent-button');
   const model = page.getByTestId('chat-model-picker-trigger');
+  await openChatOptions(page);
   await expect(model).toHaveAccessibleName('GPT-4.1 mini · OpenAI · Default');
   await expect(page.getByTestId('chat-secondary-button')).toHaveAccessibleName('Start dictation');
   await expect(page.getByTestId('chat-primary-button')).toHaveAccessibleName('Start conversation mode');
   await expect(page.getByRole('button', { name: 'Start conversation mode', exact: true })).toHaveCount(1);
   await openChatOptions(page);
   await expect(approvals).toHaveAccessibleName('Approvals: Ask before actions');
+  await openChatOptions(page);
   await expect(agent).toHaveAccessibleName('Agent: Build');
   await prompt.fill('Keep this draft');
   await expect(page.getByTestId('chat-primary-button')).toHaveAccessibleName('Send task');
   await expect(page.getByRole('button', { name: 'Start conversation mode', exact: true })).toHaveCount(0);
   await expect(page.getByTestId('chat-secondary-button')).toHaveAccessibleName('Start dictation');
+  await openChatOptions(page);
   await model.click();
   const picker = page.getByTestId('chat-model-picker');
   const thinking = picker.getByRole('slider', { name: 'Reasoning', exact: true });
@@ -339,20 +342,29 @@ test('composer exposes direct approvals, agent selection and thinking in the mod
   await expect(picker.getByText('Selected', { exact: true })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(picker).toHaveCount(0);
+  await openChatOptions(page);
   await expect(model).toHaveAccessibleName('GPT-4.1 mini · OpenAI · High');
   await expect(prompt).toHaveValue('Keep this draft');
+  await openChatOptions(page);
   await agent.click();
   await page.getByText('General', { exact: true }).click();
+  await openChatOptions(page);
   await expect(agent).toHaveAccessibleName('Agent: General');
   await expect(prompt).toHaveValue('Keep this draft');
   await page.route('**/config?**', (route) => route.request().method() === 'PATCH' ? route.fulfill({ status: 500, json: { message: 'Could not update approvals' } }) : route.continue());
+  await openChatOptions(page);
   await approvals.click();
   await expect(page.getByText('Action failed', { exact: true })).toBeVisible();
+  await openChatOptions(page);
   await expect(approvals).toHaveAccessibleName('Approvals: Ask before actions');
   await page.unroute('**/config?**');
+  await openChatOptions(page);
   await approvals.click();
+  await openChatOptions(page);
   await expect(approvals).toHaveAccessibleName('Approvals: Auto-approve');
+  await openChatOptions(page);
   await approvals.click();
+  await openChatOptions(page);
   await expect(approvals).toHaveAccessibleName('Approvals: Ask before actions');
   await expect(prompt).toHaveValue('Keep this draft');
   await expect(page.getByTestId('chat-primary-button')).toHaveAccessibleName('Send task');
@@ -369,13 +381,16 @@ test('model variants follow the server catalog, reach sessions, and persist per 
   const model = page.getByTestId('chat-model-picker-trigger');
   await openChatOptions(page);
   await expect(model).toHaveAccessibleName('GPT-4.1 mini · OpenAI');
+  await openChatOptions(page);
   await model.click();
   const picker = page.getByTestId('chat-model-picker');
   await expect(picker.getByRole('slider', { name: 'Reasoning', exact: true })).toHaveCount(0);
   await picker.getByTestId('chat-model-picker-search').fill('deepseek');
   await picker.getByRole('button', { name: /DeepSeek V4\.1 Flash Free/ }).click();
+  await openChatOptions(page);
   await expect(model).toHaveAccessibleName('DeepSeek V4.1 Flash Free · OpenCode · Default');
 
+  await openChatOptions(page);
   await model.click();
   const variant = page.getByRole('slider', { name: 'Reasoning', exact: true });
   await expect(variant).toHaveAttribute('aria-valuemax', '3');
@@ -388,6 +403,7 @@ test('model variants follow the server catalog, reach sessions, and persist per 
   await variant.press('ArrowRight');
   await expect(variant).toHaveAttribute('aria-valuetext', 'Max');
   await page.keyboard.press('Escape');
+  await openChatOptions(page);
   await expect(model).toHaveAccessibleName('DeepSeek V4.1 Flash Free · OpenCode · Max');
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('opencode-mobile.workspaces')).connections.find((entry) => entry.id === JSON.parse(localStorage.getItem('opencode-mobile.workspaces')).focus.connectionId).preferences.modelVariantSelections['opencode/deepseek-v4.1-flash-free'])).toBe('max');
 
@@ -402,8 +418,10 @@ test('model variants follow the server catalog, reach sessions, and persist per 
 
   await page.reload();
   await expect(page.getByTestId('chat-prompt-input')).toBeVisible();
+  await openChatOptions(page);
   await expect(model).toHaveAccessibleName('DeepSeek V4.1 Flash Free · OpenCode · Max');
 
+  await openChatOptions(page);
   await model.click();
   const resetVariant = page.getByRole('slider', { name: 'Reasoning', exact: true });
   await resetVariant.focus();

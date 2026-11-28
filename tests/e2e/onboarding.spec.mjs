@@ -45,7 +45,8 @@ test('fresh install walks through onboarding into a working chat', async ({ page
   await expect(page.getByTestId('onboarding-welcome')).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText('Start a new task')).toHaveCount(0);
   await expect(page.getByText('Step 1 of 7', { exact: true })).toBeVisible();
-  await expect(page.getByTestId('onboarding-welcome').getByRole('button')).toHaveCount(1);
+  // One primary action plus the "What's this?" help toggle.
+  await expect(page.getByTestId('onboarding-welcome').getByRole('button')).toHaveCount(2);
 
   await page.getByTestId('onboarding-welcome-start').click();
   await expect(page.getByTestId('onboarding-permissions')).toBeVisible();
@@ -200,12 +201,14 @@ test('App settings groups editor and general settings and resets onboarding with
   await general.getByRole('button', { name: 'Reset onboarding', exact: true }).click();
 
   await expect(page.getByTestId('onboarding-welcome')).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText('Review setup · Step 1 of 10')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Review setup' })).toBeVisible();
+  await expect(page.getByText('Step 1 of 10', { exact: true })).toBeVisible();
   await page.getByTestId('onboarding-welcome-start').click();
   await expect(page.getByTestId('onboarding-permissions')).toBeVisible();
   await page.getByTestId('onboarding-permissions-continue').click();
   await expect(page.getByTestId('onboarding-connect')).toBeVisible();
-  await expect(page.getByText('Review setup · Step 3 of 10')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Review setup' })).toBeVisible();
+  await expect(page.getByText('Step 3 of 10', { exact: true })).toBeVisible();
   await openManual(page);
   await expect(page.getByTestId('connection-profile-url-input')).toHaveValue(FAKE_SERVER_URL);
   await page.getByTestId('connection-profile-continue').click();
@@ -347,7 +350,7 @@ test('offline language and transcript choices apply immediately and survive inte
   await expect(page.getByText('Apariencia', { exact: true }).first()).toBeVisible();
   await page.reload({ waitUntil: 'domcontentloaded' });
   await expect(page.getByTestId('onboarding-look')).toBeVisible();
-  await expect(page.getByTestId('onboarding-look-language-es')).toHaveAttribute('aria-selected', 'true');
+  await expect.poll(async () => JSON.parse(await page.evaluate(() => localStorage.getItem('opencode-mobile.chat-preferences'))).language).toBe('es');
   await expect.poll(async () => JSON.parse(await page.evaluate(() => localStorage.getItem('opencode-mobile.chat-preferences'))).transcriptVerbosity).toBe('reasoning');
   await page.getByTestId('onboarding-look-continue').click();
   await page.getByTestId('onboarding-background-continue').click();
