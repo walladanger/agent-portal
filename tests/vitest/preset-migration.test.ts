@@ -53,3 +53,20 @@ describe('preset migration to schema 3', () => {
     expect(normalizePresets([{ id: 'x', name: 'x', settings: 'nope' }])[0].settings.kind).toBe('gradient');
   });
 });
+
+describe('schema-1 presets (before shader presets)', () => {
+  it('maps colorFront / pxSize without moving absolute values', () => {
+    const v1 = { id: 'a', name: 'Old swirl', settings: { kind: 'swirl', colorFront: '#00ffff', colorB: '#00ffff', colorBack: '#220011', speed: 0.9, pxSize: 4, intensity: 0.5, blur: 0, opacity: 1 } };
+    const [p] = normalizePresets([v1]);
+    expect(p.schema).toBe(PRESET_SCHEMA);
+    expect(p.settings.colorA).toBe('#00ffff');
+    expect(p.settings.speed).toBe(0.9);
+    expect(p.settings.density).toBeCloseTo(1 / 3, 5);
+    expect('colorFront' in p.settings).toBe(false);
+  });
+
+  it('is idempotent', () => {
+    const once = normalizePresets([{ id: 'b', name: 'Mine', schema: PRESET_SCHEMA, settings: BACKGROUND_DEFAULTS.prism }]);
+    expect(normalizePresets(once)).toEqual(once);
+  });
+});
