@@ -177,14 +177,14 @@ const config: ExpoConfig = {
   // EXPO_APP_NAME lets CI build side-by-side test APKs; defaults are unchanged.
   name: env('EXPO_APP_NAME') ?? (isDevelopmentVariant ? 'OpenCode Mobile Dev' : 'OpenCode Mobile'),
   slug: 'opencode-mobile',
-  version: '1.0.85',
+  version: '1.0.86-combined.1',
   orientation: 'default',
   icon: './assets/images/icon.png',
   scheme: 'opencodemobile',
   userInterfaceStyle: 'automatic',
   android: {
     package: androidPackage,
-    versionCode: 85,
+    versionCode: 86,
     adaptiveIcon: {
       foregroundImage: './assets/images/adaptive-icon.png',
       backgroundColor: "#202020"
