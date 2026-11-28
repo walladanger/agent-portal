@@ -597,5 +597,16 @@
       }
     },
     "builtin": "Presets"
+  },
+  "universalPairing": {
+    "title": "Conectar",
+    "confirm": "Pair this app with the server above? Only continue if you just ran the pairing command yourself.",
+    "pair": "Vincular",
+    "comingSoon": "{{type}} connections are coming soon. This link was recognized but can't be used yet.",
+    "errors": {
+      "invalid": "This link is not a valid pairing link.",
+      "unsupportedVersion": "This pairing link needs a newer version of the app.",
+      "unknownType": "This pairing link uses a connection type this app doesn't know."
+    }
   }
 }
