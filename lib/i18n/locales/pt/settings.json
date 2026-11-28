@@ -50,13 +50,13 @@
       "step": "Passo {{step}} de 2",
       "addressTitle": "Endereço do servidor",
       "detailsTitle": "Detalhes da conexão",
-      "addressHint": "Conecte-se ao seu servidor OpenCode.",
+      "addressHint": "Digite o endereço do seu servidor OpenCode.",
       "continue": "Continuar",
       "change": "Alterar",
       "detected": "OpenCode {{version}} detectado",
       "identify": "Insira as credenciais para identificar o servidor.",
       "customUsername": "Nome de usuário personalizado",
-      "passwordHint": "Insira a senha do servidor.",
+      "passwordHint": "A senha que você definiu para o servidor OpenCode.",
       "optionalName": "Nome (opcional)",
       "nameHint": "Deixe em branco para usar o IP ou domínio do servidor.",
       "showPassword": "Mostrar senha",
@@ -73,8 +73,23 @@
         "invalid": "Este não é um código de pareamento OpenCode. Execute opencode pair e escaneie novamente.",
         "expired": "Este código expirou ou já foi usado. Execute opencode pair novamente.",
         "unreachable": "Servidor inacessível. Confira se os dispositivos estão na mesma rede ou insira o endereço manualmente.",
-        "loopback": "Este código contém apenas um endereço localhost. Execute opencode service set hostname 0.0.0.0, depois opencode service start e opencode pair no computador."
-      }
+        "loopback": "Este código contém apenas um endereço localhost. Execute opencode service set hostname 0.0.0.0, depois opencode service start e opencode pair no computador.",
+        "access": "Token do Cloudflare Access ausente ou incorreto."
+      },
+      "serverUrlFieldHint": "O endereço do seu túnel Cloudflare (por exemplo https://opencode.example.com) ou do seu computador na rede local (por exemplo http://192.168.1.10:4096).",
+      "usernameHint": "Geralmente opencode, a menos que você tenha mudado na configuração do servidor.",
+      "passwordPlaceholder": "Senha do servidor",
+      "cfAccess": {
+        "title": "Avançado: Cloudflare Access",
+        "hint": "Só é necessário se o seu servidor estiver atrás do Cloudflare Access.",
+        "clientId": "Access Client ID",
+        "clientIdHint": "Em Cloudflare Zero Trust › Access › Credenciais de serviço. Termina em .access.",
+        "clientSecret": "Access Client Secret",
+        "clientSecretHint": "Exibido uma única vez ao criar o token de serviço.",
+        "showSecret": "Mostrar segredo",
+        "hideSecret": "Ocultar segredo"
+      },
+      "accessBlocked": "Token do Cloudflare Access ausente ou incorreto"
     }
   },
   "providers": {
@@ -343,6 +358,69 @@
         "label": "Detalhado",
         "description": "Mostrar também chamadas de ferramentas como linhas recolhidas."
       }
+    },
+    "info": "About {{value}}",
+    "footer": "Everything here applies instantly and is saved on this device.",
+    "background": {
+      "title": "Background",
+      "info": "The animated layer behind the whole app: pick a preset or build your own look."
+    },
+    "presets": {
+      "info": "Ready-made looks.",
+      "hint": "A preset sets the style, all colors and all sliders together. Adjust anything afterwards."
+    },
+    "style": {
+      "info": "The kind of animation. Switching style loads that style's defaults with your theme's colors."
+    },
+    "colors": {
+      "title": "Colors",
+      "info": "The base color plus one color per light ball, particle layer or band.",
+      "none": "Video backgrounds use the video's own colors."
+    },
+    "sliders": {
+      "title": "Sliders",
+      "info": "Every style has the same sliders; 0 is the style's default, Reset returns there.",
+      "noEffect": "no effect on this style"
+    },
+    "saved": {
+      "info": "Save the current background and appearance under a name, and load it later."
+    },
+    "icons": {
+      "info": "The icon set used across the app."
+    },
+    "layers": {
+      "ball": "Ball {{value}}",
+      "blob": "Blob {{value}}",
+      "layer": "Layer {{value}}",
+      "band": "Band {{value}}",
+      "fan": "Fan {{value}}",
+      "arm": "Arm {{value}}",
+      "ribbon": "Ribbon {{value}}",
+      "stop": "Color {{value}}"
+    },
+    "color": {
+      "edit": "Edit {{value}}",
+      "more": "More colors",
+      "close": "Close color picker",
+      "hex": "Hex",
+      "eyedropper": "Eyedropper",
+      "eyedropperHint": "Tap the live background to pick a color from it.",
+      "done": "Done"
+    },
+    "text": {
+      "title": "Text & fonts",
+      "info": "Font, size, color and effects for app and chat text, with a live chat preview.",
+      "color": "Text color",
+      "shadow": "Shadow",
+      "shadowBlack": "Black shadow",
+      "shadowSurface": "Darker surface shade",
+      "outlineColor": "Outline color",
+      "outline": "Outline thickness",
+      "glow": "Glow",
+      "gradient": "Gradient text",
+      "emboss": "Soft emboss",
+      "effectsHint": "Shadow, outline, glow and emboss need Android 12 or later.",
+      "previewQuestion": "Can you check the settings sheet?"
     }
   },
   "connect": {
@@ -354,9 +432,11 @@
     },
     "scanHint": "Leia o código QR do seu computador para conectar.",
     "scanLocal": "Escanear código QR",
-    "scanLocalHint": "Conecte-se a um computador na mesma rede.",
+    "scanLocalHint": "Use se seu computador estiver mostrando um QR code de pareamento.",
     "manual": "Manual",
-    "manualHint": "Informe a URL do servidor e suas credenciais."
+    "manualHint": "Use para digitar a URL do servidor, o usuário e a senha.",
+    "scanWhere": "Onde encontro isto? O código aparece no seu computador pelo script de pareamento (opencode pair) ou pelo assistente de desktop.",
+    "manualWhere": "Onde encontro isto? A URL, o usuário e a senha vêm da configuração do seu servidor OpenCode."
   },
   "editor": {
     "title": "Editor"
@@ -395,5 +475,127 @@
     "removeTitle": "Remover permissão salva",
     "removeMessage": "Parar de permitir automaticamente {{resource}}?",
     "refresh": "Atualizar"
+  },
+  "backgrounds": {
+    "preview": "Pré-visualização",
+    "style": "Estilo do fundo",
+    "kinds": {
+      "gradient": "Gradiente",
+      "video": "Vídeo",
+      "paths": "Linhas fluidas",
+      "liquid": "Brilho líquido",
+      "swirl": "Redemoinho de pixels",
+      "cyber": "Cyber particles",
+      "mesh": "Mesh gradient",
+      "prism": "Prismatic lattice",
+      "aurora": "Aurora flow",
+      "halftone": "Halftone clouds",
+      "papermesh": "Paper mesh",
+      "hive": "Hive",
+      "gradient3": "3-ball gradient",
+      "bounce": "Bouncing balls",
+      "orbit": "Gravity orbit",
+      "repel": "Repel & shockwave",
+      "waves": "Silk waves",
+      "starfield": "Star field",
+      "plasma": "Plasma"
+    },
+    "descriptions": {
+      "gradient": "A static indigo gradient. Lightest on battery.",
+      "video": "Your own looping video from assets/backgrounds/motion.mp4. Falls back to the gradient if none is set.",
+      "paths": "Thin animated lines flowing across the screen (Kokonut UI Background Paths).",
+      "liquid": "Soft glowing liquid blobs in blue and violet.",
+      "swirl": "A dithered pixel swirl, cyan on dark plum.",
+      "cyber": "A flowing field of tiny particles driven by Perlin noise.",
+      "mesh": "Slowly drifting, blurred color blobs.",
+      "prism": "A kaleidoscopic lattice of rounded, slowly morphing cells with iridescent edges.",
+      "aurora": "Duas bolas de luz suaves flutuam, colidem e misturam suas cores onde se sobrepõem.",
+      "halftone": "Flowing noise clouds drawn as a monochrome pixel halftone.",
+      "papermesh": "Mesh gradient from Paper Shaders with blended color blobs and grain.",
+      "hive": "A dark field with a glowing shape and rainbow edges.",
+      "gradient3": "Three large light balls wander slowly and blend into one smooth gradient.",
+      "bounce": "Glowing balls bounce elastically off the edges and each other, flashing on impact.",
+      "orbit": "Balls pulled by gravity orbit a center well and merge on close passes.",
+      "repel": "Balls push each other away; hard near-misses send out a shockwave ring.",
+      "waves": "Layered glowing sine ribbons that flare where they cross.",
+      "starfield": "Stars rushing toward you in three depth layers.",
+      "plasma": "Classic flowing sine plasma through a three-color palette."
+    },
+    "controls": {
+      "colorA": "Cor principal",
+      "colorB": "Cor secundária",
+      "colorBack": "Cor base",
+      "speed": "Velocidade",
+      "density": "Densidade",
+      "intensity": "Intensidade",
+      "blur": "Desfoque",
+      "opacity": "Opacidade",
+      "particleCount": "Particle count",
+      "noiseIntensity": "Noise frequency",
+      "particleSizeMin": "Smallest particle",
+      "particleSizeMax": "Largest particle",
+      "positionBoth": "Both sides",
+      "positionRight": "Right",
+      "positionLeft": "Left",
+      "stop": "Color {{value}}",
+      "scale": "Scale",
+      "distortion": "Distortion",
+      "swirl": "Swirl",
+      "reset": "Redefinir",
+      "resetAll": "Redefinir tudo",
+      "chaos": "Chaos",
+      "glow": "Edge & impact glow",
+      "invert": "Invert"
+    },
+    "presets": {
+      "title": "Predefinições salvas",
+      "name": "Nome",
+      "newName": "Novo nome",
+      "save": "Salvar",
+      "load": "Carregar",
+      "rename": "Renomear",
+      "delete": "Excluir",
+      "empty": "Nenhuma predefinição salva."
+    },
+    "summary": "Fundo: {{value}}",
+    "theme": {
+      "title": "Tema de cores",
+      "hint": "Aplica-se na hora e sugere cores de fundo combinando, que você pode alterar abaixo.",
+      "names": {
+        "deepIndigo": "Deep Indigo",
+        "midnightViolet": "Midnight Violet",
+        "royalPurple": "Royal Purple",
+        "abyssBlue": "Abyss Blue",
+        "nebulaMagenta": "Nebula Magenta",
+        "cosmicTeal": "Cosmic Teal",
+        "emberNight": "Ember Night"
+      }
+    },
+    "skin": {
+      "title": "Estilo",
+      "names": {
+        "glass": "Vidro",
+        "solid": "Sólido",
+        "crisp": "Nítido",
+        "compact": "Compacto"
+      }
+    },
+    "fonts": {
+      "ui": "Fonte da interface",
+      "code": "Fonte do código",
+      "system": "Sistema",
+      "textSize": "Tamanho do texto",
+      "textSizeHint": "Soma-se ao tamanho de fonte do sistema."
+    },
+    "icons": {
+      "title": "Ícones",
+      "packs": {
+        "material": "Material",
+        "lucide": "Lucide",
+        "phosphor": "Phosphor",
+        "tabler": "Tabler"
+      }
+    },
+    "builtin": "Presets"
   }
 }
