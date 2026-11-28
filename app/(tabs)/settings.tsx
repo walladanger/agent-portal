@@ -40,6 +40,8 @@ import {
   WORKING_SOUND_OPTIONS,
 } from '@/components/settings/settings-utils';
 import { OverlaySheet } from '@/components/ui/overlay-sheet';
+import { HomeButton } from '@/components/ui/home-button';
+import { OnboardingGeneralSettings } from '@/components/onboarding/general-settings';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useLastJsError } from '@/hooks/use-last-js-error';
 import { getSpeechVoiceOptions, type SpeechVoiceOption } from '@/lib/voice/speech-output';
@@ -145,7 +147,7 @@ function SettingsContent() {
       title: t('settings:screen.categories.ai'),
       summary: t('settings:screen.summaries.configuredCount', { value: configuredProviders.length }),
       onPress: () => setOpenSection('ai'),
-      render: () => <AiSettingsPanel />,
+      render: () => <><OnboardingGeneralSettings modelOnly /><AiSettingsPanel /></>,
     },
     {
       id: 'notifications',
@@ -224,6 +226,7 @@ function SettingsContent() {
         style={[styles.header, { backgroundColor: palette.surface, paddingTop: insets.top, height: 64 + insets.top }]}
         statusBarHeight={0}
         elevated>
+        <View style={{ paddingLeft: 12, paddingRight: 8 }}><HomeButton /></View>
         <View style={styles.headerMain}>
           <Text variant="titleMedium" style={[styles.headerTitle, { color: palette.text }]}>{t('common:tabs.settings')}</Text>
         </View>

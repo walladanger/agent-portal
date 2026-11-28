@@ -1,8 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text as NativeText, View } from 'react-native';
-import { Appbar, Portal, ProgressBar, Text } from 'react-native-paper';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Portal, ProgressBar, Text } from 'react-native-paper';
 
 import { useDismissOnBack } from '@/hooks/use-dismiss-on-back';
 import { Colors } from '@/constants/theme';
@@ -10,6 +9,8 @@ import { getFormatLocale } from '@/lib/i18n';
 import type { Session } from '@/lib/opencode/types';
 import { formatEstimatedCost, formatTokenCount, type SessionUsage } from '@/lib/opencode/usage';
 
+import { HomeButton } from '@/components/ui/home-button';
+import { RoundButton } from '@/components/ui/round-button';
 import { ConversationOverlay } from '@/components/chat/chat-overlay';
 import { OverlaySheet } from '@/components/ui/overlay-sheet';
 import { styles } from '@/components/chat/chat-view-styles';
@@ -26,10 +27,11 @@ type ChatHeaderProps = {
   };
   insetsTop: number;
   isCreatingSession: boolean;
-  activeProjectLabel?: string;
   onConfirmStopConversation: () => void;
   onCreateSession: () => void;
   onOpenSessionMenu: () => void;
+  usageVisible: boolean;
+  onCloseUsage: () => void;
   palette: Palette;
   selectedSession?: Session;
   contextLimit?: number;
@@ -42,7 +44,6 @@ type ChatHeaderProps = {
 export function ChatHeader({
   connectionStatus,
   conversation,
-  activeProjectLabel,
   contextLimit,
   contextTokens,
   insetsTop,
@@ -50,6 +51,8 @@ export function ChatHeader({
   onConfirmStopConversation,
   onCreateSession,
   onOpenSessionMenu,
+  usageVisible,
+  onCloseUsage,
   palette,
   selectedSession,
   latestAssistantTurnUsage,
@@ -58,46 +61,30 @@ export function ChatHeader({
 }: ChatHeaderProps) {
   const { t } = useTranslation();
   const formatCost = (value: number) => formatEstimatedCost(value, 'USD', getFormatLocale());
-  const [usageVisible, setUsageVisible] = useState(false);
-  // Android back stops conversation mode instead of leaving the screen.
+    // Android back stops conversation mode instead of leaving the screen.
   useDismissOnBack(conversation.active, onConfirmStopConversation);
   const usageLabel = usage.costStatus === 'pricing-unavailable' ? t('chat:header.pricingUnavailable') : t('chat:header.estimatedCost', { cost: formatCost(usage.cost) });
   const contextProgress = contextLimit && contextTokens !== undefined ? Math.min(contextTokens / contextLimit, 1) : undefined;
-  const usageIcon = contextProgress === undefined
-    ? 'circle-outline'
-    : contextProgress <= 0.25
-      ? 'circle-slice-1'
-      : contextProgress <= 0.5
-        ? 'circle-slice-2'
-        : contextProgress <= 0.75
-          ? 'circle-slice-3'
-          : 'circle-slice-4';
   return (
     <>
-      <Appbar.Header
-        style={[styles.header, { backgroundColor: palette.surface, paddingTop: insetsTop, height: (slim ? 52 : 64) + insetsTop }]}
-        statusBarHeight={0}
-        elevated>
-        <View style={styles.headerMain}>
-          <Pressable accessibilityRole="button" accessibilityLabel={t('chat:header.openChats', { title: selectedSession?.title || t('chat:header.untitledChat') })} onPress={onOpenSessionMenu} style={({ pressed }) => [styles.headerSessionAnchor, pressed && styles.headerSessionAnchorPressed]}>
-            <View style={styles.headerSessionContent}>
-              <View style={styles.headerSessionTextWrap}>
-                <Text maxFontSizeMultiplier={1.5} numberOfLines={1} variant="titleMedium" style={[styles.headerTitle, { color: palette.text }]}>
-                  {selectedSession?.title || t('chat:header.untitledChat')}
-                </Text>
-                <NativeText maxFontSizeMultiplier={1.5} numberOfLines={1} style={[styles.headerUsage, { color: palette.muted }]}>
-                  {activeProjectLabel || t('chat:header.chooseProject')}
-                </NativeText>
-              </View>
-              <MaterialCommunityIcons name="chevron-down" size={20} color={palette.muted} />
-            </View>
+      <View style={[headerStyles.bar, { paddingTop: insetsTop + (slim ? 6 : 10), paddingBottom: slim ? 6 : 10 }]}>
+        <View style={headerStyles.side}>
+          <HomeButton />
+        </View>
+        <View style={headerStyles.middle}>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('chat:header.openChats', { title: selectedSession?.title || t('chat:header.untitledChat') })} onPress={onOpenSessionMenu}
+            style={({ pressed }) => [headerStyles.pill, { backgroundColor: palette.surface, borderColor: palette.border, opacity: pressed ? 0.8 : 1 }]}>
+            <MaterialCommunityIcons name="robot-happy-outline" size={18} color={palette.tint} />
+            <Text maxFontSizeMultiplier={1.4} numberOfLines={1} style={[styles.headerTitle, headerStyles.pillText, { color: palette.text }]}>
+              {selectedSession?.title || t('chat:header.untitledChat')}
+            </Text>
+            <MaterialCommunityIcons name="chevron-down" size={16} color={palette.muted} />
           </Pressable>
         </View>
-        <View style={styles.headerActions}>
-          <Appbar.Action icon="plus" accessibilityLabel={t('chat:header.newChat')} onPress={onCreateSession} disabled={isCreatingSession || connectionStatus !== 'connected'} />
-          <Appbar.Action icon={usageIcon} onPress={() => setUsageVisible(true)} accessibilityLabel={t('chat:header.showUsage')} />
+        <View style={headerStyles.side}>
+          <RoundButton testID="chat-new-button" icon="plus" accessibilityLabel={t('chat:header.newChat')} onPress={onCreateSession} disabled={isCreatingSession || connectionStatus !== 'connected'} />
         </View>
-      </Appbar.Header>
+      </View>
       <Portal>
         {conversation.active ? (
           <ConversationOverlay
@@ -110,7 +97,7 @@ export function ChatHeader({
           />
         ) : null}
       </Portal>
-      <OverlaySheet visible={usageVisible} title={t('chat:header.sessionUsage')} testID="session-usage-overlay" fitContent onClose={() => setUsageVisible(false)}>
+      <OverlaySheet visible={usageVisible} title={t('chat:header.sessionUsage')} testID="session-usage-overlay" fitContent onClose={onCloseUsage}>
         <Text accessibilityLabel={usageLabel} variant="bodySmall" style={{ color: palette.muted }}>{usageLabel}</Text>
         {usage.completeness && (!usage.completeness.cost || !usage.completeness.tokens) ? <Text variant="bodySmall" style={{ color: palette.muted }}>{t('chat:header.partialTotals')}</Text> : null}
         {latestAssistantTurnUsage ? <Text variant="bodySmall" style={{ color: palette.muted }}>{latestAssistantTurnUsage.costStatus === 'pricing-unavailable' ? t('chat:header.lastResponsePricing') : t('chat:header.lastResponseCost', { cost: formatCost(latestAssistantTurnUsage.cost) })}</Text> : null}
@@ -137,3 +124,11 @@ export function ChatHeader({
     </>
   );
 }
+
+const headerStyles = StyleSheet.create({
+  bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, gap: 10 },
+  side: { width: 44, alignItems: 'center', justifyContent: 'center' },
+  middle: { flex: 1, minWidth: 0, alignItems: 'center' },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 8, maxWidth: '100%', minHeight: 40, paddingHorizontal: 14, borderRadius: 999, borderWidth: StyleSheet.hairlineWidth },
+  pillText: { flexShrink: 1, fontSize: 15 },
+});

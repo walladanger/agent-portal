@@ -1,7 +1,25 @@
 import { Buffer } from 'node:buffer';
 import { expect, test } from '@playwright/test';
 
-import { attachFile, backendOrigin, chooseDiffSource, connectToServer, ensureConnectionSection, getFreePort, goToTab, openChatLibrary, openReadyChat, resetScenario, seedOnboarding, sendPrompt, spawnV1Server, spawnV2Server, swipeSheetHeaderDown, waitForServer } from './helpers/flows.mjs';
+import {
+  attachFile,
+  backendOrigin,
+  chooseDiffSource,
+  connectToServer,
+  ensureConnectionSection,
+  getFreePort,
+  goToTab,
+  openChatLibrary,
+  openReadyChat,
+  resetScenario,
+  seedOnboarding,
+  sendPrompt,
+  spawnV1Server,
+  spawnV2Server,
+  swipeSheetHeaderDown,
+  waitForServer,
+  openChatOptions,
+} from './helpers/flows.mjs';
 
 test.beforeEach(async ({ page }, info) => {
   await seedOnboarding(page, info);
@@ -126,7 +144,7 @@ test('happy path keeps the main chat flow stable', async ({ page, request }) => 
   await page.getByText('app/(tabs)/index.tsx', { exact: true }).click();
   await expect(page.getByText(/export default function ChatLandingScreen/)).toBeVisible();
   await goToTab(page, 'Projects');
-  await expect(page.getByRole('tab', { name: 'Projects' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByTestId('project-refresh-button')).toBeVisible();
   await expect(page.getByRole('button', { name: /^Open chats/ })).toHaveCount(0);
   await expect(page.getByText('Modified', { exact: true })).toHaveCount(2);
 });
@@ -281,11 +299,13 @@ test('overlay sheets dismiss on a downward header swipe', async ({ page, request
 test('modal bottom sheets dismiss on a downward header swipe', async ({ page, request }) => {
   await resetScenario(request, 'happy-path');
   await openReadyChat(page);
+  await openChatOptions(page);
   await page.getByTestId('chat-model-picker-trigger').click();
   const picker = page.getByTestId('chat-model-picker');
   await expect(picker).toBeVisible();
   await swipeSheetHeaderDown(page, picker);
   await expect(picker).toBeHidden();
+  await openChatOptions(page);
   await expect(page.getByTestId('chat-model-picker-trigger')).toBeVisible();
 });
 
@@ -301,6 +321,7 @@ test('composer exposes direct approvals, agent selection and thinking in the mod
   await expect(page.getByTestId('chat-secondary-button')).toHaveAccessibleName('Start dictation');
   await expect(page.getByTestId('chat-primary-button')).toHaveAccessibleName('Start conversation mode');
   await expect(page.getByRole('button', { name: 'Start conversation mode', exact: true })).toHaveCount(1);
+  await openChatOptions(page);
   await expect(approvals).toHaveAccessibleName('Approvals: Ask before actions');
   await expect(agent).toHaveAccessibleName('Agent: Build');
   await prompt.fill('Keep this draft');
@@ -346,6 +367,7 @@ test('model variants follow the server catalog, reach sessions, and persist per 
   await openReadyChat(page);
 
   const model = page.getByTestId('chat-model-picker-trigger');
+  await openChatOptions(page);
   await expect(model).toHaveAccessibleName('GPT-4.1 mini · OpenAI');
   await model.click();
   const picker = page.getByTestId('chat-model-picker');

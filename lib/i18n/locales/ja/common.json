@@ -99,5 +99,21 @@
     "loopback": "このアドレスはスマホ自身を指しています。トンネルの URL、PC の LAN IP、または Android エミュレーターでは 10.0.2.2 を使ってください。",
     "access": "Cloudflare Access トークンがないか、間違っています",
     "accessHint": "設定 › 接続 で Access Client ID と Secret を追加または修正してください。"
+  },
+  "home": {
+    "back": "Menu",
+    "title": "Agent Link",
+    "chat": "Chat",
+    "chatHint": "Back to your current chat",
+    "chats": "Chats",
+    "chatsHint": "Switch or start a chat",
+    "projects": "Projects",
+    "projectsHint": "Browse files in the active project",
+    "terminal": "Terminal",
+    "terminalHint": "Run commands on your computer",
+    "settings": "Settings",
+    "settingsHint": "Connection, models, look and feel",
+    "connected": "Connected",
+    "offline": "Not connected"
   }
 }

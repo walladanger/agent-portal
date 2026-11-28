@@ -297,5 +297,14 @@
     "mcpAuthTitle": "MCP प्रमाणीकरण आवश्यक",
     "mcpAuthNeeded": "MCP सर्वर {{name}} को प्रमाणीकरण चाहिए। पूरा करने के लिए लिंक खोलें, फिर पुनः प्रयास करें।",
     "openAuthLink": "लिंक खोलें"
+  },
+  "options": {
+    "title": "Chat options",
+    "attach": "Attach files",
+    "model": "Model",
+    "mode": "Mode",
+    "approvals": "Approvals",
+    "usage": "Session usage",
+    "open": "More options"
   }
 }

@@ -7,6 +7,7 @@ import { Appbar, Button, Snackbar, Text } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ProjectPicker } from '@/components/ui/project-picker';
+import { HomeButton } from '@/components/ui/home-button';
 import { FilesPanel } from '@/components/project/files-panel';
 import { FilePreview } from '@/components/project/file-preview';
 import { Colors, Fonts } from '@/constants/theme';
@@ -41,7 +42,8 @@ export default function ProjectsScreen() {
     finally { setRefreshing(false); }
   }
   return <>
-    <Appbar.Header statusBarHeight={0} style={{ backgroundColor: palette.surface, paddingTop: insets.top, height: (slim ? 52 : 64) + insets.top }}>
+    <Appbar.Header statusBarHeight={0} style={{ backgroundColor: palette.surface, paddingTop: insets.top, paddingLeft: 12, height: (slim ? 52 : 64) + insets.top }}>
+      <HomeButton />
       <Pressable accessibilityRole="button" accessibilityLabel={t('project:picker.changeProject')} onPress={() => setPickerVisible(true)} style={styles.selector}>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text numberOfLines={1} variant="titleMedium" style={{ color: palette.text, fontFamily: Fonts.display, fontWeight: '700' }}>{activeProject?.label || t('common:tabs.projects')}</Text>

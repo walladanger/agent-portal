@@ -24,7 +24,7 @@ type LibraryRow =
   | { kind: 'session'; id: string; value: Session }
   | { kind: 'archived'; id: string; value: GlobalSession };
 
-export function LegacyChatLibrary({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+export function LegacyChatLibrary({ visible, onClose, onOpened }: { visible: boolean; onClose: () => void; onOpened?: () => void }) {
   const { t } = useTranslation();
   const palette = Colors[useColorScheme() ?? 'light'];
   const { activeProject, refreshProjectCatalog } = useProjects();
@@ -91,8 +91,10 @@ export function LegacyChatLibrary({ visible, onClose }: { visible: boolean; onCl
     }
   }
   const close = () => { operationRef.current = undefined; queuedOpenRef.current = undefined; setBusyId(undefined); setError(undefined); setProjectVisible(false); setRenamingId(undefined); onClose(); };
-  const open = (id: string) => void run(id, () => openSession(id), close);
-  const openActive = (id: string, projectPath: string) => void run(id, () => openSessionInProject(projectPath, id), close);
+  // Called after a chat was opened or created (the home menu then returns to the chat screen).
+  const opened = () => { close(); onOpened?.(); };
+  const open = (id: string) => void run(id, () => openSession(id), opened);
+  const openActive = (id: string, projectPath: string) => void run(id, () => openSessionInProject(projectPath, id), opened);
 
   // Live current-project sessions win over the cross-project snapshot so a
   // rename or share change is reflected immediately in the Active group.
@@ -172,7 +174,7 @@ export function LegacyChatLibrary({ visible, onClose }: { visible: boolean; onCl
     if (row.kind === 'favorite') {
       const favorite = row.value;
       return <SwipeRow key={`${favorite.connectionScope}:${favorite.sessionId}`} title={favorite.title || t('chat:library.untitledChat')} actions={[{ label: t('chat:library.unfavorite'), icon: 'star-off-outline', onPress: () => clearFavoriteSession(favorite.sessionId) }]}>
-          <Pressable testID={`chat-library-favorite-${favorite.sessionId}`} accessibilityRole="button" accessibilityLabel={t('chat:library.open', { title: favorite.title || t('chat:library.untitledChat') })} accessibilityHint={t('chat:library.swipeRemoveFavorite')} onPress={() => void run(favorite.sessionId, () => openSessionInProject(favorite.projectPath, favorite.sessionId, favorite.connectionScope), close)} style={[styles.sessionItem, { borderColor: palette.border }]}>
+          <Pressable testID={`chat-library-favorite-${favorite.sessionId}`} accessibilityRole="button" accessibilityLabel={t('chat:library.open', { title: favorite.title || t('chat:library.untitledChat') })} accessibilityHint={t('chat:library.swipeRemoveFavorite')} onPress={() => void run(favorite.sessionId, () => openSessionInProject(favorite.projectPath, favorite.sessionId, favorite.connectionScope), opened)} style={[styles.sessionItem, { borderColor: palette.border }]}>
             <MaterialCommunityIcons name="star" size={20} color={palette.tint} /><View style={styles.sessionText}><NativeText numberOfLines={1} style={[styles.sessionTitle, { color: palette.text }]}>{favorite.title || t('chat:library.untitledChat')}</NativeText><NativeText numberOfLines={1} style={{ color: palette.muted }}>{favorite.projectPath.split('/').filter(Boolean).pop() || favorite.projectPath}</NativeText></View>
           </Pressable>
         </SwipeRow>;
@@ -193,7 +195,7 @@ export function LegacyChatLibrary({ visible, onClose }: { visible: boolean; onCl
       return <SwipeRow key={session.id} title={session.title || t('chat:library.untitledChat')} actions={[
           { label: t('chat:library.restore'), icon: 'restore', onPress: () => void run(session.id, () => restoreSession(session.id, { projectPath: session.directory })) },
           { label: t('common:actions.delete'), icon: 'delete-outline', onPress: () => confirm(t('chat:library.deleteArchivedTitle'), t('chat:library.deleteConfirm', { title: session.title || t('chat:library.untitledChat') }), t('common:actions.delete'), () => void run(session.id, async () => { await deleteSession(session.id); await refreshArchivedSessions(); })) },
-        ]}><Pressable accessibilityRole="button" accessibilityLabel={t('chat:library.open', { title: session.title || t('chat:library.untitledChat') })} accessibilityHint={t('chat:library.swipeChatActions')} disabled={Boolean(busyId)} onPress={() => void run(session.id, () => restoreSession(session.id, { projectPath: session.directory, open: true }), close)} style={[styles.sessionItem, { borderColor: palette.border }]}><MaterialCommunityIcons name="archive-outline" size={20} color={palette.muted} /><View style={styles.sessionText}><NativeText numberOfLines={1} style={[styles.sessionTitle, { color: palette.text }]}>{session.title || t('chat:library.untitledChat')}</NativeText><NativeText numberOfLines={1} style={{ color: palette.muted }}>{session.directory} · {formatRelativeTime(session.time.updated)}</NativeText></View></Pressable></SwipeRow>;
+        ]}><Pressable accessibilityRole="button" accessibilityLabel={t('chat:library.open', { title: session.title || t('chat:library.untitledChat') })} accessibilityHint={t('chat:library.swipeChatActions')} disabled={Boolean(busyId)} onPress={() => void run(session.id, () => restoreSession(session.id, { projectPath: session.directory, open: true }), opened)} style={[styles.sessionItem, { borderColor: palette.border }]}><MaterialCommunityIcons name="archive-outline" size={20} color={palette.muted} /><View style={styles.sessionText}><NativeText numberOfLines={1} style={[styles.sessionTitle, { color: palette.text }]}>{session.title || t('chat:library.untitledChat')}</NativeText><NativeText numberOfLines={1} style={{ color: palette.muted }}>{session.directory} · {formatRelativeTime(session.time.updated)}</NativeText></View></Pressable></SwipeRow>;
     }
     return null;
   }
@@ -210,10 +212,10 @@ export function LegacyChatLibrary({ visible, onClose }: { visible: boolean; onCl
       {error ? <Text style={{ color: palette.danger }}>{error}</Text> : null}
       <FlashList data={rows} style={{ flex: 1 }} keyExtractor={(row) => row.id} getItemType={(row) => row.kind}
         keyboardShouldPersistTaps="handled" renderItem={({ item }) => <View style={{ paddingBottom: 8 }}>{renderRow(item)}</View>} />
-      <Button icon="plus" disabled={!activeProject || Boolean(busyId)} onPress={() => void run('new', async () => { const session = await createSession(); await openSession(session.id); }, close)}>{t('chat:library.newChat')}</Button>
+      <Button icon="plus" disabled={!activeProject || Boolean(busyId)} onPress={() => void run('new', async () => { const session = await createSession(); await openSession(session.id); }, opened)}>{t('chat:library.newChat')}</Button>
     </OverlaySheet>
 
-    <ProjectPicker visible={visible && projectVisible} testID="chat-project-picker" activePath={activeProject?.path} onClose={() => setProjectVisible(false)} onSelected={close} />
+    <ProjectPicker visible={visible && projectVisible} testID="chat-project-picker" activePath={activeProject?.path} onClose={() => setProjectVisible(false)} onSelected={opened} />
   </>;
 }
 

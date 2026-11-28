@@ -99,5 +99,21 @@
     "loopback": "Cette adresse désigne le téléphone lui-même. Utilisez l'URL de votre tunnel, l'IP locale de votre PC ou 10.0.2.2 sur l'émulateur Android.",
     "access": "Jeton Cloudflare Access manquant ou incorrect",
     "accessHint": "Ajoutez ou corrigez l'Access Client ID et le Secret dans Réglages › Connexion."
+  },
+  "home": {
+    "back": "Menu",
+    "title": "Agent Link",
+    "chat": "Chat",
+    "chatHint": "Back to your current chat",
+    "chats": "Chats",
+    "chatsHint": "Switch or start a chat",
+    "projects": "Projects",
+    "projectsHint": "Browse files in the active project",
+    "terminal": "Terminal",
+    "terminalHint": "Run commands on your computer",
+    "settings": "Settings",
+    "settingsHint": "Connection, models, look and feel",
+    "connected": "Connected",
+    "offline": "Not connected"
   }
 }

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import * as Clipboard from 'expo-clipboard';
 import { useTranslation } from 'react-i18next';
 import { Alert, Keyboard, KeyboardAvoidingView, Linking, Platform, Pressable, View } from 'react-native';
@@ -28,6 +29,7 @@ export function ChatView() {
   const insets = useSafeAreaInsets();
   const { presentation } = useWorkspaces();
   const { header, content, composer, overlay, actions } = useChatViewController();
+  const [usageVisible, setUsageVisible] = useState(false);
 
   const progressAction = !content.awaitingUserInput && content.currentTodos.length > 0 ? (
     <FAB
@@ -47,7 +49,6 @@ export function ChatView() {
         style={[styles.screen, { backgroundColor: palette.background }]}
         behavior="padding">
         <ChatHeader
-          activeProjectLabel={header.activeProject?.label}
           connectionStatus={header.connection.status}
           conversation={header.conversation}
           contextLimit={header.contextModel?.contextLimit}
@@ -57,6 +58,8 @@ export function ChatView() {
           onConfirmStopConversation={actions.handleConfirmStopConversation}
           onCreateSession={() => void actions.handleNewSession()}
           onOpenSessionMenu={() => actions.setSessionMenuVisible(true)}
+          usageVisible={usageVisible}
+          onCloseUsage={() => setUsageVisible(false)}
           palette={palette}
           selectedSession={header.selectedSession}
           latestAssistantTurnUsage={header.latestAssistantTurnUsage}
@@ -244,6 +247,7 @@ export function ChatView() {
           isUpdatingAutoApprove={composer.isUpdatingAutoApprove}
           onToggleConversationMode={() => void actions.toggleConversationMode()}
           onAttach={() => void actions.handleAttach()}
+          onOpenUsage={() => setUsageVisible(true)}
           onDraftChange={(value) => {
             actions.setSendFeedback(undefined);
             actions.setDraft(value);

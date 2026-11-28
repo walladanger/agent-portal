@@ -99,5 +99,21 @@
     "loopback": "This points at the phone itself. Use your tunnel URL, your PC's LAN IP, or 10.0.2.2 on the Android emulator.",
     "access": "Cloudflare Access token missing or wrong",
     "accessHint": "Add or fix the Access Client ID and Secret in Settings › Connection."
+  },
+  "home": {
+    "back": "Menu",
+    "title": "Agent Link",
+    "chat": "Chat",
+    "chatHint": "Back to your current chat",
+    "chats": "Chats",
+    "chatsHint": "Switch or start a chat",
+    "projects": "Projects",
+    "projectsHint": "Browse files in the active project",
+    "terminal": "Terminal",
+    "terminalHint": "Run commands on your computer",
+    "settings": "Settings",
+    "settingsHint": "Connection, models, look and feel",
+    "connected": "Connected",
+    "offline": "Not connected"
   }
 }

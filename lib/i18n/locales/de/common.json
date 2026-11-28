@@ -99,5 +99,21 @@
     "loopback": "Das zeigt auf das Handy selbst. Nutze deine Tunnel-URL, die LAN-IP deines PCs oder 10.0.2.2 im Android-Emulator.",
     "access": "Cloudflare-Access-Token fehlt oder ist falsch",
     "accessHint": "Trage die Access Client ID und das Secret unter Einstellungen › Verbindung ein oder korrigiere sie."
+  },
+  "home": {
+    "back": "Menu",
+    "title": "Agent Link",
+    "chat": "Chat",
+    "chatHint": "Back to your current chat",
+    "chats": "Chats",
+    "chatsHint": "Switch or start a chat",
+    "projects": "Projects",
+    "projectsHint": "Browse files in the active project",
+    "terminal": "Terminal",
+    "terminalHint": "Run commands on your computer",
+    "settings": "Settings",
+    "settingsHint": "Connection, models, look and feel",
+    "connected": "Connected",
+    "offline": "Not connected"
   }
 }

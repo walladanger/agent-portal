@@ -297,5 +297,14 @@
     "mcpAuthTitle": "MCP 認証が必要です",
     "mcpAuthNeeded": "MCP サーバー {{name}} の認証が必要です。リンクを開いて完了し、再試行してください。",
     "openAuthLink": "リンクを開く"
+  },
+  "options": {
+    "title": "Chat options",
+    "attach": "Attach files",
+    "model": "Model",
+    "mode": "Mode",
+    "approvals": "Approvals",
+    "usage": "Session usage",
+    "open": "More options"
   }
 }

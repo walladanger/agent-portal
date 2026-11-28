@@ -99,5 +99,21 @@
     "loopback": "यह पता फ़ोन को ही दर्शाता है। अपना टनल URL, अपने PC का LAN IP, या Android एमुलेटर पर 10.0.2.2 इस्तेमाल करें।",
     "access": "Cloudflare Access टोकन गायब है या गलत है",
     "accessHint": "सेटिंग्स › कनेक्शन में Access Client ID और Secret जोड़ें या ठीक करें।"
+  },
+  "home": {
+    "back": "Menu",
+    "title": "Agent Link",
+    "chat": "Chat",
+    "chatHint": "Back to your current chat",
+    "chats": "Chats",
+    "chatsHint": "Switch or start a chat",
+    "projects": "Projects",
+    "projectsHint": "Browse files in the active project",
+    "terminal": "Terminal",
+    "terminalHint": "Run commands on your computer",
+    "settings": "Settings",
+    "settingsHint": "Connection, models, look and feel",
+    "connected": "Connected",
+    "offline": "Not connected"
   }
 }

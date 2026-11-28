@@ -297,5 +297,14 @@
     "mcpAuthTitle": "MCP-Authentifizierung erforderlich",
     "mcpAuthNeeded": "Der MCP-Server {{name}} benötigt eine Authentifizierung. Öffne den Link, um fortzufahren, und versuche es erneut.",
     "openAuthLink": "Link öffnen"
+  },
+  "options": {
+    "title": "Chat options",
+    "attach": "Attach files",
+    "model": "Model",
+    "mode": "Mode",
+    "approvals": "Approvals",
+    "usage": "Session usage",
+    "open": "More options"
   }
 }
