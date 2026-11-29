@@ -602,6 +602,9 @@
       "hint": "Uma base bem escura com um brilho suave a partir de um canto ou da borda inferior. Escolha uma combinação de cores e ajuste o destaque abaixo.",
       "combos": {
         "indigo": "Índigo",
+        "portal": "Portal laranja",
+        "portalEmber": "Portal brasa",
+        "portalCream": "Portal creme",
         "violetRose": "Violeta / Rosa",
         "tealOcean": "Verde-azulado / Oceano",
         "emerald": "Esmeralda",

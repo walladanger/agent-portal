@@ -602,6 +602,9 @@
       "hint": "A deep dark base with a soft glow from a corner or the bottom edge. Pick a color combination; then tweak the highlight below.",
       "combos": {
         "indigo": "Indigo",
+        "portal": "Portal Orange",
+        "portalEmber": "Portal Ember",
+        "portalCream": "Portal Cream",
         "violetRose": "Violet / Rose",
         "tealOcean": "Teal / Ocean",
         "emerald": "Emerald",

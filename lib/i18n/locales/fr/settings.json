@@ -602,6 +602,9 @@
       "hint": "Un fond très sombre avec une lueur douce depuis un coin ou le bas. Choisissez une combinaison de couleurs, puis ajustez la lueur ci-dessous.",
       "combos": {
         "indigo": "Indigo",
+        "portal": "Portail orange",
+        "portalEmber": "Portail braise",
+        "portalCream": "Portail crème",
         "violetRose": "Violet / Rose",
         "tealOcean": "Sarcelle / Océan",
         "emerald": "Émeraude",

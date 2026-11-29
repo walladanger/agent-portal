@@ -16,6 +16,10 @@ export type GradientCombo = {
 /** Same style as the current default backdrop (navy fading to an indigo glow). */
 export const GRADIENT_COMBOS: GradientCombo[] = [
   { id: 'indigo', colorBack: '#0b0a2a', colorMid: '#1a1446', highlight: '#6d5cff' },
+  // Portal family, from the Portal 6 icon (off-white portal on #ff5a1f): espresso / burnt-orange bases.
+  { id: 'portal', colorBack: '#170a05', colorMid: '#3d1a0b', highlight: '#ff5a1f' },
+  { id: 'portalEmber', colorBack: '#0d0503', colorMid: '#2b0f06', highlight: '#c2410c' },
+  { id: 'portalCream', colorBack: '#150b07', colorMid: '#4a2412', highlight: '#f6e3cf' },
   { id: 'violetRose', colorBack: '#120815', colorMid: '#2a1230', highlight: '#f472b6' },
   { id: 'tealOcean', colorBack: '#03141a', colorMid: '#0a2a36', highlight: '#22d3ee' },
   { id: 'emerald', colorBack: '#05140c', colorMid: '#0d2a18', highlight: '#34d399' },
@@ -29,7 +33,7 @@ export const GRADIENT_COMBOS: GradientCombo[] = [
 export const HIGHLIGHT_SWATCHES = [
   '#6d5cff', '#a78bfa', '#f472b6', '#22d3ee',
   '#34d399', '#fbbf24', '#fb923c', '#f43f5e',
-  '#60a5fa', '#c4c4cc',
+  '#60a5fa', '#c4c4cc', '#ff5a1f', '#f6f1ea',
 ] as const;
 
 export function applyGradientCombo(current: BackgroundSettings, combo: GradientCombo): BackgroundSettings {

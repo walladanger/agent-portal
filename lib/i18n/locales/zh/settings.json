@@ -602,6 +602,9 @@
       "hint": "深暗底色，柔和光晕从角落或底部散开。先选一组颜色，再在下方调整高光。",
       "combos": {
         "indigo": "靛蓝",
+        "portal": "传送门 橙",
+        "portalEmber": "传送门 余烬",
+        "portalCream": "传送门 奶油",
         "violetRose": "紫 / 玫红",
         "tealOcean": "青绿 / 海洋",
         "emerald": "翠绿",

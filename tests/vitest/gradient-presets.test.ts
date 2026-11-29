@@ -17,9 +17,9 @@ import { BACKGROUND_DEFAULTS, normalizeSettings } from '../../lib/backgrounds/se
 const TEXT = '#ece9ff';
 
 describe('gradient combos', () => {
-  it('offers the eight named soft-glow combinations', () => {
+  it('offers the named soft-glow combinations (incl. the Portal family)', () => {
     expect(GRADIENT_COMBOS.map((c) => c.id)).toEqual([
-      'indigo', 'violetRose', 'tealOcean', 'emerald', 'emberAmber', 'crimson', 'midnightBlue', 'monoGraphite',
+      'indigo', 'portal', 'portalEmber', 'portalCream', 'violetRose', 'tealOcean', 'emerald', 'emberAmber', 'crimson', 'midnightBlue', 'monoGraphite',
     ]);
   });
 
@@ -91,7 +91,8 @@ describe('highlight geometry and layers', () => {
   });
 
   it('exposes a highlight palette of valid hex accents', () => {
-    expect(HIGHLIGHT_SWATCHES).toHaveLength(10);
+    expect(HIGHLIGHT_SWATCHES).toHaveLength(12);
+    expect(HIGHLIGHT_SWATCHES).toContain('#ff5a1f');
     expect(HIGHLIGHT_SWATCHES).toContain('#6d5cff');
     for (const hex of HIGHLIGHT_SWATCHES) {
       expect(hex).toMatch(/^#[0-9a-f]{6}$/);

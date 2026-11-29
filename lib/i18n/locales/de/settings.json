@@ -602,6 +602,9 @@
       "hint": "Ein tief dunkler Untergrund mit einem weichen Leuchten aus einer Ecke oder vom unteren Rand. Wähle eine Farbkombination; die Hervorhebung kannst du darunter anpassen.",
       "combos": {
         "indigo": "Indigo",
+        "portal": "Portal Orange",
+        "portalEmber": "Portal Glut",
+        "portalCream": "Portal Creme",
         "violetRose": "Violett / Rosa",
         "tealOcean": "Petrol / Ozean",
         "emerald": "Smaragd",

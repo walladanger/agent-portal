@@ -602,6 +602,9 @@
       "hint": "Una base oscura profunda con un resplandor suave desde una esquina o el borde inferior. Elige una combinación de colores; luego ajusta el resalte abajo.",
       "combos": {
         "indigo": "Índigo",
+        "portal": "Portal naranja",
+        "portalEmber": "Portal brasa",
+        "portalCream": "Portal crema",
         "violetRose": "Violeta / Rosa",
         "tealOcean": "Verde azulado / Océano",
         "emerald": "Esmeralda",
