@@ -179,4 +179,28 @@ describe('color schemes', () => {
       expect(dE, `${id} ${bottom} vs ${SCHEMES[id].accent}`).toBeLessThan(2);
     }
   });
+
+  it('keeps the top third near-black with only a faint hue, including a custom color', () => {
+    const ids: Array<{ id: Parameters<typeof schemeGradient>[0]; custom?: string }> = [
+      ...PRESET_SCHEME_IDS.map((id) => ({ id })),
+      { id: 'custom' as const, custom: '#ff4d9a' },
+    ];
+    const nearBlack = (hex: string, label: string) => {
+      const [r, g, b] = hexToRgb(hex);
+      const max = Math.max(r, g, b);
+      const min = Math.min(r, g, b);
+      expect(max, `${label} ${hex} too dark`).toBeGreaterThanOrEqual(4);
+      expect(max, `${label} ${hex} too bright`).toBeLessThanOrEqual(12);
+      expect(max - min, `${label} ${hex} hue too strong`).toBeLessThanOrEqual(6);
+    };
+    for (const { id, custom } of ids) {
+      const settings = normalizeSettings({ ...BACKGROUND_DEFAULTS.gradient, ...schemeGradient(id, 0.5, true, custom) });
+      nearBlack(compositeGradientColor(settings, 0), `${id} top`);
+      nearBlack(compositeGradientColor(settings, 1 / 6), `${id} upper`);
+      nearBlack(compositeGradientColor(settings, 1 / 3), `${id} third`);
+      const bottom = compositeGradientColor(settings, 1);
+      const accent = id === 'custom' ? '#ff4d9a' : SCHEMES[id].accent;
+      expect(deltaE00(bottom, accent), `${id} bottom ${bottom} vs ${accent}`).toBeLessThan(2);
+    }
+  });
 });

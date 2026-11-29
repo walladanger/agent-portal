@@ -85,15 +85,16 @@ export function gradientLayers(settings: BackgroundSettings): {
   return {
     base: settings.colorBack,
     wash: {
-      colors: [hexAlpha(mid, 0), hexAlpha(mid, 0.4 * k), hexAlpha(mid, 0.5 * k)],
-      locations: [0, 0.45, 1],
+      // Alpha stays 0 through the top third so that region is just the near-black base.
+      colors: [hexAlpha(mid, 0), hexAlpha(mid, 0), hexAlpha(mid, 0.5 * k)],
+      locations: [0, 1 / 3, 1],
       start, end,
     },
     glow: {
-      // At intensity 1 the bottom stop is an opaque highlight, so the sampled
-      // bottom matches colorA. Lower intensity still fades it toward the base.
-      colors: [hexAlpha(highlight, 0), hexAlpha(highlight, 0.22 * k), hexAlpha(highlight, k)],
-      locations: [0, 0.55, 1],
+      // No highlight in the top third. At intensity 1 the bottom stop is an
+      // opaque highlight, so the sampled bottom matches colorA.
+      colors: [hexAlpha(highlight, 0), hexAlpha(highlight, 0), hexAlpha(highlight, k)],
+      locations: [0, 1 / 3, 1],
       start, end,
     },
     // No veil at intensity 1, so it cannot shift the bottom hue away from the icon outline.

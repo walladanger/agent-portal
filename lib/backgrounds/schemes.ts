@@ -46,7 +46,7 @@ export type SchemeDef = {
   accent: string;
   /** Mid wash; a darker shade of the same hue (saturation kept high so it cannot go muddy). */
   mid: string;
-  /** Deep top of the gradient. */
+  /** Near-black top of the gradient (faint accent hue). */
   base: string;
   /** Same hex as accent; kept so icon + theme tokens share one name. */
   rim: string;
@@ -74,13 +74,15 @@ export function paletteFromHighlight(highlight: string): Omit<SchemeDef, 'id'> {
   const low = s < LOW_SATURATION;
   const midS = low ? Math.min(s, 0.06) : Math.max(s, 0.72);
   const tileS = low ? Math.min(s, 0.06) : Math.max(s, 0.61);
+  // Base sits in the #050505–#0a0a0a band with only a faint hint of the accent hue.
+  const baseS = low ? Math.min(s, 0.05) : 0.28;
   const midV = low ? 0.22 : 0.36;
-  const baseV = low ? 0.09 : 0.12;
+  const baseV = 0.039;
   const tileV = low ? 0.16 : 0.18;
   return {
     accent,
     mid: hsvToHex(h, midS, midV),
-    base: hsvToHex(h, midS, baseV),
+    base: hsvToHex(h, baseS, baseV),
     rim: accent,
     tile: hsvToHex(h, tileS, tileV),
   };
