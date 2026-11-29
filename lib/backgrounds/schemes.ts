@@ -117,7 +117,7 @@ export function schemeGradient(id: SchemeId, brightness = DEFAULT_BRIGHTNESS, mo
   };
 }
 
-export function schemeBaseContrast(id: SchemeId, brightness = DEFAULT_BRIGHTNESS, text = CHROME.text): number {
+export function schemeBaseContrast(id: SchemeId, brightness = DEFAULT_BRIGHTNESS, text: string = CHROME.text): number {
   return contrastRatio(hexToRgb(text), hexToRgb(schemeColors(id, brightness).base));
 }
 
