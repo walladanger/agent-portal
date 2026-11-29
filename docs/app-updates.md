@@ -60,7 +60,7 @@ explicit E2E mode and development test configuration are enabled.
 ## iOS configuration prerequisite
 
 The numeric App Store ID is still missing. Configure `EXPO_IOS_APP_STORE_ID` only
-after verifying the published listing belongs to `app.getopencode.mobile`.
+after verifying the published listing belongs to `com.walladanger.agentportal`.
 `EXPO_IOS_APP_STORE_COUNTRY` optionally selects a two-letter lookup storefront;
 omitting it uses Apple's default. These values are embedded at build time.
 Android works independently of these settings. No ID is guessed.

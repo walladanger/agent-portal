@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Round 2 Agent Link icon concepts: six different styles and palettes (none on the app gradient).
+"""Round 2 Agent Portal icon concepts: six different styles and palettes (none on the app gradient).
 
 Each concept is a solid/flat background layer plus one glyph kept inside the Android
 adaptive-icon safe zone (circle r = 0.3056 x canvas, i.e. 66dp of 108dp).

@@ -68,7 +68,7 @@ Manual behavior:
 
 The app supports deep links that open a specific session:
 
-`opencodemobile://session/<sessionId>?project=<url-encoded project path>`
+`agentportal://session/<sessionId>?project=<url-encoded project path>`
 
 Behavior:
 

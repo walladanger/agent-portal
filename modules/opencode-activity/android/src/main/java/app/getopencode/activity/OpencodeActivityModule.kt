@@ -24,7 +24,7 @@ class OpencodeActivityModule : Module() {
     Function("suppressesCompletion") { ActivityService.suppressesCompletion() }
     AsyncFunction("update") { content: ActivityContent ->
       require(content.title.isNotBlank() && content.key.isNotBlank())
-      require(content.link.startsWith("opencodemobile://session/"))
+      require(content.link.startsWith("agentportal://session/") || content.link.startsWith("opencodemobile://session/"))
       val context = requireNotNull(appContext.runtime.reactContext)
       ActivityService.update(context, content, context.lifecycleState == com.facebook.react.common.LifecycleState.RESUMED)
     }.runOnQueue(Queues.MAIN)

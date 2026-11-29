@@ -2,6 +2,8 @@
 // matches what app/session/[id].tsx consumes (session id, optional project path
 // and connection scope), so notifications, quick actions, and home widgets all
 // reopen a session through the same resolver.
+import { withAppScheme } from '@/lib/app-scheme';
+
 export type SessionLinkInput = {
   sessionId: string;
   projectPath: string;
@@ -12,5 +14,5 @@ export function buildSessionLink(input: SessionLinkInput) {
   const sessionId = encodeURIComponent(input.sessionId);
   const projectPath = encodeURIComponent(input.projectPath);
   const connectionScope = encodeURIComponent(input.connectionScope);
-  return `opencodemobile://session/${sessionId}?project=${projectPath}&connectionScope=${connectionScope}`;
+  return withAppScheme(`session/${sessionId}?project=${projectPath}&connectionScope=${connectionScope}`);
 }

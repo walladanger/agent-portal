@@ -1,4 +1,4 @@
-// Opened by camera-app scans and links: opencodemobile://connect?v=1&type=...
+// Opened by camera-app scans and links: agentportal://connect?v=1&type=... (legacy opencodemobile:// is also accepted).
 // and https://<pairing host>/connect?v=1&... (Android App Link). The in-app
 // scanner flow (components/settings/connection-scan-flow.tsx) is unchanged.
 import Constants from 'expo-constants';

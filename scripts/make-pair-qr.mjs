@@ -48,11 +48,11 @@ if (code && !/^[A-Za-z0-9_-]{1,256}$/.test(code)) fail('PAIR_CODE has an invalid
 
 const enc = encodeURIComponent;
 const parts = ['v=1', `type=${enc(type)}`, ...urls.map((u) => `url=${enc(u)}`), ...(code ? [`code=${enc(code)}`] : [])];
-const base = https ? `https://${host}/connect` : 'opencodemobile://connect';
+const base = https ? `https://${host}/connect` : 'agentportal://connect';
 const link = `${base}?${parts.join('&')}`;
 
 const qr = await QRCode.toString(link, { type: 'terminal', small: true, errorCorrectionLevel: 'M' });
 console.log(qr);
 console.log(`Type: ${type}`);
 console.log(`Servers: ${urls.map((u) => new URL(u).host).join(', ')}`);
-console.log(`Form: ${https ? `https://${host}/connect` : 'opencodemobile://connect'}${code ? ' (includes a one-time code; do not share this QR)' : ''}`);
+console.log(`Form: ${https ? `https://${host}/connect` : 'agentportal://connect'}${code ? ' (includes a one-time code; do not share this QR)' : ''}`);

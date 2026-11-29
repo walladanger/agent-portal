@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-PID_FILE="${EXPO_DEV_PID_FILE:-/tmp/opencode-mobile-expo.pid}"
+PID_FILE="${EXPO_DEV_PID_FILE:-/tmp/agent-portal-expo.pid}"
 PORT="${EXPO_DEV_PORT:-8081}"
 
 if [[ -f "$PID_FILE" ]]; then

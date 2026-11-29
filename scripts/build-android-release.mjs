@@ -92,7 +92,7 @@ const buildEnv = {
         EXPO_PUBLIC_FOSS: '1',
         // Pin the FOSS package id so a local `.env` EXPO_ANDROID_PACKAGE cannot
         // override it (shell env wins over Expo's .env loading).
-        EXPO_ANDROID_PACKAGE: process.env.EXPO_ANDROID_PACKAGE || 'app.getopencode.fdroid',
+        EXPO_ANDROID_PACKAGE: process.env.EXPO_ANDROID_PACKAGE || 'com.walladanger.agentportal.fdroid',
       }
     : {}),
 };

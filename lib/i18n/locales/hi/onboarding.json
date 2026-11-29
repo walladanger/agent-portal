@@ -1,8 +1,8 @@
 {
   "welcome": {
-    "title": "OpenCode Mobile",
+    "title": "Agent Portal",
     "subtitle": "Your OpenCode projects, wherever you are.",
-    "body": "OpenCode Mobile brings your OpenCode server to your phone. Chat with coding agents, follow their work, and review changes across your projects.",
+    "body": "Agent Portal brings your OpenCode server to your phone. Chat with coding agents, follow their work, and review changes across your projects.",
     "start": "Continue",
     "points": {
       "server": {
@@ -21,7 +21,7 @@
   },
   "connect": {
     "title": "Connect to OpenCode",
-    "subtitle": "Point OpenCode Mobile at your running server. Username and password are optional.",
+    "subtitle": "Point Agent Portal at your running server. Username and password are optional.",
     "test": "Test connection",
     "connect": "जुड़ें और जारी रखें",
     "skip": "Skip",
@@ -41,12 +41,12 @@
   },
   "permissions": {
     "title": "Permissions",
-    "subtitle": "Optional. OpenCode Mobile only asks when you choose to enable something.",
+    "subtitle": "Optional. Agent Portal only asks when you choose to enable something.",
     "skip": "Skip",
     "continue": "Continue",
     "notifications": {
       "title": "Notifications",
-      "body": "Allow OpenCode Mobile to notify you when a task finishes while the app is in the background.",
+      "body": "Allow Agent Portal to notify you when a task finishes while the app is in the background.",
       "unsupported": "Notifications are not available on this platform.",
       "enable": "Enable notifications",
       "battery": "Review battery / background settings"
@@ -80,7 +80,7 @@
   "stepIndicator": "चरण {{step}} / {{totalSteps}}",
   "general": {
     "title": "सामान्य सेटिंग्स",
-    "subtitle": "OpenCode Mobile को अपनी पसंद के अनुसार सेट करें।",
+    "subtitle": "Agent Portal को अपनी पसंद के अनुसार सेट करें।",
     "defaultModel": "डिफ़ॉल्ट मॉडल"
   },
   "help": {

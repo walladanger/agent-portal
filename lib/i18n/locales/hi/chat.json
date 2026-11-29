@@ -265,8 +265,8 @@
   "session": {
     "chooseProject": "प्रोजेक्ट चुनें",
     "selectProject": "इसकी चैट संदर्भ खोलने के लिए प्रोजेक्ट टैब में एक प्रोजेक्ट चुनें।",
-    "opening": "OpenCode Mobile खोला जा रहा है",
-    "loading": "इस OpenCode Mobile प्रोजेक्ट का नवीनतम सेशन लोड हो रहा है।"
+    "opening": "Agent Portal खोला जा रहा है",
+    "loading": "इस Agent Portal प्रोजेक्ट का नवीनतम सेशन लोड हो रहा है।"
   },
   "deepLink": {
     "missingSessionId": "इस सेशन लिंक में सेशन ID नहीं है।",

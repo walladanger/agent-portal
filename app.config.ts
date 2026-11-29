@@ -14,10 +14,13 @@ const isE2EMode = env('EXPO_PUBLIC_E2E_MODE') === '1';
 const e2eServerUrl = env('EXPO_PUBLIC_E2E_SERVER_URL');
 // Host for https pairing App Links (https://<host>/connect...). See docs/pairing.md.
 const pairingHost = env('EXPO_PAIRING_HOST') ?? 'opencode.8466crosstimbers.com';
-const defaultAndroidPackage = isFossVariant ? 'app.getopencode.fdroid' : 'app.getopencode';
+const defaultAndroidPackage = isFossVariant ? 'com.walladanger.agentportal.fdroid' : 'com.walladanger.agentportal';
 const releaseAndroidPackage = env('EXPO_ANDROID_PACKAGE') ?? defaultAndroidPackage;
 const developmentAndroidPackage = env('EXPO_ANDROID_PACKAGE_DEV') ?? `${releaseAndroidPackage}.dev`;
 const androidPackage = isDevelopmentVariant ? developmentAndroidPackage : releaseAndroidPackage;
+const appVersion = env('EXPO_APP_VERSION') ?? '1.1.0';
+const parsedVersionCode = Number(env('EXPO_ANDROID_VERSION_CODE'));
+const appVersionCode = Number.isInteger(parsedVersionCode) && parsedVersionCode > 0 ? parsedVersionCode : 90;
 const buildPropertiesPlugin: [string, {
   android?: {
     enableMinifyInReleaseBuilds: boolean;
@@ -174,17 +177,17 @@ const withAndroidAppConfig = (config: ExpoConfig) => {
 };
 
 const config: ExpoConfig = {
-  // EXPO_APP_NAME lets CI build side-by-side test APKs; defaults are unchanged.
-  name: env('EXPO_APP_NAME') ?? (isDevelopmentVariant ? 'OpenCode Mobile Dev' : 'OpenCode Mobile'),
-  slug: 'opencode-mobile',
-  version: '1.0.89-combined.4',
+  // EXPO_APP_NAME lets CI build side-by-side test APKs.
+  name: env('EXPO_APP_NAME') ?? (isDevelopmentVariant ? 'Agent Portal Dev' : 'Agent Portal'),
+  slug: 'agent-portal',
+  version: appVersion,
   orientation: 'default',
   icon: './assets/images/icon.png',
-  scheme: 'opencodemobile',
+  scheme: ['agentportal', 'opencodemobile'],
   userInterfaceStyle: 'automatic',
   android: {
     package: androidPackage,
-    versionCode: 89,
+    versionCode: appVersionCode,
     adaptiveIcon: {
       foregroundImage: './assets/images/adaptive-icon.png',
       backgroundImage: './assets/images/adaptive-icon-background.png',
@@ -193,13 +196,19 @@ const config: ExpoConfig = {
     },
     predictiveBackGestureEnabled: false,
     softwareKeyboardLayoutMode: 'resize',
-    // Camera-app QR scans and links open the app. The opencodemobile:// scheme is
-    // registered from `scheme` above; this adds a verified https App Link.
+    // Camera-app QR scans and links open the app. `scheme` registers
+    // agentportal:// and the legacy opencodemobile:// scheme; this adds a
+    // verified https App Link plus explicit connect intent filters.
     intentFilters: [
       {
         action: 'VIEW',
         autoVerify: true,
         data: [{ scheme: 'https', host: pairingHost, pathPrefix: '/connect' }],
+        category: ['BROWSABLE', 'DEFAULT'],
+      },
+      {
+        action: 'VIEW',
+        data: [{ scheme: 'agentportal', host: 'connect' }],
         category: ['BROWSABLE', 'DEFAULT'],
       },
       {
@@ -214,11 +223,11 @@ const config: ExpoConfig = {
     favicon: './assets/images/favicon.png',
   },
   ios: {
-    bundleIdentifier: isDevelopmentVariant ? 'app.getopencode.mobile.dev' : 'app.getopencode.mobile',
-    buildNumber: '85',
+    bundleIdentifier: isDevelopmentVariant ? 'com.walladanger.agentportal.dev' : 'com.walladanger.agentportal',
+    buildNumber: '90',
     infoPlist: {
       ITSAppUsesNonExemptEncryption: false,
-      NSPhotoLibraryUsageDescription: 'Allow OpenCode Mobile to access photos you choose to attach to chat messages.',
+      NSPhotoLibraryUsageDescription: 'Allow Agent Portal to access photos you choose to attach to chat messages.',
       NSAppTransportSecurity: {
         NSAllowsArbitraryLoads: true,
       },
@@ -308,7 +317,7 @@ const config: ExpoConfig = {
         widgets: [
           {
             name: 'SessionWidget',
-            label: 'OpenCode latest replies',
+            label: 'Agent Portal latest replies',
             description: 'Latest assistant replies across recent chats.',
             minWidth: '180dp',
             minHeight: '140dp',
@@ -317,13 +326,13 @@ const config: ExpoConfig = {
             resizeMode: 'horizontal|vertical',
           },
           {
-            name: 'AttentionWidget', label: 'OpenCode awaiting actions',
+            name: 'AttentionWidget', label: 'Agent Portal awaiting actions',
             description: 'Pending permissions and questions across projects.',
             minWidth: '180dp', minHeight: '140dp', targetCellWidth: 4, targetCellHeight: 3,
             resizeMode: 'horizontal|vertical',
           },
           {
-            name: 'PlanWidget', label: 'OpenCode plan progress',
+            name: 'PlanWidget', label: 'Agent Portal plan progress',
             description: 'Todo steps and progress in the current chat.',
             minWidth: '180dp', minHeight: '140dp', targetCellWidth: 4, targetCellHeight: 3,
             resizeMode: 'horizontal|vertical',

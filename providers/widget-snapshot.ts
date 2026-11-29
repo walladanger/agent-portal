@@ -1,3 +1,4 @@
+import { isAppSchemeUrl } from '@/lib/app-scheme';
 import { buildSessionLink } from '@/lib/session-link';
 import type { ActiveSessionItem } from '@/providers/opencode-provider-types';
 
@@ -5,7 +6,6 @@ import type { ActiveSessionItem } from '@/providers/opencode-provider-types';
 // contain user-visible content; routing links never carry authentication data.
 export const WIDGET_SNAPSHOT_MAX_SESSIONS = 3;
 export const WIDGET_SNAPSHOT_MAX_TITLE = 80;
-const WIDGET_LINK_PREFIX = 'opencodemobile://session/';
 const WIDGET_STATUSES = ['idle', 'busy', 'retry'] as const;
 
 export type WidgetSessionStatus = (typeof WIDGET_STATUSES)[number];
@@ -74,7 +74,7 @@ export function parseWidgetSnapshot(value: unknown): WidgetSnapshot | undefined 
     if (typeof id !== 'string' || !id.trim()) continue;
     if (typeof title !== 'string' || !title.trim()) continue;
     if (!isWidgetStatus(status)) continue;
-    if (typeof link !== 'string' || !link.startsWith(WIDGET_LINK_PREFIX) || link.length > 2048) continue;
+    if (typeof link !== 'string' || !isAppSchemeUrl(link, 'session/') || link.length > 2048) continue;
     sessions.push({
       id: id.trim(),
       title: title.slice(0, WIDGET_SNAPSHOT_MAX_TITLE),

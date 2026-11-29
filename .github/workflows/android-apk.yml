@@ -1,7 +1,11 @@
 name: Android APK
 
 # Builds an installable Android APK without EAS.
-# - workflow_dispatch: pick a ref and variant (development | release)
+# - workflow_dispatch: pick a ref and variant (development | release).
+#   Release dispatches with publish_test (the default) publish a numbered
+#   pre-release: tag agent-portal-test-N, title "Agent Portal test #N",
+#   asset agent-portal-test-N.apk, versionName 1.1.0-test.N, versionCode 89+N.
+#   See docs/test-builds.md.
 # - push of v* tags: release APK, attached to the GitHub Release
 # - pull requests labeled `build-apk`: release APK as a workflow artifact
 #
@@ -28,32 +32,27 @@ on:
           - development
           - release
       package_id:
-        description: 'Override Android package ID (e.g. com.walladanger.agentlink to install next to the original app). Empty = repo default'
+        description: 'Override Android package ID (empty = com.walladanger.agentportal)'
         required: false
         default: ''
         type: string
       app_name:
-        description: 'Override app display name (e.g. "Agent Link (test)"). Empty = default'
+        description: 'Override app display name (empty = Agent Portal)'
         required: false
         default: ''
         type: string
-      channel:
-        description: 'Numbered test channel: empty = no numbering/pre-release; "test" or "main"'
+      publish_test:
+        description: 'Publish a numbered test pre-release (Agent Portal test #N). Release variant only.'
         required: false
-        default: ''
-        type: string
-      release_label:
-        description: 'Pre-release tag label, e.g. "combined" -> test-combined-<N>. Defaults to the channel'
-        required: false
-        default: ''
-        type: string
+        default: true
+        type: boolean
       version_name:
-        description: 'Override versionName (e.g. 1.0.86-combined.1). Empty = app.config version (or <ver>-<channel>.N)'
+        description: 'Override versionName (empty = 1.1.0-test.N when publishing, otherwise app.config)'
         required: false
         default: ''
         type: string
       version_code:
-        description: 'Override versionCode (must be higher than the build it should install over). Empty = app.config (or run number)'
+        description: 'Override versionCode (empty = 89+N when publishing, otherwise app.config). Must increase past 89.'
         required: false
         default: ''
         type: string
@@ -63,9 +62,11 @@ on:
   pull_request:
     types: [labeled, opened, synchronize, reopened]
 
+# Serialize dispatch builds so test number allocation cannot race. Do not
+# cancel an in-flight numbered release if another dispatch is queued.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || inputs.ref || github.ref }}-${{ inputs.variant || 'release' }}
-  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+  group: ${{ github.event_name == 'workflow_dispatch' && format('{0}-dispatch', github.workflow) || format('{0}-{1}-{2}', github.workflow, github.event.pull_request.number || github.ref, inputs.variant || 'release') }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' && !startsWith(github.ref, 'refs/tags/v') }}
 
 jobs:
   apk:
@@ -80,18 +81,41 @@ jobs:
       EXPO_ANDROID_PACKAGE: ${{ inputs.package_id || vars.EXPO_ANDROID_PACKAGE }}
       EXPO_APP_NAME: ${{ inputs.app_name }}
       ABIS: arm64-v8a,armeabi-v7a,x86_64
-      # Numbering: N = github.run_number (monotonic per workflow, so it increases for every channel).
-      CHANNEL: ${{ inputs.channel }}
-      RELEASE_LABEL: ${{ inputs.release_label || inputs.channel }}
-      BUILD_NUMBER: ${{ github.run_number }}
+      PUBLISH_TEST: ${{ github.event_name == 'workflow_dispatch' && (inputs.variant || 'release') == 'release' && inputs.publish_test || false }}
       VERSION_NAME_OVERRIDE: ${{ inputs.version_name }}
       VERSION_CODE_OVERRIDE: ${{ inputs.version_code }}
+      BASE_VERSION_NAME: '1.1.0'
+      VERSION_CODE_FLOOR: '89'
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           ref: ${{ inputs.ref || '' }}
+          fetch-depth: 0
+
+      - name: Allocate test build number
+        id: testnum
+        if: env.PUBLISH_TEST == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eo pipefail
+          git fetch --force --tags origin 'refs/tags/agent-portal-test-*:refs/tags/agent-portal-test-*' || true
+          MAX=$(git tag -l 'agent-portal-test-*' | sed -E 's/^agent-portal-test-//' | grep -E '^[0-9]+$' | sort -n | tail -1)
+          N=$(( ${MAX:-0} + 1 ))
+          VERSION_NAME="${VERSION_NAME_OVERRIDE:-${BASE_VERSION_NAME}-test.${N}}"
+          VERSION_CODE="${VERSION_CODE_OVERRIDE:-$(( VERSION_CODE_FLOOR + N ))}"
+          echo "n=$N" >> "$GITHUB_OUTPUT"
+          echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "VERSION_NAME_OVERRIDE=$VERSION_NAME" >> "$GITHUB_ENV"
+          echo "VERSION_CODE_OVERRIDE=$VERSION_CODE" >> "$GITHUB_ENV"
+          echo "EXPO_APP_VERSION=$VERSION_NAME" >> "$GITHUB_ENV"
+          echo "EXPO_ANDROID_VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
+          echo "TEST_NUMBER=$N" >> "$GITHUB_ENV"
+          echo "Allocated Agent Portal test #$N ($VERSION_NAME / versionCode $VERSION_CODE)"
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -171,10 +195,10 @@ jobs:
         run: |
           set -eo pipefail
           npx expo prebuild --platform android --clean
-          if [ -n "$CHANNEL" ] || [ -n "$VERSION_NAME_OVERRIDE" ] || [ -n "$VERSION_CODE_OVERRIDE" ]; then
+          if [ -n "$VERSION_NAME_OVERRIDE" ] || [ -n "$VERSION_CODE_OVERRIDE" ]; then
             # Override versionCode/versionName in the generated project only (no committed edits).
-            VERSION_NAME="${VERSION_NAME_OVERRIDE:-$(node -p "require('./package.json').version")-${CHANNEL}.${BUILD_NUMBER}}"
-            VERSION_CODE="${VERSION_CODE_OVERRIDE:-$BUILD_NUMBER}"
+            VERSION_NAME="${VERSION_NAME_OVERRIDE}"
+            VERSION_CODE="${VERSION_CODE_OVERRIDE}"
             sed -i -E "s/versionCode [0-9]+/versionCode ${VERSION_CODE}/; s/versionName \"[^\"]*\"/versionName \"${VERSION_NAME}\"/" android/app/build.gradle
             grep -E 'versionCode|versionName' android/app/build.gradle
           fi
@@ -190,8 +214,11 @@ jobs:
           SUFFIX=""
           if [ "${{ steps.signing.outputs.mode }}" = debug ]; then SUFFIX="-debug-signed"; fi
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then LABEL="${GITHUB_REF_NAME}"; else LABEL="$(git rev-parse --short HEAD)"; fi
-          NAME="opencode-mobile-${VARIANT}-${LABEL}${SUFFIX}.apk"
-          if [ -n "$CHANNEL" ]; then NAME="agentlink-${CHANNEL}-${BUILD_NUMBER}.apk"; fi
+          if [ -n "$TEST_NUMBER" ]; then
+            NAME="agent-portal-test-${TEST_NUMBER}.apk"
+          else
+            NAME="agent-portal-${VARIANT}-${LABEL}${SUFFIX}.apk"
+          fi
           mkdir -p out && cp "$SRC" "out/$NAME"
           APKSIGNER=$(find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools" -name apksigner -type f | sort -V | tail -1)
           "$APKSIGNER" verify --verbose --print-certs "out/$NAME"
@@ -214,15 +241,25 @@ jobs:
           files: ${{ steps.apk.outputs.path }}
 
       - name: Publish numbered test pre-release
-        if: github.event_name == 'workflow_dispatch' && env.CHANNEL != ''
+        if: env.PUBLISH_TEST == 'true'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eo pipefail
-          TAG="test-${RELEASE_LABEL}-${BUILD_NUMBER}"
+          TAG="agent-portal-test-${TEST_NUMBER}"
           SHA="$(git rev-parse HEAD)"
+          NAME="${EXPO_APP_NAME:-Agent Portal}"
+          PKG="${EXPO_ANDROID_PACKAGE:-com.walladanger.agentportal}"
           gh release create "$TAG" "${{ steps.apk.outputs.path }}" --prerelease --target "$SHA" \
-            --title "Agent Link test #${BUILD_NUMBER} (${RELEASE_LABEL})" \
-            --notes "Test build ${BUILD_NUMBER} of ${{ inputs.ref || github.ref_name }} @ ${SHA::7}. Package ${EXPO_ANDROID_PACKAGE:-default}, name ${EXPO_APP_NAME:-default}. Debug-signed unless release secrets are configured. Not a release."
-          echo "::notice::https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/agentlink-${CHANNEL}-${BUILD_NUMBER}.apk"
+            --title "Agent Portal test #${TEST_NUMBER}" \
+            --notes "**Agent Portal test #${TEST_NUMBER}**: Android test build. It is not a production release.
+
+          - Version **${VERSION_NAME_OVERRIDE}** (versionCode ${VERSION_CODE_OVERRIDE}).
+          - Package \`${PKG}\`, display name **${NAME}**.
+          - Built from \`${{ inputs.ref || github.ref_name }}\` @ ${SHA::7}.
+
+          Install: download \`agent-portal-test-${TEST_NUMBER}.apk\` and allow installs from your browser.
+
+          Debug-signed unless release signing secrets are configured. A new package id means a fresh install and a new pairing."
+          echo "::notice::https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/agent-portal-test-${TEST_NUMBER}.apk"

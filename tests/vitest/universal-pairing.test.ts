@@ -38,6 +38,14 @@ describe('universal pairing payload', () => {
     }
   });
 
+  it('builds new links with agentportal:// and still parses legacy opencodemobile:// links', () => {
+    const link = buildUniversalPairingUrl('opencode', ['http://192.168.1.5:4096'], { code: 'abc_123' });
+    expect(link.startsWith('agentportal://connect?')).toBe(true);
+    expect(parseUniversalPairing(link).type).toBe('opencode');
+    const legacy = link.replace('agentportal://', 'opencodemobile://');
+    expect(parseUniversalPairing(legacy)).toEqual(parseUniversalPairing(link));
+  });
+
   it('rejects bad versions, types and credentials in URLs', () => {
     expect(reason(() => parseUniversalPairing('opencodemobile://connect?v=9&type=opencode&url=http://a&code=x'))).toBe('unsupportedVersion');
     expect(reason(() => parseUniversalPairing('opencodemobile://connect?v=1&type=nope&url=http://a'))).toBe('unknownType');

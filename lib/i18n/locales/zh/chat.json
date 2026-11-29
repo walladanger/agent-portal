@@ -265,8 +265,8 @@
   "session": {
     "chooseProject": "选择项目",
     "selectProject": "在项目标签页中选择一个项目，以打开其聊天上下文。",
-    "opening": "正在打开 OpenCode Mobile",
-    "loading": "正在加载此 OpenCode Mobile 项目的最新会话。"
+    "opening": "正在打开 Agent Portal",
+    "loading": "正在加载此 Agent Portal 项目的最新会话。"
   },
   "deepLink": {
     "missingSessionId": "此会话链接缺少会话 ID。",

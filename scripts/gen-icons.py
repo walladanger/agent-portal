@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generates Agent Link icon concepts (SVG sources + PNGs).
+"""Generates Agent Portal icon concepts (SVG sources + PNGs).
 
 Each concept = background layer (deep base + soft indigo/violet glow, full bleed)
 and foreground layer (one glyph inside the Android adaptive-icon safe zone: a

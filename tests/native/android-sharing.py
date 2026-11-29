@@ -46,8 +46,9 @@ def assert_receiver(manifest, dex):
     root = ET.fromstring(manifest)
     key = "{http://schemas.android.com/apk/res/android}"
     activities = root.findall("./application/activity")
-    assert any(data.get(key + "scheme") == "opencodemobile"
-               for activity in activities for data in activity.findall("./intent-filter/data")), "APK has no app scheme"
+    schemes = {data.get(key + "scheme") for activity in activities for data in activity.findall("./intent-filter/data")}
+    assert "agentportal" in schemes, "APK has no agentportal scheme"
+    assert "opencodemobile" in schemes, "APK dropped the legacy opencodemobile scheme"
     assert any(activity.get(key + "exported") == "true" and all(
         any(f.find("action").get(key + "name") == action and
             any(d.get(key + "mimeType") == "*/*" for d in f.findall("data"))
@@ -120,7 +121,7 @@ class NativeShare:
             self.tap("Download" if find(root, "Download") is not None else "Downloads")
         self.tap(name, long=True)
         self.tap("Share")
-        self.tap("OpenCode Mobile")
+        self.tap("Agent Portal")
         self.wait("Shared with OpenCode")
         self.wait(f"Preview {name}")
 
@@ -272,7 +273,7 @@ class Checks(unittest.TestCase):
         self.assertIsNone(find(root, "Other"))
 
     def test_rejects_unpatched_or_unregistered_apk(self):
-        manifest = '<manifest xmlns:android="http://schemas.android.com/apk/res/android"><application><activity android:exported="true"><intent-filter><data android:scheme="opencodemobile"/></intent-filter>'
+        manifest = '<manifest xmlns:android="http://schemas.android.com/apk/res/android"><application><activity android:exported="true"><intent-filter><data android:scheme="agentportal"/></intent-filter><intent-filter><data android:scheme="opencodemobile"/></intent-filter>'
         for action in ("SEND", "SEND_MULTIPLE"):
             manifest += f'<intent-filter><action android:name="android.intent.action.{action}"/><data android:mimeType="*/*"/></intent-filter>'
         manifest += '</activity></application></manifest>'

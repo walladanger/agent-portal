@@ -168,7 +168,7 @@ async function platform(os: string, extra: object, native = {}, globals = {}, ex
   const resolve = vi.fn(() => native), openURL = vi.fn(async () => {});
   const module = await loadTs('lib/app-updates.ts', {
     expo: { requireOptionalNativeModule: resolve },
-    'expo-constants': { executionEnvironment, expoConfig: { ios: { bundleIdentifier: 'app.getopencode.mobile' }, extra } },
+    'expo-constants': { executionEnvironment, expoConfig: { ios: { bundleIdentifier: 'com.walladanger.agentportal' }, extra } },
     'react-native': { Platform: { OS: os }, Linking: { openURL } },
   }, globals);
   return { ...module, resolve, openURL };
@@ -189,16 +189,16 @@ describe('store boundary', () => {
     expect(source.isNewerStoreVersion('1.10.0', '1.9')).toBe(true);
     expect(source.isNewerStoreVersion('1.2', '1.2.0')).toBe(false);
     expect(source.isNewerStoreVersion('2.0-beta', '1')).toBe(false);
-    const results = [{ trackId: 123, bundleId: 'app.getopencode.mobile', version: '1.0.59' }];
-    expect(source.appStoreCandidate({ results }, '123', 'app.getopencode.mobile', '1.0.58')).toEqual({ phase: 'available', version: '1.0.59' });
-    expect(source.appStoreCandidate({ results }, '999', 'app.getopencode.mobile', '1.0.58').phase).toBe('none');
+    const results = [{ trackId: 123, bundleId: 'com.walladanger.agentportal', version: '1.0.59' }];
+    expect(source.appStoreCandidate({ results }, '123', 'com.walladanger.agentportal', '1.0.58')).toEqual({ phase: 'available', version: '1.0.59' });
+    expect(source.appStoreCandidate({ results }, '999', 'com.walladanger.agentportal', '1.0.58').phase).toBe('none');
   });
   it('preserves StoreKit eligibility checks and opens a constructed App Store URL only on request', async () => {
-    const fetch = vi.fn(async () => ({ ok: true, json: async () => ({ results: [{ trackId: 123, bundleId: 'app.getopencode.mobile', version: '1.0.59', trackViewUrl: 'https://untrusted.test' }] }) }));
-    const installation = vi.fn(async () => ({ eligible: false, bundleId: 'app.getopencode.mobile', installedVersion: '1.0.58' }));
+    const fetch = vi.fn(async () => ({ ok: true, json: async () => ({ results: [{ trackId: 123, bundleId: 'com.walladanger.agentportal', version: '1.0.59', trackViewUrl: 'https://untrusted.test' }] }) }));
+    const installation = vi.fn(async () => ({ eligible: false, bundleId: 'com.walladanger.agentportal', installedVersion: '1.0.58' }));
     const source = await platform('ios', { updates: { enabled: true, appStoreId: '123' } }, { getAppStoreInstallation: installation }, { fetch });
     const api = source.loadAppUpdates(); expect(await api.check()).toEqual({ phase: 'none' }); expect(fetch).not.toHaveBeenCalled();
-    installation.mockResolvedValue({ eligible: true, bundleId: 'app.getopencode.mobile', installedVersion: '1.0.58' });
+    installation.mockResolvedValue({ eligible: true, bundleId: 'com.walladanger.agentportal', installedVersion: '1.0.58' });
     expect(await api.check()).toEqual({ phase: 'available', version: '1.0.59' }); expect(source.openURL).not.toHaveBeenCalled();
     await api.start(); expect(source.openURL).toHaveBeenCalledWith('https://apps.apple.com/app/id123');
   });

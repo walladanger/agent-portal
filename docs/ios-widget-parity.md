@@ -43,22 +43,22 @@ the docs it references.
    (for example `EXPO_IOS_WIDGETS=1`) until Apple-side provisioning exists:
    ```ts
    ['expo-widgets', {
-     bundleIdentifier: 'app.getopencode.mobile.ExpoWidgetsTarget',
-     groupIdentifier: 'group.app.getopencode.mobile',
+     bundleIdentifier: 'com.walladanger.agentportal.ExpoWidgetsTarget',
+     groupIdentifier: 'group.com.walladanger.agentportal',
      widgets: [{ name: 'SessionWidget', displayName: 'OpenCode tasks',
        description: 'Recent OpenCode tasks and their status.',
        ios: { supportedFamilies: ['systemSmall', 'systemMedium',
          'accessoryRectangular', 'accessoryCircular'] } }],
    }]
    ```
-   The development variant (`app.getopencode.mobile.dev`) needs its own
+   The development variant (`com.walladanger.agentportal.dev`) needs its own
    extension bundle id and App Group.
 3. **Widget tree** — a `'widget'`-directive component (for example
    `widgets/ios/session-widget.tsx`) using `createWidget` and
    `@expo/ui/swift-ui`. The widget runtime is isolated: no hooks, no imports, no
    async work; only `@expo/ui/swift-ui` components and props passed by the app.
    Use the `widgetURL` modifier to deep link a tap to a session link (the same
-   `opencodemobile://session/...` shape built by `lib/session-link.ts`).
+   `agentportal://session/...` shape built by `lib/session-link.ts`).
 4. **Feed it** — call `Widget.updateSnapshot(props)` from the provider
    (`providers/use-native-surfaces.ts`) with the same data as the Android
    snapshot. iOS throttles timeline reloads; the widget shows last-known state

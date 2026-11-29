@@ -1,4 +1,4 @@
-# OpenCode Mobile Documentation
+# Agent Portal Documentation
 
 This folder documents the current implementation of `opencode-mobile` as it exists in the codebase today.
 
@@ -38,7 +38,7 @@ The goal is not aspirational design documentation. It is an implementation refer
 
 ## Current System Summary
 
-OpenCode Mobile is an Expo / React Native client for an OpenCode server. The app is intentionally thin at the screen level and thick in one shared composition unit: `providers/use-opencode-provider-composition.ts` (mounted by `providers/opencode-provider.tsx`).
+Agent Portal is an Expo / React Native client for an OpenCode server. The app is intentionally thin at the screen level and thick in one shared composition unit: `providers/use-opencode-provider-composition.ts` (mounted by `providers/opencode-provider.tsx`).
 
 Most important behavior flows through this provider:
 

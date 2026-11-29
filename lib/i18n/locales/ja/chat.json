@@ -265,8 +265,8 @@
   "session": {
     "chooseProject": "プロジェクトを選択",
     "selectProject": "「プロジェクト」タブでプロジェクトを選択すると、そのチャットコンテキストが開きます。",
-    "opening": "OpenCode Mobile を起動しています",
-    "loading": "この OpenCode Mobile プロジェクトの最新セッションを読み込んでいます。"
+    "opening": "Agent Portal を起動しています",
+    "loading": "この Agent Portal プロジェクトの最新セッションを読み込んでいます。"
   },
   "deepLink": {
     "missingSessionId": "このセッションリンクにはセッション ID がありません。",

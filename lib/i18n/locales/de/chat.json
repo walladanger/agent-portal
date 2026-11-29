@@ -265,8 +265,8 @@
   "session": {
     "chooseProject": "Projekt wählen",
     "selectProject": "Wähle im Tab Projekte ein Projekt aus, um dessen Chat-Kontext zu öffnen.",
-    "opening": "OpenCode Mobile wird geöffnet",
-    "loading": "Die neueste Sitzung für diesen OpenCode Mobile-Projekt wird geladen."
+    "opening": "Agent Portal wird geöffnet",
+    "loading": "Die neueste Sitzung für diesen Agent Portal-Projekt wird geladen."
   },
   "deepLink": {
     "missingSessionId": "Diesem Sitzungslink fehlt eine Sitzungs-ID.",

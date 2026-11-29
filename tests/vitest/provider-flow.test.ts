@@ -6,6 +6,7 @@ import { extractPairingCode, parseProviderOAuthRedirect } from '@/lib/opencode/o
 describe('parseProviderOAuthRedirect', () => {
   it('reads a code from the query string', () => {
     expect(parseProviderOAuthRedirect('opencodemobile://oauth?code=abc123')).toEqual({ code: 'abc123' });
+    expect(parseProviderOAuthRedirect('agentportal://oauth?code=abc123')).toEqual({ code: 'abc123' });
   });
 
   it('reads a code from the fragment', () => {

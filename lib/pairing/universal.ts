@@ -1,6 +1,7 @@
 /**
  * Versioned universal pairing payloads, e.g.
- *   opencodemobile://connect?v=1&type=opencode&url=https://host:4096&code=abc
+ *   agentportal://connect?v=1&type=opencode&url=https://host:4096&code=abc
+ *   opencodemobile://connect?...  (legacy scheme, still accepted)
  *   https://opencode.8466crosstimbers.com/connect?v=1&type=opencode&url=...&code=...
  * Existing OpenCode pair links / QR payloads (see lib/opencode/pairing.ts) are
  * still accepted and mapped to type "opencode".
@@ -9,9 +10,11 @@
  * implemented, the others are stubs that the UI shows as "coming soon".
  * Pure module: never logs or echoes secrets.
  */
+import { APP_SCHEME, APP_SCHEMES } from '@/lib/app-scheme';
 import { parseLocalPairing } from '@/lib/opencode/pairing';
 
-export const PAIRING_SCHEME = 'opencodemobile';
+export const PAIRING_SCHEME = APP_SCHEME;
+export const LEGACY_PAIRING_SCHEME = 'opencodemobile';
 export const DEFAULT_PAIRING_HOST = 'opencode.8466crosstimbers.com';
 export const PAIRING_VERSION = 1;
 
@@ -97,7 +100,7 @@ export function registerConnectionType(def: ConnectionTypeDefinition) {
   CONNECTION_TYPES[def.id] = def;
 }
 
-const SCHEME_RE = new RegExp(`^${PAIRING_SCHEME}://connect/?(?:\\?([^#]*))?(?:#.*)?$`, 'i');
+const SCHEME_RE = new RegExp(`^(?:${APP_SCHEMES.join('|')})://connect/?(?:\\?([^#]*))?(?:#.*)?$`, 'i');
 const HTTPS_RE = /^https:\/\/([^/?#:]+)(?::\d+)?\/connect[^?#]*\?([^#]*)/i;
 
 /** Returns the query string when `value` is a universal pairing link. */
