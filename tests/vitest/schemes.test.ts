@@ -82,7 +82,7 @@ describe('color schemes', () => {
       expect(schemeBaseContrast('custom', brightness, CHROME.muted, '#ffd24a')).toBeGreaterThanOrEqual(4.5);
       expect(schemeBaseContrast('custom', brightness, CHROME.text, '#ffd24a')).toBeGreaterThanOrEqual(4.5);
     }
-    const bottom = compositeGradientColor(schemeGradient('custom', 0.5, true, '#ff4d9a'), 1);
+    const bottom = compositeGradientColor(normalizeSettings({ ...BACKGROUND_DEFAULTS.gradient, ...schemeGradient('custom', 0.5, true, '#ff4d9a') }), 1);
     expect(deltaE00(bottom, '#ff4d9a')).toBeLessThan(2);
   });
 
@@ -174,7 +174,7 @@ describe('color schemes', () => {
 
   it('composites a bottom glow within a small delta-E of the icon highlight', () => {
     for (const id of PRESET_SCHEME_IDS) {
-      const bottom = compositeGradientColor(schemeGradient(id), 1);
+      const bottom = compositeGradientColor(normalizeSettings({ ...BACKGROUND_DEFAULTS.gradient, ...schemeGradient(id) }), 1);
       const dE = deltaE00(bottom, SCHEMES[id].accent);
       expect(dE, `${id} ${bottom} vs ${SCHEMES[id].accent}`).toBeLessThan(2);
     }
