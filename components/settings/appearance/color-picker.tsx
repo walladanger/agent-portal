@@ -57,7 +57,7 @@ function useDrag(onPick: (x: number, y: number, w: number, h: number) => void, o
 
 const HUES = ['#ff0000', '#ffff00', '#00ff00', '#00ffff', '#0000ff', '#ff00ff', '#ff0000'] as const;
 
-function ColorPickerModal({ title, value, onChange, onClose, palette, sampleSource }: {
+export function ColorPickerModal({ title, value, onChange, onClose, palette, sampleSource }: {
   title: string; value: string; onChange: (hex: string) => void; onClose: () => void; palette: Palette; sampleSource?: ReactNode;
 }) {
   const { t } = useTranslation();

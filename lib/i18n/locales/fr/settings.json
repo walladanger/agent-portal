@@ -678,15 +678,19 @@
     "brightness": "Luminosité",
     "motion": "Mouvement discret",
     "motionHint": "Une lente dérive du halo. Se désactive si le système demande moins de mouvement.",
-    "matchIcon": "Adapter l’icône au thème",
-    "matchIconHint": "Utilise l’icône correspondante sur l’écran d’accueil. Certains lanceurs mettent quelques secondes à jour, ou peuvent fermer l’app au premier changement.",
+    "matchIcon": "Adapter l’icône de l’app à la couleur",
+    "matchIconHint": "Utilise l’icône correspondante sur l’écran d’accueil. Certains lanceurs mettent quelques secondes à se mettre à jour, ou peuvent fermer l’app la première fois.",
     "names": {
+      "red": "Rouge",
       "portal": "Orange",
-      "ember": "Braise",
+      "yellow": "Jaune",
+      "green": "Vert",
       "blue": "Bleu",
       "purple": "Violet",
-      "green": "Vert",
-      "grey": "Gris"
-    }
+      "grey": "Gris",
+      "custom": "Personnalisé"
+    },
+    "customHint": "Choisissez n’importe quelle couleur pour la lueur du bas. Les tons intermédiaires et la base en sont dérivés.",
+    "matchIconCustomNote": "Les couleurs personnalisées utilisent l’icône du thème le plus proche, car une icône unique ne peut pas être générée sur l’appareil."
   }
 }

@@ -7,7 +7,8 @@ import { DEFAULT_BUBBLE_STYLE, resolveBubbles, type BubbleStyle, isBubbleStyle }
 import { ICON_PACKS, type IconPack } from './icon-packs';
 import { isCodeFontId, isUiFontId, TEXT_SCALE_MAX, TEXT_SCALE_MIN, type CodeFontId, type UiFontId } from './fonts';
 import { DEFAULT_SKIN, isSkinId, SKINS, type SkinId } from './skins';
-import { CHROME, clampBrightness, DEFAULT_BRIGHTNESS, DEFAULT_SCHEME, isSchemeId, schemeColors, schemeFromLegacy, type SchemeId } from './schemes';
+import { parseHex } from './color-math';
+import { CHROME, clampBrightness, DEFAULT_BRIGHTNESS, DEFAULT_CUSTOM_COLOR, DEFAULT_SCHEME, isSchemeId, schemeColors, schemeFromLegacy, type SchemeId } from './schemes';
 import { DEFAULT_TEXT_EFFECTS, normalizeTextEffects, type TextEffects } from './text-effects';
 
 export { ICON_PACKS, type IconPack };
@@ -16,11 +17,16 @@ const isIconPack = (v: unknown): v is IconPack => typeof v === 'string' && (ICON
 
 export type AppearanceSettings = {
   schemeId: SchemeId;
+  /** User-picked highlight when schemeId is `custom`. */
+  customColor: string;
   /** 0 = darker, 0.5 = the designed look, 1 = brighter. */
   brightness: number;
   /** Subtle bottom-glow drift; always respects OS reduce-motion. */
   motion: boolean;
-  /** Swap the home-screen icon to the scheme's BG4 variant (Android aliases; no-op on web). */
+  /**
+   * When on, the home-screen icon follows the active scheme (or the nearest
+   * preset, for a custom color). Off (the default) keeps the grey BG4 launcher icon.
+   */
   matchIcon: boolean;
   skinId: SkinId;
   uiFont: UiFontId;
@@ -32,9 +38,10 @@ export type AppearanceSettings = {
 
 export const DEFAULT_APPEARANCE: AppearanceSettings = {
   schemeId: DEFAULT_SCHEME,
+  customColor: DEFAULT_CUSTOM_COLOR,
   brightness: DEFAULT_BRIGHTNESS,
   motion: true,
-  matchIcon: true,
+  matchIcon: false,
   skinId: DEFAULT_SKIN,
   uiFont: 'system',
   codeFont: 'system',
@@ -53,14 +60,21 @@ export type AppearanceSource = Partial<AppearanceSettings> & {
 export function normalizeAppearance(input: unknown, background?: { colorA?: unknown; colorB?: unknown; colorBack?: unknown; kind?: unknown; motion?: unknown; intensity?: unknown }): AppearanceSettings {
   const raw = (input && typeof input === 'object' ? input : {}) as AppearanceSource;
   const scale = typeof raw.textScale === 'number' && Number.isFinite(raw.textScale) ? Math.min(TEXT_SCALE_MAX, Math.max(TEXT_SCALE_MIN, raw.textScale)) : 1;
-  const schemeId = isSchemeId(raw.schemeId) ? raw.schemeId : schemeFromLegacy({ themeId: raw.themeId, ...background });
+  const schemeId = isSchemeId(raw.schemeId) || raw.schemeId === 'ember'
+    ? schemeFromLegacy({ schemeId: raw.schemeId, themeId: raw.themeId, ...background })
+    : schemeFromLegacy({ themeId: raw.themeId, ...background });
+  const customColor = parseHex(typeof raw.customColor === 'string' ? raw.customColor : '') ?? DEFAULT_CUSTOM_COLOR;
   const brightness = raw.brightness != null ? clampBrightness(raw.brightness) : DEFAULT_BRIGHTNESS;
   const motion = raw.motion === false || background?.motion === false ? false : true;
+  // Fresh installs and missing values stay off so the grey default launcher is kept.
+  // An explicitly saved true (combined test #3 defaulted it on) is preserved.
+  const matchIcon = raw.matchIcon == null ? DEFAULT_APPEARANCE.matchIcon : raw.matchIcon !== false;
   return {
-    schemeId,
+    schemeId: schemeId === 'custom' ? 'custom' : schemeId,
+    customColor,
     brightness,
     motion,
-    matchIcon: raw.matchIcon === false ? false : true,
+    matchIcon,
     skinId: isSkinId(raw.skinId) ? raw.skinId : DEFAULT_APPEARANCE.skinId,
     uiFont: isUiFontId(raw.uiFont) ? raw.uiFont : 'system',
     codeFont: isCodeFontId(raw.codeFont) ? raw.codeFont : 'system',
@@ -77,7 +91,7 @@ export const BASE_RADIUS = { sm: 8, md: 12, lg: 18, xl: 24 } as const;
 export const BASE_SPACING = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 } as const;
 
 export function resolveThemeTokens(appearance: AppearanceSettings) {
-  const colors = schemeColors(appearance.schemeId, appearance.brightness);
+  const colors = schemeColors(appearance.schemeId, appearance.brightness, appearance.customColor);
   const skin = SKINS[appearance.skinId] ?? SKINS[DEFAULT_SKIN];
   const scale = (o: Record<string, number>, k: number) => Object.fromEntries(Object.entries(o).map(([key, v]) => [key, Math.round(v * k)]));
   return {

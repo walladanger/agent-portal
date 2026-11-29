@@ -678,15 +678,19 @@
     "brightness": "Helligkeit",
     "motion": "Dezente Bewegung",
     "motionHint": "Ein langsames Wandern des Leuchtens. Wird automatisch ausgeschaltet, wenn das System weniger Bewegung wünscht.",
-    "matchIcon": "App-Symbol an das Schema anpassen",
-    "matchIconHint": "Das passende Symbol auf dem Startbildschirm verwenden. Manche Launcher brauchen ein paar Sekunden oder schließen die App beim ersten Wechsel kurz.",
+    "matchIcon": "App-Symbol an die Farbe anpassen",
+    "matchIconHint": "Verwendet das passende Symbol auf dem Startbildschirm. Manche Launcher brauchen ein paar Sekunden oder schließen die App beim ersten Mal kurz.",
     "names": {
+      "red": "Rot",
       "portal": "Orange",
-      "ember": "Glut",
+      "yellow": "Gelb",
+      "green": "Grün",
       "blue": "Blau",
       "purple": "Lila",
-      "green": "Grün",
-      "grey": "Grau"
-    }
+      "grey": "Grau",
+      "custom": "Benutzerdefiniert"
+    },
+    "customHint": "Wähle eine beliebige Farbe für das untere Leuchten. Mitteltöne und Basis werden daraus abgeleitet.",
+    "matchIconCustomNote": "Eigene Farben verwenden das nächstgelegene Schema-Symbol, weil sich auf dem Gerät kein eigenes Symbol erzeugen lässt."
   }
 }

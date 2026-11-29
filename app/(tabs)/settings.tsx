@@ -170,7 +170,7 @@ function SettingsContent() {
       id: 'appearance',
       icon: 'palette',
       title: t('settings:screen.categories.appearance'),
-      summary: t('settings:schemes.summary', { value: t(`settings:schemes.names.${background.appearance.schemeId}`) }),
+      summary: t('settings:schemes.summary', { value: background.appearance.schemeId === 'custom' ? t('settings:schemes.names.custom') : t(`settings:schemes.names.${background.appearance.schemeId}`) }),
       onPress: () => setOpenSection('appearance'),
       render: () => <BackgroundSection palette={palette} />,
     },

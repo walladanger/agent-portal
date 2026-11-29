@@ -7,9 +7,15 @@ import { compositeGradientColor } from '../../lib/backgrounds/gradient-presets';
 import {
   CHROME,
   DEFAULT_SCHEME,
+  LOW_SATURATION,
+  PRESET_SCHEME_IDS,
   SCHEME_IDS,
   SCHEMES,
   clampBrightness,
+  colorsFromHighlight,
+  iconAliasFor,
+  nearestPresetIcon,
+  paletteFromHighlight,
   schemeBaseContrast,
   schemeColors,
   schemeFromLegacy,
@@ -18,15 +24,18 @@ import {
 import { BACKGROUND_DEFAULTS, normalizePresets, normalizeSettings, PRESET_SCHEMA } from '../../lib/backgrounds/settings';
 
 describe('color schemes', () => {
-  it('defaults to Portal orange and exposes a small set of schemes', () => {
+  it('defaults to Portal orange, with a grey launcher icon until matching is turned on', () => {
     expect(DEFAULT_SCHEME).toBe('portal');
-    expect(SCHEME_IDS).toEqual(['portal', 'ember', 'blue', 'purple', 'green', 'grey']);
-    expect(DEFAULT_APPEARANCE).toMatchObject({ schemeId: 'portal', brightness: 0.5, motion: true, matchIcon: true });
+    expect(SCHEME_IDS).toEqual(['red', 'portal', 'yellow', 'green', 'blue', 'purple', 'grey']);
+    expect(DEFAULT_APPEARANCE).toMatchObject({ schemeId: 'portal', brightness: 0.5, motion: true, matchIcon: false, customColor: '#ff7a45' });
     expect(SCHEMES.portal.accent).toBe('#ff7a45');
+    expect(SCHEMES.red.accent).toBe('#ff3b3b');
+    expect(SCHEMES.yellow.accent).toBe('#ffd24a');
   });
 
   it('normalizes stored values and maps legacy themes/gradients onto the nearest scheme', () => {
     expect(normalizeAppearance({}).schemeId).toBe('portal');
+    expect(normalizeAppearance({}).matchIcon).toBe(false);
     expect(normalizeAppearance({ schemeId: 'green', brightness: 0.8, motion: false, matchIcon: false })).toMatchObject({
       schemeId: 'green', brightness: 0.8, motion: false, matchIcon: false,
     });
@@ -34,7 +43,8 @@ describe('color schemes', () => {
     expect(normalizeAppearance({ schemeId: 'neon', brightness: 4 }).brightness).toBe(1);
     expect(clampBrightness(-2)).toBe(0);
     expect(schemeFromLegacy({ themeId: 'portal' })).toBe('portal');
-    expect(schemeFromLegacy({ themeId: 'emberNight' })).toBe('ember');
+    expect(schemeFromLegacy({ themeId: 'emberNight' })).toBe('red');
+    expect(schemeFromLegacy({ schemeId: 'ember' })).toBe('red');
     expect(schemeFromLegacy({ themeId: 'deepIndigo' })).toBe('purple');
     expect(schemeFromLegacy({ themeId: 'abyssBlue' })).toBe('blue');
     expect(schemeFromLegacy({ themeId: 'cosmicTeal' })).toBe('green');
@@ -42,17 +52,63 @@ describe('color schemes', () => {
     expect(schemeFromLegacy({ colorA: '#9ca3af', colorBack: '#0a0a0c' })).toBe('grey');
     expect(normalizeAppearance({ themeId: 'royalPurple' }).schemeId).toBe('purple');
     expect(normalizeAppearance({ themeId: 'portal', bubbleStyle: 'solid', surface: 'tinted' }).schemeId).toBe('portal');
+    expect(normalizeAppearance({ schemeId: 'ember' }).schemeId).toBe('red');
+    expect(normalizeAppearance({ matchIcon: true }).matchIcon).toBe(true);
+  });
+
+  it('migrates a saved ember look to red and keeps an explicit custom color', () => {
+    expect(normalizeAppearance({ schemeId: 'ember' }).schemeId).toBe('red');
+    const custom = normalizeAppearance({ schemeId: 'custom', customColor: '#00c2c2' });
+    expect(custom.schemeId).toBe('custom');
+    expect(custom.customColor).toBe('#00c2c2');
+    expect(normalizeAppearance({ schemeId: 'custom', customColor: 'nope' }).customColor).toBe('#ff7a45');
   });
 
   it('builds a bottom-bright gradient whose colors match the scheme (and the icon)', () => {
     const g = schemeGradient('portal');
-    expect(g).toMatchObject({ kind: 'gradient', colorA: '#ff7a45', colorB: '#5c2b17', colorBack: '#1f0e08', glowPosition: 'bottom', intensity: 1, motion: true });
-    expect(BACKGROUND_DEFAULTS.gradient).toMatchObject({ colorA: '#ff7a45', colorB: '#5c2b17', colorBack: '#1f0e08', glowPosition: 'bottom', intensity: 1 });
+    expect(g).toMatchObject({ kind: 'gradient', colorA: SCHEMES.portal.accent, colorB: SCHEMES.portal.mid, colorBack: SCHEMES.portal.base, glowPosition: 'bottom', intensity: 1, motion: true });
+    expect(BACKGROUND_DEFAULTS.gradient).toMatchObject({ colorA: SCHEMES.portal.accent, colorB: SCHEMES.portal.mid, colorBack: SCHEMES.portal.base, glowPosition: 'bottom', intensity: 1 });
+  });
+
+  it('derives mid and base from a custom highlight with the same logic as the presets, keeping contrast', () => {
+    const fromRed = colorsFromHighlight(SCHEMES.red.accent);
+    expect(fromRed).toEqual({ accent: SCHEMES.red.accent, mid: SCHEMES.red.mid, base: SCHEMES.red.base });
+    const pink = colorsFromHighlight('#ff4d9a');
+    expect(pink.accent).toBe('#ff4d9a');
+    expect(hueDistance(pink.accent, pink.mid)).toBeLessThan(8);
+    expect(hueDistance(pink.accent, pink.base)).toBeLessThan(8);
+    expect(schemeColors('custom', 0.5, '#ff4d9a')).toEqual(pink);
+    for (const brightness of [0, 0.25, 0.5, 0.75, 1] as const) {
+      expect(schemeBaseContrast('custom', brightness, CHROME.muted, '#ffd24a')).toBeGreaterThanOrEqual(4.5);
+      expect(schemeBaseContrast('custom', brightness, CHROME.text, '#ffd24a')).toBeGreaterThanOrEqual(4.5);
+    }
+    const bottom = compositeGradientColor(schemeGradient('custom', 0.5, true, '#ff4d9a'), 1);
+    expect(deltaE00(bottom, '#ff4d9a')).toBeLessThan(2);
+  });
+
+  it('maps a custom color to the nearest preset icon, or grey when saturation is low', () => {
+    expect(nearestPresetIcon('#ff2020')).toBe('red');
+    expect(nearestPresetIcon('#ff7a45')).toBe('portal');
+    expect(nearestPresetIcon('#ffe14a')).toBe('yellow');
+    expect(nearestPresetIcon('#34d399')).toBe('green');
+    expect(nearestPresetIcon('#3b82f6')).toBe('blue');
+    expect(nearestPresetIcon('#8f82ff')).toBe('purple');
+    expect(nearestPresetIcon('#c8cbd0')).toBe('grey');
+    expect(nearestPresetIcon('#888888')).toBe('grey');
+    expect(LOW_SATURATION).toBeGreaterThan(0);
+    // Off (or a fresh install) always uses the default grey launcher. Portal orange is an alias when matching is on.
+    expect(iconAliasFor('portal', false)).toBeNull();
+    expect(iconAliasFor('grey', true)).toBeNull();
+    expect(iconAliasFor('portal', true)).toBe('portal');
+    expect(iconAliasFor('red', true)).toBe('red');
+    expect(iconAliasFor('custom', true, '#ff2020')).toBe('red');
+    expect(iconAliasFor('custom', true, '#888888')).toBeNull();
+    expect(iconAliasFor('custom', false, '#ff2020')).toBeNull();
   });
 
   it('always uses Grok Bot grey chat surfaces with a brighter rim', () => {
     expect(CHROME).toMatchObject({ fill: '#1f1f1f', border: '#454545', userFill: '#262626', userBorder: '#4a4a4a', text: '#ececec', muted: '#a3a3a3' });
-    for (const id of SCHEME_IDS) {
+    for (const id of PRESET_SCHEME_IDS) {
       const tokens = resolveThemeTokens(normalizeAppearance({ schemeId: id }));
       expect(tokens.chrome.fill).toBe('#1f1f1f');
       expect(tokens.chrome.border).toBe('#454545');
@@ -64,7 +120,7 @@ describe('color schemes', () => {
     }
   });
 
-  it.each(SCHEME_IDS.flatMap((id) => [0, 0.25, 0.5, 0.75, 1].map((b) => [id, b] as const)))(
+  it.each(PRESET_SCHEME_IDS.flatMap((id) => [0, 0.25, 0.5, 0.75, 1].map((b) => [id, b] as const)))(
     '%s at brightness %s keeps body and muted text at WCAG AA on the base and on chrome',
     (id, brightness) => {
       expect(schemeBaseContrast(id, brightness, CHROME.text)).toBeGreaterThanOrEqual(4.5);
@@ -75,14 +131,14 @@ describe('color schemes', () => {
     },
   );
 
-  it('migrates saved looks to schema 5 and the nearest scheme', () => {
-    expect(PRESET_SCHEMA).toBe(5);
+  it('migrates saved looks to schema 6 and the nearest scheme', () => {
+    expect(PRESET_SCHEMA).toBe(6);
     const [p] = normalizePresets([{
       id: 'old', name: 'Night', schema: 2,
       settings: { kind: 'swirl', colorA: '#6d5cff', colorB: '#1a1446', colorBack: '#0b0a2a', speed: 1, density: 0.5, intensity: 0.5, blur: 0, opacity: 1 },
       appearance: { themeId: 'deepIndigo', skinId: 'glass', uiFont: 'system', codeFont: 'system', textScale: 1, iconPack: 'material' },
     }]);
-    expect(p.schema).toBe(5);
+    expect(p.schema).toBe(6);
     expect(p.appearance?.schemeId).toBe('purple');
     expect(p.settings.kind).toBe('gradient');
     expect(p.settings.glowPosition).toBe('bottom');
@@ -95,12 +151,20 @@ describe('color schemes', () => {
     expect(q.appearance?.schemeId).toBe('portal');
     expect(q.settings.colorBack).toBe(SCHEMES.portal.base);
     expect(q.settings.glowPosition).toBe('bottom');
+    const [r] = normalizePresets([{
+      id: 'e', name: 'Old ember', schema: 5,
+      settings: { ...normalizeSettings({ kind: 'gradient', colorA: '#e05a28' }) },
+      appearance: { schemeId: 'ember' as never },
+    }]);
+    expect(r.appearance?.schemeId).toBe('red');
+    expect(r.settings.colorA).toBe(SCHEMES.red.accent);
   });
 
   it('keeps mid, base and tile the same hue as the icon highlight (grey stays neutral)', () => {
-    for (const id of SCHEME_IDS) {
+    for (const id of PRESET_SCHEME_IDS) {
       const s = SCHEMES[id];
       expect(s.accent).toBe(s.rim);
+      expect(s).toMatchObject(paletteFromHighlight(s.accent));
       if (id === 'grey') continue;
       expect(hueDistance(s.accent, s.mid), id + ' mid').toBeLessThan(8);
       expect(hueDistance(s.accent, s.base), id + ' base').toBeLessThan(8);
@@ -109,7 +173,7 @@ describe('color schemes', () => {
   });
 
   it('composites a bottom glow within a small delta-E of the icon highlight', () => {
-    for (const id of SCHEME_IDS) {
+    for (const id of PRESET_SCHEME_IDS) {
       const bottom = compositeGradientColor(schemeGradient(id), 1);
       const dE = deltaE00(bottom, SCHEMES[id].accent);
       expect(dE, `${id} ${bottom} vs ${SCHEMES[id].accent}`).toBeLessThan(2);

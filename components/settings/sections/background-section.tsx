@@ -1,19 +1,39 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
 
+import { ColorPickerModal } from '@/components/settings/appearance/color-picker';
 import { BackgroundLayer } from '@/components/background/motion-background';
 import { NumericSlider } from '@/components/ui/numeric-slider';
-import { SCHEME_IDS, SCHEMES } from '@/lib/backgrounds/schemes';
+import { luminance, hexToRgb } from '@/lib/backgrounds/color-themes';
+import { paletteFromHighlight, PRESET_SCHEME_IDS, SCHEMES } from '@/lib/backgrounds/schemes';
 import { useBackground } from '@/providers/background-context';
 import { SettingSwitchRow, type Palette } from './setting-rows';
 
-/** Settings > Appearance: scheme swatches, brightness, motion, match-icon. */
+/** Settings > Appearance: scheme swatches, custom color, brightness, motion, match-icon. */
 export function BackgroundSection({ palette }: { palette: Palette }) {
   const { t } = useTranslation();
   const bg = useBackground();
   const { appearance, settings, selectScheme, updateAppearance } = bg;
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const customActive = appearance.schemeId === 'custom';
+  const customPalette = paletteFromHighlight(appearance.customColor);
+
+  const applyCustom = (hex: string) => {
+    updateAppearance({ schemeId: 'custom', customColor: hex });
+  };
+
+  const openCustom = () => {
+    if (!customActive) {
+      // Seed the picker with the current scheme's highlight so the first opening feels continuous.
+      const seed = appearance.schemeId === 'custom' ? appearance.customColor : SCHEMES[appearance.schemeId].accent;
+      updateAppearance({ schemeId: 'custom', customColor: seed });
+    }
+    setPickerOpen(true);
+  };
+
   return (
     <View style={styles.section} testID="appearance-schemes">
       <View style={[styles.preview, { borderColor: palette.chromeBorder ?? palette.border }]} testID="background-preview">
@@ -22,9 +42,10 @@ export function BackgroundSection({ palette }: { palette: Palette }) {
       <Text variant="labelLarge" style={{ color: palette.text }}>{t('settings:schemes.title')}</Text>
       <Text variant="bodySmall" style={{ color: palette.muted }}>{t('settings:schemes.hint')}</Text>
       <View style={styles.swatchGrid}>
-        {SCHEME_IDS.map((id) => {
+        {PRESET_SCHEME_IDS.map((id) => {
           const scheme = SCHEMES[id];
           const active = appearance.schemeId === id;
+          const labelDark = luminance(hexToRgb(scheme.accent)) > 0.45;
           return (
             <Pressable
               key={id}
@@ -35,12 +56,33 @@ export function BackgroundSection({ palette }: { palette: Palette }) {
               onPress={() => selectScheme(id)}
               style={[styles.schemeTile, { borderColor: active ? palette.tint : palette.border }]}>
               <LinearGradient colors={[scheme.base, scheme.mid, scheme.accent]} start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 1 }} style={styles.schemeFill}>
-                <Text numberOfLines={1} style={styles.schemeLabel}>{t(`settings:schemes.names.${id}`)}</Text>
+                <Text numberOfLines={1} style={[styles.schemeLabel, { color: labelDark ? '#1f1f1f' : '#ececec', textShadowColor: labelDark ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.65)' }]}>{t(`settings:schemes.names.${id}`)}</Text>
               </LinearGradient>
             </Pressable>
           );
         })}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ selected: customActive }}
+          accessibilityLabel={t('settings:schemes.names.custom')}
+          testID="appearance-scheme-custom"
+          onPress={openCustom}
+          style={[styles.schemeTile, { borderColor: customActive ? palette.tint : palette.border }]}>
+          <LinearGradient colors={[customPalette.base, customPalette.mid, customPalette.accent]} start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 1 }} style={styles.schemeFill}>
+            <Text numberOfLines={1} style={styles.schemeLabel}>{t('settings:schemes.names.custom')}</Text>
+          </LinearGradient>
+        </Pressable>
       </View>
+      {pickerOpen ? (
+        <ColorPickerModal
+          title={t('settings:schemes.names.custom')}
+          value={appearance.customColor}
+          palette={palette}
+          onChange={applyCustom}
+          onClose={() => setPickerOpen(false)}
+        />
+      ) : null}
+      <Text variant="bodySmall" style={{ color: palette.muted }}>{t('settings:schemes.customHint')}</Text>
       <View testID="appearance-brightness">
         <NumericSlider
           label={t('settings:schemes.brightness')}
@@ -70,6 +112,7 @@ export function BackgroundSection({ palette }: { palette: Palette }) {
           value={appearance.matchIcon}
           onValueChange={(matchIcon) => updateAppearance({ matchIcon })}
         />
+        <Text variant="bodySmall" style={{ color: palette.muted, marginTop: 6 }}>{t('settings:schemes.matchIconCustomNote')}</Text>
       </View>
     </View>
   );

@@ -35,7 +35,7 @@ type BackgroundContextValue = {
 const BackgroundContext = React.createContext<BackgroundContextValue | null>(null);
 
 function settingsFor(appearance: AppearanceSettings): BackgroundSettings {
-  return normalizeSettings({ ...BACKGROUND_DEFAULTS.gradient, ...schemeGradient(appearance.schemeId, appearance.brightness, appearance.motion) });
+  return normalizeSettings({ ...BACKGROUND_DEFAULTS.gradient, ...schemeGradient(appearance.schemeId, appearance.brightness, appearance.motion, appearance.customColor) });
 }
 
 function applyAppearance(appearance: AppearanceSettings, fontsLoaded: boolean) {
@@ -82,11 +82,11 @@ export function BackgroundProvider({ children }: { children: React.ReactNode }) 
 
   React.useEffect(() => {
     if (!hydrated.current) return;
-    const key = `${appearance.matchIcon ? appearance.schemeId : 'default'}`;
+    const key = `${appearance.matchIcon}:${appearance.schemeId}:${appearance.customColor}`;
     if (iconKey.current === key) return;
     iconKey.current = key;
-    void syncAppIcon(appearance.schemeId, appearance.matchIcon);
-  }, [appearance.schemeId, appearance.matchIcon]);
+    void syncAppIcon(appearance.schemeId, appearance.matchIcon, appearance.customColor);
+  }, [appearance.schemeId, appearance.matchIcon, appearance.customColor]);
 
   const persist = React.useCallback((key: string, value: unknown) => {
     if (hydrated.current) void AsyncStorage.setItem(key, JSON.stringify(value)).catch(() => undefined);

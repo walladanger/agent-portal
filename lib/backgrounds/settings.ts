@@ -96,10 +96,10 @@ const DEFAULT_MESH_STOPS: MeshStop[] = [
  * 2 = absolute values; 3 = adds chaos / glow / invert / layerColors (older presets migrate to neutral 0s).
  * 4 = adds glowPosition, motion and motionAmount for still gradients (missing values default to bottom).
  * 5 = appearance is a color scheme + brightness; backgrounds are always the bottom-bright scheme gradient
- *     (missing values default to Portal at brightness 0.5
- *     and subtle motion on).
+ *     (missing values default to Portal at brightness 0.5).
+ * 6 = ember migrated to red; custom highlight colors; yellow added; default launcher icon is grey.
  */
-export const PRESET_SCHEMA = 5;
+export const PRESET_SCHEMA = 6;
 export type BackgroundPreset = { id: string; name: string; settings: BackgroundSettings; appearance?: AppearanceSettings; schema?: number };
 
 const lerpHex = (a: string, b: string, t: number) => {
@@ -347,7 +347,7 @@ export function migratePreset(p: BackgroundPreset): BackgroundPreset {
   }
   const legacySettings = normalizeSettings(old ? { ...raw, kind: raw.kind ?? 'gradient' } : raw);
   const appearance = normalizeAppearance(p.appearance, legacySettings);
-  const settings = normalizeSettings({ ...legacySettings, ...schemeGradient(appearance.schemeId, appearance.brightness, appearance.motion) });
+  const settings = normalizeSettings({ ...legacySettings, ...schemeGradient(appearance.schemeId, appearance.brightness, appearance.motion, appearance.customColor) });
   return { ...p, settings, appearance, schema: PRESET_SCHEMA };
 }
 

@@ -4,9 +4,9 @@ import { normalizeAppearance } from '../../lib/backgrounds/appearance';
 import { SCHEMES } from '../../lib/backgrounds/schemes';
 import { BACKGROUND_DEFAULTS, migratePreset, normalizePresets, normalizeSettings, PRESET_SCHEMA } from '../../lib/backgrounds/settings';
 
-describe('preset migration to schema 5 (unified schemes)', () => {
+describe('preset migration to schema 6 (unified schemes)', () => {
   it('is the current schema and defaults a bare look to the Portal gradient', () => {
-    expect(PRESET_SCHEMA).toBe(5);
+    expect(PRESET_SCHEMA).toBe(6);
     expect(normalizeSettings(null)).toEqual(BACKGROUND_DEFAULTS.gradient);
     expect(BACKGROUND_DEFAULTS.gradient).toMatchObject({ kind: 'gradient', colorA: '#ff7a45', glowPosition: 'bottom' });
   });
@@ -17,7 +17,7 @@ describe('preset migration to schema 5 (unified schemes)', () => {
       settings: { kind: 'swirl', colorA: '#6d5cff', colorB: '#1a1446', colorBack: '#0b0a2a', speed: 1, density: 0.5, intensity: 0.5, blur: 0, opacity: 1 },
       appearance: { themeId: 'deepIndigo', skinId: 'glass', uiFont: 'system', codeFont: 'system', textScale: 1, iconPack: 'material' },
     }]);
-    expect(p.schema).toBe(5);
+    expect(p.schema).toBe(6);
     expect(p.appearance?.schemeId).toBe('purple');
     expect(p.appearance?.text).toEqual(normalizeAppearance({}).text);
     expect(p.settings).toMatchObject({ kind: 'gradient', glowPosition: 'bottom', colorA: SCHEMES.purple.accent, colorBack: SCHEMES.purple.base });
@@ -29,7 +29,7 @@ describe('preset migration to schema 5 (unified schemes)', () => {
       settings: normalizeSettings({ kind: 'gradient', colorA: '#ff5a1f', colorB: '#3d1a0b', colorBack: '#170a05', glowPosition: 'bottomRight' }),
       appearance: { themeId: 'portal' },
     } as never);
-    expect(p.schema).toBe(5);
+    expect(p.schema).toBe(6);
     expect(p.appearance?.schemeId).toBe('portal');
     expect(p.settings.glowPosition).toBe('bottom');
     expect(p.settings.colorBack).toBe(SCHEMES.portal.base);

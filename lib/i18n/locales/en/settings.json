@@ -678,15 +678,19 @@
     "brightness": "Brightness",
     "motion": "Subtle motion",
     "motionHint": "A slow drift of the glow. Turns off automatically if your system asks to reduce motion.",
-    "matchIcon": "Match app icon to theme",
+    "matchIcon": "Match app icon to color",
     "matchIconHint": "Use the matching icon on your home screen. Some launchers take a few seconds to update, or may briefly close the app the first time.",
     "names": {
+      "red": "Red",
       "portal": "Orange",
-      "ember": "Ember",
+      "yellow": "Yellow",
+      "green": "Green",
       "blue": "Blue",
       "purple": "Purple",
-      "green": "Green",
-      "grey": "Grey"
-    }
+      "grey": "Grey",
+      "custom": "Custom"
+    },
+    "customHint": "Pick any color for the bottom glow. Mid and base shades are derived from it.",
+    "matchIconCustomNote": "Custom colors use the nearest preset icon, because a unique icon can't be generated on the device."
   }
 }

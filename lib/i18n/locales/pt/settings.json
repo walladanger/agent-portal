@@ -678,15 +678,19 @@
     "brightness": "Brilho",
     "motion": "Movimento suave",
     "motionHint": "Uma deriva lenta do brilho. Desliga-se se o sistema pedir menos movimento.",
-    "matchIcon": "Combinar o ícone com o tema",
-    "matchIconHint": "Usa o ícone correspondente no ecrã inicial. Alguns launchers demoram uns segundos ou podem fechar a app na primeira troca.",
+    "matchIcon": "Combinar o ícone do app com a cor",
+    "matchIconHint": "Usa o ícone correspondente na tela inicial. Alguns launchers demoram alguns segundos para atualizar, ou podem fechar o app na primeira vez.",
     "names": {
+      "red": "Vermelho",
       "portal": "Laranja",
-      "ember": "Brasa",
+      "yellow": "Amarelo",
+      "green": "Verde",
       "blue": "Azul",
       "purple": "Roxo",
-      "green": "Verde",
-      "grey": "Cinza"
-    }
+      "grey": "Cinza",
+      "custom": "Personalizado"
+    },
+    "customHint": "Escolha qualquer cor para o brilho na parte de baixo. Os tons médios e a base são derivados dela.",
+    "matchIconCustomNote": "Cores personalizadas usam o ícone do esquema mais próximo, porque um ícone exclusivo não pode ser gerado no dispositivo."
   }
 }

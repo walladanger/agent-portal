@@ -678,15 +678,19 @@
     "brightness": "亮度",
     "motion": "轻微动态",
     "motionHint": "光晕缓慢漂移。若系统开启减少动态，则自动关闭。",
-    "matchIcon": "让应用图标跟随主题",
-    "matchIconHint": "在主屏幕使用对应图标。有的启动器会延迟几秒更新，或在第一次切换时短暂关闭应用。",
+    "matchIcon": "让应用图标跟随颜色",
+    "matchIconHint": "在主屏幕使用对应的图标。有些启动器可能需要几秒钟才会更新，或在第一次时短暂关闭应用。",
     "names": {
+      "red": "红色",
       "portal": "橙色",
-      "ember": "余烬",
+      "yellow": "黄色",
+      "green": "绿色",
       "blue": "蓝色",
       "purple": "紫色",
-      "green": "绿色",
-      "grey": "灰色"
-    }
+      "grey": "灰色",
+      "custom": "自定义"
+    },
+    "customHint": "为底部光晕选择任意颜色。中间色和底色会由此派生。",
+    "matchIconCustomNote": "自定义颜色会使用最接近的预设图标，因为无法在设备上生成专属图标。"
   }
 }

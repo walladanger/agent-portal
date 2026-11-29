@@ -27,13 +27,14 @@ DOT = (528, 652, 42)  # slightly larger than the original 38 so it holds at 48 p
 RIM_W = 18
 DOT_FILL = '#ececec'
 
-# Keep in sync with lib/backgrounds/schemes.ts
+# Keep in sync with lib/backgrounds/schemes.ts (paletteFromHighlight).
 SCHEMES = {
-    'portal': dict(accent='#ff7a45', mid='#5c2b17', base='#1f0e08', tile='#2e160c'),
-    'ember':  dict(accent='#e05a28', mid='#57230f', base='#1c0b05', tile='#2b1108'),
-    'blue':   dict(accent='#7fb0ff', mid='#133161', base='#071121', tile='#0f1b2e'),
-    'purple': dict(accent='#b4acff', mid='#241d61', base='#0d0b24', tile='#181533'),
-    'green':  dict(accent='#6ee7b7', mid='#175c40', base='#081f15', tile='#112e22'),
+    'red':    dict(accent='#ff3b3b', mid='#5c1515', base='#1f0707', tile='#2e0b0b'),
+    'portal': dict(accent='#ff7a45', mid='#5c2c19', base='#1f0f08', tile='#2e160c'),
+    'yellow': dict(accent='#ffd24a', mid='#5c4b1a', base='#1f1909', tile='#2e260d'),
+    'green':  dict(accent='#6ee7b7', mid='#1a5c42', base='#091f16', tile='#122e23'),
+    'blue':   dict(accent='#7fb0ff', mid='#1a335c', base='#09111f', tile='#121d2e'),
+    'purple': dict(accent='#b4acff', mid='#201a5c', base='#0b091f', tile='#15122e'),
     'grey':   dict(accent='#d5d8de', mid='#363738', base='#161617', tile='#272829'),
 }
 
@@ -117,12 +118,13 @@ if __name__ == '__main__':
         if outside:
             raise SystemExit(f'{sid} fails the adaptive safe-zone check')
 
-    # Ship the default (Portal) as the main launcher / adaptive / splash / favicon.
-    shutil.copyfile(OUT / 'portal.png', IMAGES / 'icon.png')
-    shutil.copyfile(OUT / 'portal-foreground.png', IMAGES / 'adaptive-icon.png')
-    shutil.copyfile(OUT / 'portal-background.png', IMAGES / 'adaptive-icon-background.png')
-    shutil.copyfile(OUT / 'portal-monochrome.png', IMAGES / 'adaptive-icon-monochrome.png')
-    shutil.copyfile(OUT / 'portal.png', IMAGES / 'splash-icon.png')
-    render(svg(tile_body(SCHEMES['portal']['tile']) + portal_outline(SCHEMES['portal']['accent'])), IMAGES / 'favicon.png', 48)
-    print('shipped portal icon to', IMAGES)
+    # Ship the flat grey BG4 as the default launcher / adaptive / themed / splash / favicon.
+    # Portal orange is an activity-alias used only when "Match app icon to color" is on.
+    shutil.copyfile(OUT / 'grey.png', IMAGES / 'icon.png')
+    shutil.copyfile(OUT / 'grey-foreground.png', IMAGES / 'adaptive-icon.png')
+    shutil.copyfile(OUT / 'grey-background.png', IMAGES / 'adaptive-icon-background.png')
+    shutil.copyfile(OUT / 'grey-monochrome.png', IMAGES / 'adaptive-icon-monochrome.png')
+    shutil.copyfile(OUT / 'grey.png', IMAGES / 'splash-icon.png')
+    render(svg(tile_body(SCHEMES['grey']['tile']) + portal_outline(SCHEMES['grey']['accent'])), IMAGES / 'favicon.png', 48)
+    print('shipped grey default icon to', IMAGES)
     print('wrote', OUT)
