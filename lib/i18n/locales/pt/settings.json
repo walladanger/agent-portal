@@ -646,6 +646,18 @@
         "soft": "Terracota suave",
         "charcoal": "Vidro carvão"
       }
+    },
+    "surfaces": {
+      "title": "Superfícies do chat",
+      "hint": "Balões, botões e a caixa de mensagem. Cinzas neutros ignoram a cor do tema; Auto usa cinza com Portal.",
+      "names": {
+        "auto": "Auto",
+        "tinted": "Tingido",
+        "grey": "Cinza #1f1f1f",
+        "darker": "Mais escuro #191919",
+        "darkest": "O mais escuro #141414",
+        "glass": "Vidro cinza"
+      }
     }
   },
   "universalPairing": {

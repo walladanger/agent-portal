@@ -646,6 +646,18 @@
         "soft": "Terracota suave",
         "charcoal": "Vidrio carbón"
       }
+    },
+    "surfaces": {
+      "title": "Superficies del chat",
+      "hint": "Burbujas, botones y el cuadro de mensaje. Los grises neutros ignoran el tinte del tema; Auto usa gris con Portal.",
+      "names": {
+        "auto": "Auto",
+        "tinted": "Teñido",
+        "grey": "Gris #1f1f1f",
+        "darker": "Más oscuro #191919",
+        "darkest": "El más oscuro #141414",
+        "glass": "Vidrio gris"
+      }
     }
   },
   "universalPairing": {

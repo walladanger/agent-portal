@@ -646,6 +646,18 @@
         "soft": "Soft terracotta",
         "charcoal": "Charcoal glass"
       }
+    },
+    "surfaces": {
+      "title": "Chat surfaces",
+      "hint": "Bubbles, buttons and the message box. Neutral greys ignore the theme tint; Auto uses grey with Portal.",
+      "names": {
+        "auto": "Auto",
+        "tinted": "Tinted",
+        "grey": "Grey #1f1f1f",
+        "darker": "Darker #191919",
+        "darkest": "Darkest #141414",
+        "glass": "Grey glass"
+      }
     }
   },
   "universalPairing": {

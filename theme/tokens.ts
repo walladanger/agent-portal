@@ -57,9 +57,17 @@ export const overlay: ThemeOverlay = {
 export const bubble: {
   userBg: string; userBorder: string; userBorderWidth: number; userText: string; userGradient: [string, string] | null;
   assistantBg: string; assistantBorder: string; assistantBorderWidth: number;
+  assistantText: string; assistantMuted: string;
 } = {
   userBg: '#5b4ae8', userBorder: '#5b4ae8', userBorderWidth: 1, userText: '#ffffff', userGradient: null,
   assistantBg: 'rgba(36, 28, 96, 0.55)', assistantBorder: 'rgba(255, 255, 255, 0.10)', assistantBorderWidth: 1,
+  assistantText: '#ece9ff', assistantMuted: '#a9a3d6',
+};
+
+/** Chat chrome surfaces (see lib/backgrounds/surfaces.ts); defaults = the tinted indigo look. */
+export const chrome = {
+  fill: 'rgba(36, 28, 96, 0.55)', fillAlt: 'rgba(109, 92, 255, 0.16)', border: 'rgba(255, 255, 255, 0.10)', altBorder: 'transparent', altBorderWidth: 0,
+  text: '#ece9ff', muted: '#a9a3d6', icon: '#8f82ff', ink: '#1a1446',
 };
 
 export const radius = { sm: 8, md: 12, lg: 18, xl: 24 };
@@ -71,7 +79,7 @@ export const typography: { sans?: string; sansBold?: string; mono?: string; scal
 /** Active icon pack used by components/ui/icon.tsx. */
 export const iconSettings: { pack: 'material' | 'lucide' | 'phosphor' | 'tabler' } = { pack: 'material' };
 
-export const tokens = { palette, glass, bubble, overlay, radius, spacing, typography, iconSettings };
+export const tokens = { palette, glass, bubble, chrome, overlay, radius, spacing, typography, iconSettings };
 export type Tokens = typeof tokens;
 
 let version = 0;
@@ -82,6 +90,7 @@ export type ThemeTokensPatch = {
   glass?: Partial<ThemeGlass>;
   overlay?: Partial<ThemeOverlay>;
   bubble?: Partial<typeof bubble>;
+  chrome?: Partial<typeof chrome>;
   radius?: Partial<typeof radius>;
   spacing?: Partial<typeof spacing>;
   typography?: Partial<typeof typography>;
@@ -93,6 +102,7 @@ export function applyThemeTokens(next: ThemeTokensPatch) {
   Object.assign(glass, next.glass);
   Object.assign(overlay, next.overlay);
   if (next.bubble) Object.assign(bubble, next.bubble);
+  if (next.chrome) Object.assign(chrome, next.chrome);
   Object.assign(radius, next.radius);
   Object.assign(spacing, next.spacing);
   if (next.typography) Object.assign(typography, next.typography);

@@ -34,7 +34,7 @@ export function RoundButton({
 }) {
   const palette = Colors[useColorScheme() ?? 'light'];
   const solid = variant === 'solid';
-  const color = solid ? palette.surfaceSolid : palette.text;
+  const color = solid ? palette.chromeInk : palette.onChrome;
   return (
     <Pressable
       accessibilityRole="button"
@@ -47,8 +47,8 @@ export function RoundButton({
       style={({ pressed }) => [
         styles.button,
         { width: size, height: size },
-        variant === 'glass' && { backgroundColor: palette.surface, borderColor: palette.border, borderWidth: StyleSheet.hairlineWidth },
-        solid && { backgroundColor: palette.text },
+        variant === 'glass' && { backgroundColor: palette.chrome, borderColor: palette.chromeBorder, borderWidth: StyleSheet.hairlineWidth },
+        solid && { backgroundColor: palette.onChrome },
         { opacity: disabled ? 0.4 : pressed ? 0.75 : 1 },
       ]}>
       {loading ? <ActivityIndicator size="small" color={color} /> : <MaterialCommunityIcons name={icon} size={iconSize ?? Math.round(size * 0.55)} color={color} />}

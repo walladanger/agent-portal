@@ -646,6 +646,18 @@
         "soft": "Terre cuite douce",
         "charcoal": "Verre anthracite"
       }
+    },
+    "surfaces": {
+      "title": "Surfaces du chat",
+      "hint": "Bulles, boutons et zone de saisie. Les gris neutres ignorent la teinte du thème ; Auto utilise le gris avec Portail.",
+      "names": {
+        "auto": "Auto",
+        "tinted": "Teinté",
+        "grey": "Gris #1f1f1f",
+        "darker": "Plus sombre #191919",
+        "darkest": "Le plus sombre #141414",
+        "glass": "Verre gris"
+      }
     }
   },
   "universalPairing": {

@@ -18,7 +18,7 @@ describe('chat bubble styles', () => {
     expect(b.userBg).toBe('#ff5a1f');
     expect(resolveBubbles('outline', COLOR_THEMES.portal, 'p').userBorder).toBe('#ff5a1f');
     expect(resolveBubbles('gradient', COLOR_THEMES.portal, 'p').userGradient).toHaveLength(2);
-    expect(resolveThemeTokens(normalizeAppearance({ themeId: 'portal', bubbleStyle: 'charcoal' })).bubble.assistantBorder).toMatch(/^rgba\(255, 90, 31/);
+    expect(resolveThemeTokens(normalizeAppearance({ themeId: 'portal', bubbleStyle: 'charcoal', surface: 'tinted' })).bubble.assistantBorder).toMatch(/^rgba\(255, 90, 31/);
   });
 
   it.each(COLOR_THEME_IDS.flatMap((id) => BUBBLE_STYLES.map((s) => [id, s] as const)))('%s / %s keeps message text at WCAG AA', (id, style) => {

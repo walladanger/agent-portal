@@ -646,6 +646,18 @@
         "soft": "柔和陶土",
         "charcoal": "炭灰玻璃"
       }
+    },
+    "surfaces": {
+      "title": "聊天界面表面",
+      "hint": "气泡、按钮和输入框。中性灰不使用主题色调；自动在传送门主题下用灰色。",
+      "names": {
+        "auto": "自动",
+        "tinted": "主题色",
+        "grey": "灰 #1f1f1f",
+        "darker": "更深 #191919",
+        "darkest": "最深 #141414",
+        "glass": "灰玻璃"
+      }
     }
   },
   "universalPairing": {

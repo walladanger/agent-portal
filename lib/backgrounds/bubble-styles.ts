@@ -14,6 +14,7 @@ export type BubbleTokens = {
   /** Top-left to bottom-right fill; drawn under the content when set. */
   userGradient: [string, string] | null;
   assistantBg: string; assistantBorder: string; assistantBorderWidth: number;
+  assistantText: string; assistantMuted: string;
 };
 
 const hex = ([r, g, b]: [number, number, number]) => `#${[r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
@@ -32,14 +33,14 @@ export function bubbleSurfaces(style: BubbleStyle, th: ColorTheme): { user: stri
     user: b.userGradient ? [...b.userGradient] : [solidOf(b.userBg)],
     userText: b.userText,
     assistant: solidOf(b.assistantBg),
-    assistantText: th.text,
+    assistantText: b.assistantText,
   };
 }
 
 export function resolveBubbles(style: BubbleStyle, th: ColorTheme, panel: string): BubbleTokens {
   const brand = hexToRgb(brandOf(th));
   const dark = th.bgDeep;
-  const assistant = { assistantBg: panel, assistantBorder: 'rgba(255, 255, 255, 0.10)', assistantBorderWidth: 1 };
+  const assistant = { assistantBg: panel, assistantBorder: 'rgba(255, 255, 255, 0.10)', assistantBorderWidth: 1, assistantText: th.text, assistantMuted: th.textMuted };
   const warmEdge = { ...assistant, assistantBorder: rgba(brand, 0.3) };
   switch (style) {
     case 'solid':
@@ -60,6 +61,7 @@ export function resolveBubbles(style: BubbleStyle, th: ColorTheme, panel: string
       return {
         userBg: rgba(blend(brand, 0.14, warm), 0.92), userBorder: rgba(brand, 0.75), userBorderWidth: 1, userText: th.text, userGradient: null,
         assistantBg: rgba(warm, 0.86), assistantBorder: rgba(brand, 0.28), assistantBorderWidth: 1,
+        assistantText: th.text, assistantMuted: th.textMuted,
       };
     }
     default:

@@ -20,6 +20,7 @@ import { LAYER_NOUNS, paramSchema, STYLE_EXTRAS } from '@/lib/backgrounds/params
 import { BACKGROUND_DEFAULTS, BACKGROUND_KINDS, GLOW_POSITIONS, type BackgroundSettings, type GlowPosition } from '@/lib/backgrounds/settings';
 import { BUBBLE_STYLES } from '@/lib/backgrounds/bubble-styles';
 import { SKIN_IDS } from '@/lib/backgrounds/skins';
+import { SURFACE_STYLES } from '@/lib/backgrounds/surfaces';
 import { useBackground } from '@/providers/background-context';
 import { SettingSwitchRow, type Palette } from './setting-rows';
 
@@ -202,6 +203,9 @@ function ThemePanel({ palette }: { palette: Palette }) {
       </View>
       <Text variant="labelLarge" style={{ color: palette.text }}>{t('settings:backgrounds.skin.title')}</Text>
       <ChipRow palette={palette} options={SKIN_IDS.map((id) => ({ id, label: t(`settings:backgrounds.skin.names.${id}`) }))} value={bg.appearance.skinId} onChange={(id) => bg.updateAppearance({ skinId: id })} />
+      <Text variant="labelLarge" style={{ color: palette.text }}>{t('settings:backgrounds.surfaces.title')}</Text>
+      <Text variant="bodySmall" style={{ color: palette.muted }}>{t('settings:backgrounds.surfaces.hint')}</Text>
+      <ChipRow palette={palette} options={SURFACE_STYLES.map((id) => ({ id, label: t(`settings:backgrounds.surfaces.names.${id}`) }))} value={bg.appearance.surface} onChange={(id) => bg.updateAppearance({ surface: id })} />
       <Text variant="labelLarge" style={{ color: palette.text }}>{t('settings:backgrounds.bubbles.title')}</Text>
       <Text variant="bodySmall" style={{ color: palette.muted }}>{t('settings:backgrounds.bubbles.hint')}</Text>
       <ChipRow palette={palette} options={BUBBLE_STYLES.map((id) => ({ id, label: t(`settings:backgrounds.bubbles.names.${id}`) }))} value={bg.appearance.bubbleStyle} onChange={(id) => bg.updateAppearance({ bubbleStyle: id })} />

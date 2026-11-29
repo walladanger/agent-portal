@@ -50,7 +50,7 @@ function TranscriptMessageImpl({
   const patchSummary = t('chat:cards.updatedPatches', { count: entry.details.filter((detail) => detail.kind === 'patch').length });
   const detailSummary = summarizeTranscriptDetails(summaryDetails, { patches: (count) => t('chat:cards.updatedPatches', { count }), files: (count) => t('chat:cards.fileCount', { count }) });
   const textColor = flat ? palette.text : isUser ? palette.onBubbleUser : palette.onBubbleAssistant;
-  const metaColor = flat ? palette.muted : isUser ? palette.onBubbleUser : palette.muted;
+  const metaColor = flat ? palette.muted : isUser ? palette.onBubbleUser : palette.onBubbleAssistantMuted;
   const accentColor = flat ? palette.tint : isUser ? palette.onBubbleUser : palette.tint;
   const slimSpacing = slim ? (flat ? { paddingVertical: 2, gap: 4 } : { borderRadius: 14, gap: 6, paddingHorizontal: 10, paddingVertical: 8 }) : null;
 
@@ -84,7 +84,7 @@ function TranscriptMessageImpl({
                 icon="content-copy"
                 size={slim ? 14 : 16}
                 style={styles.messageActionButton}
-                iconColor={isUser && !flat ? metaColor : palette.muted}
+                iconColor={flat ? palette.muted : metaColor}
                 onPress={onCopy}
               />
               {copied ? (
@@ -99,12 +99,12 @@ function TranscriptMessageImpl({
                   icon={speaking ? 'stop' : 'volume-high'}
                   size={slim ? 14 : 16}
                   style={styles.messageActionButton}
-                  iconColor={isUser && !flat ? metaColor : palette.muted}
+                  iconColor={flat ? palette.muted : metaColor}
                   onPress={onToggleSpeak}
                 />
               ) : null}
-              {onFork ? <IconButton accessibilityLabel={t('chat:cards.fork')} icon="source-fork" size={slim ? 14 : 16} style={styles.messageActionButton} iconColor={isUser && !flat ? metaColor : palette.muted} onPress={onFork} /> : null}
-              {onRevert ? <IconButton accessibilityLabel={t('chat:cards.revert')} icon="undo-variant" size={slim ? 14 : 16} style={styles.messageActionButton} iconColor={isUser && !flat ? metaColor : palette.muted} onPress={onRevert} /> : null}
+              {onFork ? <IconButton accessibilityLabel={t('chat:cards.fork')} icon="source-fork" size={slim ? 14 : 16} style={styles.messageActionButton} iconColor={flat ? palette.muted : metaColor} onPress={onFork} /> : null}
+              {onRevert ? <IconButton accessibilityLabel={t('chat:cards.revert')} icon="undo-variant" size={slim ? 14 : 16} style={styles.messageActionButton} iconColor={flat ? palette.muted : metaColor} onPress={onRevert} /> : null}
               <Text variant="labelSmall" style={{ color: metaColor, opacity: isUser && !flat ? 0.82 : 1 }}>
                 {formatTimestamp(entry.createdAt)}
               </Text>
@@ -118,7 +118,7 @@ function TranscriptMessageImpl({
                 text={entry.text}
                 color={textColor}
                 fontSize={fontSize}
-                mutedColor={flat ? palette.muted : isUser ? palette.onBubbleUser : palette.muted}
+                mutedColor={flat ? palette.muted : isUser ? palette.onBubbleUser : palette.onBubbleAssistantMuted}
               />
             </View>
           ) : null}

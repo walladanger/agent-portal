@@ -175,7 +175,7 @@ export function ChatComposer({
         </View>
       ) : null}
 
-      <View testID="chat-composer-card" style={[styles.composerCard, slim && { borderRadius: 22 }, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+      <View testID="chat-composer-card" style={[styles.composerCard, slim && { borderRadius: 22 }, { backgroundColor: palette.chrome, borderColor: palette.chromeBorder }]}>
         <TextInput
           testID="chat-prompt-input"
           mode="flat"
@@ -187,13 +187,13 @@ export function ChatComposer({
           multiline
           scrollEnabled={Platform.OS === 'ios' ? true : displayedInputHeight >= maxInputHeight}
           placeholder={t('chat:composer.placeholder')}
-          placeholderTextColor={palette.muted}
+          placeholderTextColor={palette.onChromeMuted}
           style={[
             inputTextStyle,
             Platform.OS === 'ios'
               // Let the platform size the multiline input and scroll at the cap.
-              ? { minHeight: minInputHeight, maxHeight: maxInputHeight, color: palette.text }
-              : { height: displayedInputHeight, color: palette.text },
+              ? { minHeight: minInputHeight, maxHeight: maxInputHeight, color: palette.onChrome }
+              : { height: displayedInputHeight, color: palette.onChrome },
           ]}
           contentStyle={Platform.OS === 'ios' ? [styles.inputContentCompact, { minHeight: minInputHeight, maxHeight: maxInputHeight }] : styles.inputContentCompact}
           underlineColor="transparent"
@@ -215,7 +215,7 @@ export function ChatComposer({
             accessibilityLabel={t(isSpeechInputListening ? 'chat:composer.stopDictation' : 'chat:composer.startDictation')}
             icon={isSpeechInputListening ? 'microphone-off' : 'microphone-outline'}
             size={24}
-            iconColor={palette.muted}
+            iconColor={palette.onChromeMuted}
             containerColor="transparent"
             style={styles.composerActionButton}
             disabled={conversation.active || connectionStatus !== 'connected' || (!isSpeechInputListening && !isSpeechInputAvailable)}
@@ -228,8 +228,8 @@ export function ChatComposer({
             icon={primaryAction === 'voice' ? 'waveform' : primaryAction === 'send' ? 'arrow-up' : 'stop'}
             size={22}
             style={[styles.composerPrimaryButton, slim && slimStyles.composerPrimaryButton]}
-            containerColor={palette.text}
-            iconColor={palette.surfaceSolid}
+            containerColor={palette.onChrome}
+            iconColor={palette.chromeInk}
             loading={primaryAction === 'stop' && isStoppingSession}
             disabled={primaryDisabled}
             onPress={primaryAction === 'voice' ? onToggleConversationMode : onSend}

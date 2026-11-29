@@ -73,12 +73,12 @@ export function ChatHeader({
         </View>
         <View style={headerStyles.middle}>
           <Pressable accessibilityRole="button" accessibilityLabel={t('chat:header.openChats', { title: selectedSession?.title || t('chat:header.untitledChat') })} onPress={onOpenSessionMenu}
-            style={({ pressed }) => [headerStyles.pill, { backgroundColor: palette.surface, borderColor: palette.border, opacity: pressed ? 0.8 : 1 }]}>
-            <MaterialCommunityIcons name="robot-happy-outline" size={18} color={palette.tint} />
-            <Text maxFontSizeMultiplier={1.4} numberOfLines={1} style={[styles.headerTitle, headerStyles.pillText, { color: palette.text }]}>
+            style={({ pressed }) => [headerStyles.pill, { backgroundColor: palette.chrome, borderColor: palette.chromeBorder, opacity: pressed ? 0.8 : 1 }]}>
+            <MaterialCommunityIcons name="robot-happy-outline" size={18} color={palette.chromeIcon} />
+            <Text maxFontSizeMultiplier={1.4} numberOfLines={1} style={[styles.headerTitle, headerStyles.pillText, { color: palette.onChrome }]}>
               {selectedSession?.title || t('chat:header.untitledChat')}
             </Text>
-            <MaterialCommunityIcons name="chevron-down" size={16} color={palette.muted} />
+            <MaterialCommunityIcons name="chevron-down" size={16} color={palette.onChromeMuted} />
           </Pressable>
         </View>
         <View style={headerStyles.side}>

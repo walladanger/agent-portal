@@ -646,6 +646,18 @@
         "soft": "Sanftes Terrakotta",
         "charcoal": "Anthrazit-Glas"
       }
+    },
+    "surfaces": {
+      "title": "Chat-Flächen",
+      "hint": "Blasen, Knöpfe und Eingabefeld. Neutrale Grautöne ignorieren die Theme-Färbung; Auto nutzt Grau mit Portal.",
+      "names": {
+        "auto": "Auto",
+        "tinted": "Getönt",
+        "grey": "Grau #1f1f1f",
+        "darker": "Dunkler #191919",
+        "darkest": "Am dunkelsten #141414",
+        "glass": "Grauglas"
+      }
     }
   },
   "universalPairing": {
