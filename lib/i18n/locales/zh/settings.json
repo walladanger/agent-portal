@@ -622,7 +622,10 @@
         "bottom": "底部",
         "topLeft": "左上"
       },
-      "intensity": "光晕强度"
+      "intensity": "光晕强度",
+      "motion": "细微动态",
+      "motionHint": "光晕在 20-40 秒内极缓慢地漂移几个百分点。在后台或开启减少动态效果时暂停。",
+      "motionAmount": "动态幅度"
     },
     "animated": {
       "title": "动态",

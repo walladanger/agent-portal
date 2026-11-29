@@ -91,7 +91,7 @@ Every default sits strictly inside its slider range, so each slider moves both w
 
 ## Unified parameters (schema 3+)
 
-Still gradients are a separate family (`lib/backgrounds/gradient-presets.ts`): eight color combinations in the same soft-glow style (deep dark base, mid wash, highlight from a corner or the bottom edge) plus a Highlight control for glow color, position and intensity. They render with two `LinearGradient`s, no Skia.
+Still gradients are a separate family (`lib/backgrounds/gradient-presets.ts`): eight color combinations in the same soft-glow style (deep dark base, mid wash, highlight from a corner or the bottom edge) plus a Highlight control for glow color, position and intensity. They render with two `LinearGradient`s, no Skia. Subtle motion (default on, `motion` / `motionAmount`) slides the oversized glow layer a few percent and crossfades to a pre-rendered hue-shifted copy over a 20-40 s loop with Reanimated on the UI thread (transform + opacity only, no per-frame React render); it stops when the app is backgrounded and under the OS reduce-motion setting.
 
 Every style exposes the same sliders (`UNIFIED_PARAMS` in `lib/backgrounds/params.ts`): speed, intensity,
 scale, blur, opacity, particle density, chaos, edge & impact glow and invert (-1..1: positive inverts

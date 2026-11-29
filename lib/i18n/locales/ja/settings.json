@@ -622,7 +622,10 @@
         "bottom": "下",
         "topLeft": "左上"
       },
-      "intensity": "光の強さ"
+      "intensity": "光の強さ",
+      "motion": "さりげない動き",
+      "motionHint": "光が20〜40秒かけてごくわずかに漂います。バックグラウンド時や「視差効果を減らす」設定では停止します。",
+      "motionAmount": "動きの量"
     },
     "animated": {
       "title": "アニメーション",

@@ -622,7 +622,10 @@
         "bottom": "Parte inferior",
         "topLeft": "Canto superior esquerdo"
       },
-      "intensity": "Intensidade do brilho"
+      "intensity": "Intensidade do brilho",
+      "motion": "Movimento sutil",
+      "motionHint": "O brilho se desloca muito devagar, alguns por cento em 20-40 s. Pausa em segundo plano e com movimento reduzido.",
+      "motionAmount": "Intensidade do movimento"
     },
     "animated": {
       "title": "Animados",

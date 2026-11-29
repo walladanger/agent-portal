@@ -5,6 +5,7 @@ import {
   applyGradientCombo,
   GRADIENT_COMBOS,
   gradientBaseContrast,
+  gradientDrift,
   gradientLayers,
   glowAnchor,
   hexAlpha,
@@ -95,5 +96,30 @@ describe('highlight geometry and layers', () => {
     for (const hex of HIGHLIGHT_SWATCHES) {
       expect(hex).toMatch(/^#[0-9a-f]{6}$/);
     }
+  });
+});
+
+describe('subtle gradient motion', () => {
+  it('defaults on with a slight, slow drift and normalizes stored values', () => {
+    const def = normalizeSettings({ kind: 'gradient' });
+    expect(def.motion).toBe(true);
+    expect(def.motionAmount).toBe(0.35);
+    expect(normalizeSettings({ kind: 'gradient', motion: false }).motion).toBe(false);
+    expect(normalizeSettings({ kind: 'gradient', motion: 'yes' as never }).motion).toBe(true);
+    expect(normalizeSettings({ kind: 'gradient', motionAmount: 4 }).motionAmount).toBe(1);
+  });
+
+  it('stays within a few percent over a 20-40 s loop', () => {
+    const calm = gradientDrift({ motionAmount: 0, colorA: '#6d5cff' });
+    const most = gradientDrift({ motionAmount: 1, colorA: '#6d5cff' });
+    expect(calm.periodMs).toBe(40000);
+    expect(most.periodMs).toBe(20000);
+    expect(calm.shift).toBeCloseTo(0.03, 5);
+    expect(most.shift).toBeLessThanOrEqual(0.08);
+    // The glow layer is oversized by 10% per side, so the drift never shows an edge.
+    expect(most.shift).toBeLessThan(0.1);
+    expect(most.crossfade).toBeLessThanOrEqual(0.7);
+    expect(calm.altHighlight).toMatch(/^#[0-9a-f]{6}$/);
+    expect(calm.altHighlight).not.toBe('#6d5cff');
   });
 });

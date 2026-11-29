@@ -622,7 +622,10 @@
         "bottom": "En bas",
         "topLeft": "En haut à gauche"
       },
-      "intensity": "Intensité de la lueur"
+      "intensity": "Intensité de la lueur",
+      "motion": "Mouvement subtil",
+      "motionHint": "La lueur dérive très lentement, de quelques pour cent sur 20 à 40 s. En pause en arrière-plan et avec « réduire les animations ».",
+      "motionAmount": "Amplitude du mouvement"
     },
     "animated": {
       "title": "Animés",

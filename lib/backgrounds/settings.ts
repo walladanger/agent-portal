@@ -53,6 +53,10 @@ export type BackgroundSettings = {
    * top-left-to-bottom-right wash). Animated styles ignore this.
    */
   glowPosition: GlowPosition;
+  /** Still gradients: a very slow, slight drift of the glow (UI-thread transform/crossfade). Default on. */
+  motion: boolean;
+  /** How much and how fast the subtle drift moves, 0..1 (0.35 default: a few percent over ~33 s). */
+  motionAmount: number;
   /** Pattern / glow / ball size, 0..1. */
   scale: number;
   /** Paper Mesh: distortion and swirl, 0..1 (original defaults 0.8 / 0.1). */
@@ -89,7 +93,8 @@ const DEFAULT_MESH_STOPS: MeshStop[] = [
 /**
  * Saved presets store absolute values (robust across default changes); `schema` marks the format.
  * 2 = absolute values; 3 = adds chaos / glow / invert / layerColors (older presets migrate to neutral 0s).
- * 4 = adds glowPosition for still gradients (missing values default to bottomRight, the original look).
+ * 4 = adds glowPosition, motion and motionAmount for still gradients (missing values default to bottomRight
+ *     and subtle motion on).
  */
 export const PRESET_SCHEMA = 4;
 export type BackgroundPreset = { id: string; name: string; settings: BackgroundSettings; appearance?: AppearanceSettings; schema?: number };
@@ -114,7 +119,7 @@ export function deriveLayerColors(kind: BackgroundKind, a: string, b: string): s
   });
 }
 
-const EXTRAS = { scale: 0.5, distortion: 0.8, swirl: 0.1, position: 0, glowPosition: DEFAULT_GLOW_POSITION, particleCount: 600, noiseIntensity: 0.003, particleSizeMin: 0.5, particleSizeMax: 2, stops: DEFAULT_MESH_STOPS, chaos: 0.25, glow: 0.3, invert: 0 };
+const EXTRAS = { scale: 0.5, distortion: 0.8, swirl: 0.1, position: 0, glowPosition: DEFAULT_GLOW_POSITION, motion: true, motionAmount: 0.35, particleCount: 600, noiseIntensity: 0.003, particleSizeMin: 0.5, particleSizeMax: 2, stops: DEFAULT_MESH_STOPS, chaos: 0.25, glow: 0.3, invert: 0 };
 
 type RefInput = Omit<BackgroundSettings, 'layerColors' | keyof typeof EXTRAS> & Partial<BackgroundSettings>;
 const ref = (s: RefInput): BackgroundSettings => {
@@ -299,6 +304,8 @@ export function normalizeSettings(input: unknown): BackgroundSettings {
     swirl: clamp(raw.swirl, 0, 1, d.swirl),
     position: raw.position === 1 || raw.position === -1 ? raw.position : 0,
     glowPosition: isGlowPosition(raw.glowPosition) ? raw.glowPosition : d.glowPosition,
+    motion: typeof raw.motion === 'boolean' ? raw.motion : d.motion,
+    motionAmount: clamp(raw.motionAmount, 0, 1, d.motionAmount),
     particleCount: Math.round(clamp(raw.particleCount, 50, PARTICLE_COUNT_MAX, d.particleCount)),
     noiseIntensity: clamp(raw.noiseIntensity, 0.0005, 0.02, d.noiseIntensity),
     particleSizeMin,

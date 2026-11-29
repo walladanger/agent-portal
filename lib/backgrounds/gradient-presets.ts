@@ -2,6 +2,7 @@
  * Still "soft glow" gradients: a deep dark base with a smooth highlight from a
  * corner or the bottom edge. Cheap to render (LinearGradient only). Pure module.
  */
+import { hueShift } from './color-math';
 import { contrastRatio, hexToRgb } from './color-themes';
 import { normalizeSettings, type BackgroundSettings } from './settings';
 
@@ -97,4 +98,24 @@ export function gradientLayers(settings: BackgroundSettings): {
 /** WCAG contrast of default UI text against the deep base. The veil is the same hue as colorBack, so it does not change this ratio. */
 export function gradientBaseContrast(combo: GradientCombo, text = '#ece9ff'): number {
   return contrastRatio(hexToRgb(text), hexToRgb(combo.colorBack));
+}
+
+/**
+ * Subtle motion for still gradients. The glow layers are rendered once; the UI thread only
+ * translates them by a few percent and crossfades to a pre-rendered hue-shifted copy.
+ * amount 0 = ~3% over 40 s, 1 = ~8% over 20 s. Never touches LinearGradient props per frame.
+ */
+export function gradientDrift(settings: Pick<BackgroundSettings, 'motionAmount' | 'colorA'>): {
+  periodMs: number;
+  shift: number;
+  crossfade: number;
+  altHighlight: string;
+} {
+  const a = Math.max(0, Math.min(1, settings.motionAmount));
+  return {
+    periodMs: Math.round(40000 - 20000 * a),
+    shift: 0.03 + 0.05 * a,
+    crossfade: 0.25 + 0.45 * a,
+    altHighlight: hueShift(settings.colorA, 14 + 10 * a, 0),
+  };
 }

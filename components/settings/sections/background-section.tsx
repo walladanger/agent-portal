@@ -20,7 +20,7 @@ import { LAYER_NOUNS, paramSchema, STYLE_EXTRAS } from '@/lib/backgrounds/params
 import { BACKGROUND_DEFAULTS, BACKGROUND_KINDS, GLOW_POSITIONS, type BackgroundSettings, type GlowPosition } from '@/lib/backgrounds/settings';
 import { SKIN_IDS } from '@/lib/backgrounds/skins';
 import { useBackground } from '@/providers/background-context';
-import type { Palette } from './setting-rows';
+import { SettingSwitchRow, type Palette } from './setting-rows';
 
 const valueText = (key: SliderKey, v: number) =>
   key === 'blur' ? `${v}px` : key === 'particleCount' ? String(v) : key === 'noiseIntensity' ? v.toFixed(4) : key === 'invert' ? `${v > 0 ? '+' : ''}${v.toFixed(2)}` : v.toFixed(2);
@@ -264,7 +264,7 @@ function HighlightControls({ palette, sample }: { palette: Palette; sample: Reac
           );
         })}
       </View>
-      <ColorRow label={t('settings:backgrounds.highlight.custom')} value={highlight} onChange={(colorA) => bg.update({ kind: 'gradient', colorA })} palette={palette} quick={[...HIGHLIGHT_SWATCHES]} sampleSource={sample} testID="highlight-custom" />
+      <ColorRow label={t('settings:backgrounds.highlight.custom')} value={highlight} onChange={(colorA) => bg.update({ kind: 'gradient', colorA })} palette={palette} quick={[]} sampleSource={sample} testID="highlight-custom" />
       <Text variant="bodySmall" style={{ color: palette.muted }}>{t('settings:backgrounds.highlight.position')}</Text>
       <ChipRow
         palette={palette}
@@ -282,6 +282,22 @@ function HighlightControls({ palette, sample }: { palette: Palette; sample: Reac
         palette={palette}
         onValueChange={(intensity) => bg.update({ kind: settings.kind, intensity })}
       />
+      <View testID="highlight-motion">
+        <SettingSwitchRow palette={palette} title={t('settings:backgrounds.highlight.motion')} description={t('settings:backgrounds.highlight.motionHint')}
+          value={settings.motion} onValueChange={(motion) => bg.update({ motion })} />
+      </View>
+      {settings.motion ? (
+        <NumericSlider
+          label={t('settings:backgrounds.highlight.motionAmount')}
+          minimum={0}
+          maximum={1}
+          step={0.05}
+          value={settings.motionAmount}
+          valueLabel={`${Math.round(settings.motionAmount * 100)}%`}
+          palette={palette}
+          onValueChange={(motionAmount) => bg.update({ motionAmount })}
+        />
+      ) : null}
     </CollapsiblePanel>
   );
 }

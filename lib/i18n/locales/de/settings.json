@@ -622,7 +622,10 @@
         "bottom": "Unten",
         "topLeft": "Oben links"
       },
-      "intensity": "Leuchtstärke"
+      "intensity": "Leuchtstärke",
+      "motion": "Sanfte Bewegung",
+      "motionHint": "Das Leuchten wandert sehr langsam, ein paar Prozent über 20-40 s. Pausiert im Hintergrund und bei „Bewegung reduzieren“.",
+      "motionAmount": "Bewegungsstärke"
     },
     "animated": {
       "title": "Animiert",

@@ -13,8 +13,8 @@ import { tokens } from '@/theme/tokens';
 
 type LayerProps = { settings: BackgroundSettings; width?: number; height?: number; paused: boolean };
 
-function GradientFallback({ settings }: { settings?: BackgroundSettings }) {
-  if (settings && settings.kind === 'gradient') return <GradientLayer settings={settings} />;
+function GradientFallback({ settings, animate = false }: { settings?: BackgroundSettings; animate?: boolean }) {
+  if (settings && settings.kind === 'gradient') return <GradientLayer settings={settings} animate={animate} />;
   return <LinearGradient colors={[...tokens.overlay.gradient]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />;
 }
 
@@ -70,7 +70,8 @@ export function BackgroundLayer({ settings, width, height, tint = true }: { sett
       : `rgba(11, 10, 42, ${(0.55 * (1 - settings.intensity * 0.6)).toFixed(2)})`;
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <GradientFallback settings={animated ? undefined : settings.kind === 'gradient' ? settings : BACKGROUND_DEFAULTS.gradient} />
+      {/* Subtle gradient drift stops when the app is backgrounded / screen off and under OS reduce motion. */}
+      <GradientFallback settings={animated ? undefined : settings.kind === 'gradient' ? settings : BACKGROUND_DEFAULTS.gradient} animate={settings.kind === 'gradient' && !reducedMotion && appActive} />
       {content}
       {tint && tintAlpha ? <View style={[StyleSheet.absoluteFill, { backgroundColor: tintAlpha }]} /> : null}
     </View>

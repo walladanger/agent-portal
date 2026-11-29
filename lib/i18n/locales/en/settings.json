@@ -622,7 +622,10 @@
         "bottom": "Bottom",
         "topLeft": "Top left"
       },
-      "intensity": "Glow intensity"
+      "intensity": "Glow intensity",
+      "motion": "Subtle motion",
+      "motionHint": "The glow drifts very slowly, a few percent over 20-40 s. Pauses in the background and with reduce motion.",
+      "motionAmount": "Motion amount"
     },
     "animated": {
       "title": "Animated",
