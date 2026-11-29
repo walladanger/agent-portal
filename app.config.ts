@@ -187,7 +187,9 @@ const config: ExpoConfig = {
     versionCode: 87,
     adaptiveIcon: {
       foregroundImage: './assets/images/adaptive-icon.png',
-      backgroundColor: "#202020"
+      backgroundImage: './assets/images/adaptive-icon-background.png',
+      monochromeImage: './assets/images/adaptive-icon-monochrome.png',
+      backgroundColor: '#0b0a2a',
     },
     predictiveBackGestureEnabled: false,
     softwareKeyboardLayoutMode: 'resize',
@@ -270,9 +272,9 @@ const config: ExpoConfig = {
         image: './assets/images/splash-icon.png',
         imageWidth: 200,
         resizeMode: 'contain',
-        backgroundColor: '#ffffff',
+        backgroundColor: '#0b0a2a',
         dark: {
-          backgroundColor: '#000000',
+          backgroundColor: '#0b0a2a',
         },
       },
     ],

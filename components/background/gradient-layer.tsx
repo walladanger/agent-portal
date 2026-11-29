@@ -61,7 +61,7 @@ export function GradientLayer({ settings, animate = false }: { settings: Backgro
   };
 
   return (
-    <View testID="gradient-layer" onLayout={onLayout} style={[StyleSheet.absoluteFill, { backgroundColor: layers.base, opacity: settings.opacity }]}>
+    <View testID="gradient-layer" onLayout={onLayout} style={[StyleSheet.absoluteFill, styles.clip, { backgroundColor: layers.base, opacity: settings.opacity }]}>
       <LinearGradient colors={layers.wash.colors} locations={layers.wash.locations} start={layers.wash.start} end={layers.wash.end} style={StyleSheet.absoluteFill} />
       {moving ? (
         <Animated.View testID="gradient-glow-drift" style={[styles.oversized, moveStyle]}>
@@ -82,5 +82,6 @@ export function GradientLayer({ settings, animate = false }: { settings: Backgro
 
 // Oversized by 10% each side so a drift of up to ~8% never reveals an edge.
 const styles = StyleSheet.create({
+  clip: { overflow: 'hidden' },
   oversized: { position: 'absolute', top: '-10%', left: '-10%', width: '120%', height: '120%' },
 });
