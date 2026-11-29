@@ -568,7 +568,8 @@
         "abyssBlue": "Abyss Blue",
         "nebulaMagenta": "Nebula Magenta",
         "cosmicTeal": "Cosmic Teal",
-        "emberNight": "Ember Night"
+        "emberNight": "Ember Night",
+        "portal": "Portal"
       }
     },
     "skin": {
@@ -633,6 +634,18 @@
     "animated": {
       "title": "Animiert",
       "hint": "Bewegte Stile wie Pfade, Flüssigkeit und Shader. Sie verbrauchen mehr Energie als ein stiller Verlauf."
+    },
+    "bubbles": {
+      "title": "Chat-Blasen",
+      "hint": "Wie deine Nachrichten und Antworten aussehen. Die Farben folgen dem Theme (Portal nutzt #ff5a1f).",
+      "names": {
+        "theme": "Theme",
+        "solid": "Vollfarbe",
+        "outline": "Kontur",
+        "gradient": "Verlauf",
+        "soft": "Sanftes Terrakotta",
+        "charcoal": "Anthrazit-Glas"
+      }
     }
   },
   "universalPairing": {

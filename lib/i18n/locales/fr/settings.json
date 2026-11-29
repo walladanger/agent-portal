@@ -568,7 +568,8 @@
         "abyssBlue": "Abyss Blue",
         "nebulaMagenta": "Nebula Magenta",
         "cosmicTeal": "Cosmic Teal",
-        "emberNight": "Ember Night"
+        "emberNight": "Ember Night",
+        "portal": "Portail"
       }
     },
     "skin": {
@@ -633,6 +634,18 @@
     "animated": {
       "title": "Animés",
       "hint": "Styles animés (trajectoires, liquide, shaders). Ils consomment plus d’énergie qu’un dégradé statique."
+    },
+    "bubbles": {
+      "title": "Bulles de discussion",
+      "hint": "L’apparence de vos messages et des réponses. Les couleurs suivent le thème (Portail utilise #ff5a1f).",
+      "names": {
+        "theme": "Thème",
+        "solid": "Plein",
+        "outline": "Contour",
+        "gradient": "Dégradé",
+        "soft": "Terre cuite douce",
+        "charcoal": "Verre anthracite"
+      }
     }
   },
   "universalPairing": {

@@ -4,7 +4,7 @@
  */
 import type { BackgroundKind, BackgroundSettings } from './settings';
 
-export const COLOR_THEME_IDS = ['deepIndigo', 'midnightViolet', 'royalPurple', 'abyssBlue', 'nebulaMagenta', 'cosmicTeal', 'emberNight'] as const;
+export const COLOR_THEME_IDS = ['deepIndigo', 'midnightViolet', 'royalPurple', 'abyssBlue', 'nebulaMagenta', 'cosmicTeal', 'emberNight', 'portal'] as const;
 export type ColorThemeId = (typeof COLOR_THEME_IDS)[number];
 export const DEFAULT_COLOR_THEME: ColorThemeId = 'deepIndigo';
 
@@ -15,6 +15,8 @@ export type ColorTheme = {
   text: string; textMuted: string;
   /** Panel tint as r,g,b (alpha comes from the skin). */
   panelRgb: [number, number, number];
+  /** Optional brand color for bubbles and accents (falls back to primarySoft). */
+  brand?: string;
   /** Suggested animated-background colors. */
   suggested: { colorA: string; colorB: string; colorBack: string };
 };
@@ -28,6 +30,8 @@ export const COLOR_THEMES: Record<ColorThemeId, ColorTheme> = {
   abyssBlue: t('abyssBlue', { bgDeep: '#040d20', bg: '#071530', bgRaised: '#0c1f45', primary: '#1f5fd1', primarySoft: '#7fb0ff', accent: '#8fd3ff', text: '#e8f1ff', textMuted: '#9db3d8', panelRgb: [18, 44, 100], suggested: { colorA: '#3b82f6', colorB: '#7fb0ff', colorBack: '#040d20' } }),
   nebulaMagenta: t('nebulaMagenta', { bgDeep: '#170515', bg: '#22081f', bgRaised: '#330c2e', primary: '#b0247e', primarySoft: '#ff8fd0', accent: '#f0abfc', text: '#ffeaf6', textMuted: '#d8a6c6', panelRgb: [96, 20, 80], suggested: { colorA: '#f0abfc', colorB: '#b0247e', colorBack: '#170515' } }),
   cosmicTeal: t('cosmicTeal', { bgDeep: '#031514', bg: '#06201f', bgRaised: '#0b2e2c', primary: '#0e7c74', primarySoft: '#5fe3d2', accent: '#7cf5e4', text: '#e6fffb', textMuted: '#94c9c2', panelRgb: [14, 80, 76], suggested: { colorA: '#5fe3d2', colorB: '#00ffff', colorBack: '#031514' } }),
+  // Pairs with the Portal gradients and the Portal 6 icon (#ff5a1f on off-white).
+  portal: t('portal', { bgDeep: '#170a05', bg: '#1f0e07', bgRaised: '#2c140a', primary: '#c2410c', primarySoft: '#ff8a5c', accent: '#ffb27a', text: '#fff1e8', textMuted: '#dcb8a6', panelRgb: [70, 30, 14], brand: '#ff5a1f', suggested: { colorA: '#ff5a1f', colorB: '#3d1a0b', colorBack: '#170a05' } }),
   emberNight: t('emberNight', { bgDeep: '#150806', bg: '#1f0d0b', bgRaised: '#2e1310', primary: '#b3401f', primarySoft: '#ffa07a', accent: '#ffc29e', text: '#fff0ea', textMuted: '#d6aa9c', panelRgb: [96, 34, 24], suggested: { colorA: '#ffa07a', colorB: '#b3401f', colorBack: '#150806' } }),
 };
 
@@ -37,7 +41,7 @@ export function isColorThemeId(v: unknown): v is ColorThemeId {
 
 /** Suggested background colors for a theme; the user can override them afterwards. */
 export function suggestBackgroundColors(theme: ColorTheme, kind: BackgroundKind): Pick<BackgroundSettings, 'colorA' | 'colorB' | 'colorBack'> {
-  if (kind === 'gradient') return { colorA: theme.primarySoft, colorB: theme.bgRaised, colorBack: theme.bgDeep };
+  if (kind === 'gradient') return theme.brand ? { ...theme.suggested } : { colorA: theme.primarySoft, colorB: theme.bgRaised, colorBack: theme.bgDeep };
   return { ...theme.suggested };
 }
 

@@ -568,7 +568,8 @@
         "abyssBlue": "Abyss Blue",
         "nebulaMagenta": "Nebula Magenta",
         "cosmicTeal": "Cosmic Teal",
-        "emberNight": "Ember Night"
+        "emberNight": "Ember Night",
+        "portal": "ポータル"
       }
     },
     "skin": {
@@ -633,6 +634,18 @@
     "animated": {
       "title": "アニメーション",
       "hint": "パス、リキッド、シェーダーなど動くスタイルです。静止グラデーションより電力を使います。"
+    },
+    "bubbles": {
+      "title": "チャットの吹き出し",
+      "hint": "自分のメッセージと返信の見た目です。色はテーマに合わせます（ポータルは #ff5a1f）。",
+      "names": {
+        "theme": "テーマ",
+        "solid": "ソリッド",
+        "outline": "アウトライン",
+        "gradient": "グラデーション",
+        "soft": "テラコッタ",
+        "charcoal": "チャコールガラス"
+      }
     }
   },
   "universalPairing": {

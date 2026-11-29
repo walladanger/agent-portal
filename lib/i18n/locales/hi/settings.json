@@ -568,7 +568,8 @@
         "abyssBlue": "Abyss Blue",
         "nebulaMagenta": "Nebula Magenta",
         "cosmicTeal": "Cosmic Teal",
-        "emberNight": "Ember Night"
+        "emberNight": "Ember Night",
+        "portal": "पोर्टल"
       }
     },
     "skin": {
@@ -633,6 +634,18 @@
     "animated": {
       "title": "एनिमेटेड",
       "hint": "चलती शैलियाँ जैसे पथ, लिक्विड और शेडर। स्थिर ग्रेडिएंट से ज़्यादा ऊर्जा लगती है।"
+    },
+    "bubbles": {
+      "title": "चैट बबल",
+      "hint": "आपके संदेश और जवाब कैसे दिखें। रंग थीम के अनुसार (पोर्टल में #ff5a1f)।",
+      "names": {
+        "theme": "थीम",
+        "solid": "ठोस",
+        "outline": "आउटलाइन",
+        "gradient": "ग्रेडिएंट",
+        "soft": "हल्का टेराकोटा",
+        "charcoal": "चारकोल ग्लास"
+      }
     }
   },
   "universalPairing": {

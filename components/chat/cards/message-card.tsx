@@ -1,4 +1,5 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Keyboard, StyleSheet, View } from 'react-native';
@@ -65,12 +66,16 @@ function TranscriptMessageImpl({
               ? null
               : {
                   backgroundColor: isUser ? palette.bubbleUser : palette.bubbleAssistant,
-                  borderColor: copied ? palette.tint : isUser ? palette.bubbleUser : palette.border,
+                  borderColor: copied ? palette.tint : isUser ? palette.bubbleUserBorder : palette.bubbleAssistantBorder,
+                  borderWidth: isUser ? palette.bubbleUserBorderWidth : palette.bubbleAssistantBorderWidth,
                 },
             slimSpacing,
             copied && !flat ? styles.messageBubbleCopied : null,
           ]}
           elevation={flat ? 0 : 1}>
+          {!flat && isUser && palette.bubbleUserGradient ? (
+            <LinearGradient pointerEvents="none" colors={palette.bubbleUserGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} testID="bubble-user-gradient" />
+          ) : null}
           <View style={[styles.messageMeta, slim && { gap: 8 }]}>
             <Text variant="labelMedium" style={{ color: metaColor }}>{isUser ? t('chat:cards.you') : t('chat:cards.opencode')}</Text>
             <View style={styles.messageMetaRight}>

@@ -568,7 +568,8 @@
         "abyssBlue": "Abyss Blue",
         "nebulaMagenta": "Nebula Magenta",
         "cosmicTeal": "Cosmic Teal",
-        "emberNight": "Ember Night"
+        "emberNight": "Ember Night",
+        "portal": "传送门"
       }
     },
     "skin": {
@@ -633,6 +634,18 @@
     "animated": {
       "title": "动态",
       "hint": "路径、液体和着色器等动态样式，比静态渐变更耗电。"
+    },
+    "bubbles": {
+      "title": "聊天气泡",
+      "hint": "你的消息和回复的样式。颜色跟随主题（传送门使用 #ff5a1f）。",
+      "names": {
+        "theme": "主题",
+        "solid": "实心",
+        "outline": "描边",
+        "gradient": "渐变",
+        "soft": "柔和陶土",
+        "charcoal": "炭灰玻璃"
+      }
     }
   },
   "universalPairing": {

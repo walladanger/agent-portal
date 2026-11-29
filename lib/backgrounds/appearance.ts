@@ -2,6 +2,7 @@
  * Appearance = color theme + skin + fonts + text scale + icon pack + text effects.
  * Pure model; `resolveThemeTokens` produces the patch applied to theme/tokens.ts.
  */
+import { DEFAULT_BUBBLE_STYLE, isBubbleStyle, resolveBubbles, type BubbleStyle } from './bubble-styles';
 import { COLOR_THEMES, DEFAULT_COLOR_THEME, isColorThemeId, type ColorThemeId } from './color-themes';
 import { isCodeFontId, isUiFontId, TEXT_SCALE_MAX, TEXT_SCALE_MIN, type CodeFontId, type UiFontId } from './fonts';
 import { DEFAULT_SKIN, isSkinId, SKINS, type SkinId } from './skins';
@@ -20,10 +21,12 @@ export type AppearanceSettings = {
   iconPack: IconPack;
   /** Text & fonts effects (color, shadow, outline, glow, gradient, emboss). */
   text: TextEffects;
+  /** Chat bubble style (see bubble-styles.ts); 'theme' = the original look. */
+  bubbleStyle: BubbleStyle;
 };
 
 export const DEFAULT_APPEARANCE: AppearanceSettings = {
-  themeId: DEFAULT_COLOR_THEME, skinId: DEFAULT_SKIN, uiFont: 'system', codeFont: 'system', textScale: 1, iconPack: 'material', text: DEFAULT_TEXT_EFFECTS,
+  themeId: DEFAULT_COLOR_THEME, skinId: DEFAULT_SKIN, uiFont: 'system', codeFont: 'system', textScale: 1, iconPack: 'material', text: DEFAULT_TEXT_EFFECTS, bubbleStyle: DEFAULT_BUBBLE_STYLE,
 };
 
 export function normalizeAppearance(input: unknown): AppearanceSettings {
@@ -37,6 +40,7 @@ export function normalizeAppearance(input: unknown): AppearanceSettings {
     textScale: Math.round(scale * 100) / 100,
     iconPack: isIconPack(raw.iconPack) ? raw.iconPack : 'material',
     text: normalizeTextEffects(raw.text),
+    bubbleStyle: isBubbleStyle(raw.bubbleStyle) ? raw.bubbleStyle : DEFAULT_BUBBLE_STYLE,
   };
 }
 
@@ -51,7 +55,7 @@ export function resolveThemeTokens(appearance: AppearanceSettings) {
   const skin = SKINS[appearance.skinId];
   const scale = (o: Record<string, number>, k: number) => Object.fromEntries(Object.entries(o).map(([key, v]) => [key, Math.round(v * k)]));
   return {
-    palette: { bgDeep: th.bgDeep, bg: th.bg, bgRaised: th.bgRaised, primary: th.primary, primarySoft: th.primarySoft, accent: th.accent, text: th.text, textMuted: th.textMuted, icon: th.textMuted },
+    palette: { brand: th.brand ?? th.primarySoft, bgDeep: th.bgDeep, bg: th.bg, bgRaised: th.bgRaised, primary: th.primary, primarySoft: th.primarySoft, accent: th.accent, text: th.text, textMuted: th.textMuted, icon: th.textMuted },
     glass: {
       panel: rgba(th.panelRgb, skin.panelAlpha),
       panelStrong: rgba(th.panelRgb, Math.min(0.95, skin.panelAlpha + 0.25)),
@@ -60,6 +64,7 @@ export function resolveThemeTokens(appearance: AppearanceSettings) {
       borderStrong: `rgba(255, 255, 255, ${Math.min(0.4, skin.borderAlpha + 0.08)})`,
       blurIntensity: skin.blur ? 40 : 0,
     },
+    bubble: resolveBubbles(appearance.bubbleStyle, th, rgba(th.panelRgb, skin.panelAlpha)),
     overlay: { tint: rgba(hexRgb(th.bgDeep), 0.62), gradient: [th.bgDeep, th.bg, th.bgRaised] as [string, string, string] },
     radius: scale(BASE_RADIUS, skin.radiusScale) as Record<keyof typeof BASE_RADIUS, number>,
     spacing: scale(BASE_SPACING, skin.spacingScale) as Record<keyof typeof BASE_SPACING, number>,

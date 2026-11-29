@@ -11,6 +11,9 @@ import { BACKGROUND_DEFAULTS, BACKGROUND_KINDS, type BackgroundKind, type Backgr
 import { useBackground } from '@/providers/background-context';
 import { tokens } from '@/theme/tokens';
 
+/** The active theme's deepest base as "r, g, b" (the readability wash under animated styles). */
+const themeDeepRgb = () => { const n = parseInt(tokens.palette.bgDeep.slice(1), 16); return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`; };
+
 type LayerProps = { settings: BackgroundSettings; width?: number; height?: number; paused: boolean };
 
 function GradientFallback({ settings, animate = false }: { settings?: BackgroundSettings; animate?: boolean }) {
@@ -67,7 +70,7 @@ export function BackgroundLayer({ settings, width, height, tint = true }: { sett
     ? undefined
     : settings.kind === 'video'
       ? tokens.overlay.tint
-      : `rgba(11, 10, 42, ${(0.55 * (1 - settings.intensity * 0.6)).toFixed(2)})`;
+      : `rgba(${themeDeepRgb()}, ${(0.55 * (1 - settings.intensity * 0.6)).toFixed(2)})`;
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       {/* Subtle gradient drift stops when the app is backgrounded / screen off and under OS reduce motion. */}

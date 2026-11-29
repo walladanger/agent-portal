@@ -9,7 +9,7 @@
  */
 export type ThemePalette = {
   bgDeep: string; bg: string; bgRaised: string;
-  primary: string; primarySoft: string; onPrimary: string; accent: string;
+  primary: string; primarySoft: string; onPrimary: string; accent: string; brand: string;
   text: string; textMuted: string; icon: string;
   success: string; warning: string; danger: string;
 };
@@ -27,6 +27,7 @@ export const palette: ThemePalette = {
   primarySoft: '#8f82ff',
   onPrimary: '#ffffff',
   accent: '#a78bfa',
+  brand: '#8f82ff',
   text: '#ece9ff',
   textMuted: '#a9a3d6',
   icon: '#9a93cc',
@@ -52,6 +53,15 @@ export const overlay: ThemeOverlay = {
   gradient: ['#0b0a2a', '#1a1446', '#2a1d6b'],
 };
 
+/** Chat bubble colors (see lib/backgrounds/bubble-styles.ts). */
+export const bubble: {
+  userBg: string; userBorder: string; userBorderWidth: number; userText: string; userGradient: [string, string] | null;
+  assistantBg: string; assistantBorder: string; assistantBorderWidth: number;
+} = {
+  userBg: '#5b4ae8', userBorder: '#5b4ae8', userBorderWidth: 1, userText: '#ffffff', userGradient: null,
+  assistantBg: 'rgba(36, 28, 96, 0.55)', assistantBorder: 'rgba(255, 255, 255, 0.10)', assistantBorderWidth: 1,
+};
+
 export const radius = { sm: 8, md: 12, lg: 18, xl: 24 };
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 };
 
@@ -61,7 +71,7 @@ export const typography: { sans?: string; sansBold?: string; mono?: string; scal
 /** Active icon pack used by components/ui/icon.tsx. */
 export const iconSettings: { pack: 'material' | 'lucide' | 'phosphor' | 'tabler' } = { pack: 'material' };
 
-export const tokens = { palette, glass, overlay, radius, spacing, typography, iconSettings };
+export const tokens = { palette, glass, bubble, overlay, radius, spacing, typography, iconSettings };
 export type Tokens = typeof tokens;
 
 let version = 0;
@@ -71,6 +81,7 @@ export type ThemeTokensPatch = {
   palette?: Partial<ThemePalette>;
   glass?: Partial<ThemeGlass>;
   overlay?: Partial<ThemeOverlay>;
+  bubble?: Partial<typeof bubble>;
   radius?: Partial<typeof radius>;
   spacing?: Partial<typeof spacing>;
   typography?: Partial<typeof typography>;
@@ -81,6 +92,7 @@ export function applyThemeTokens(next: ThemeTokensPatch) {
   Object.assign(palette, next.palette);
   Object.assign(glass, next.glass);
   Object.assign(overlay, next.overlay);
+  if (next.bubble) Object.assign(bubble, next.bubble);
   Object.assign(radius, next.radius);
   Object.assign(spacing, next.spacing);
   if (next.typography) Object.assign(typography, next.typography);

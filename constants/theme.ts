@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 
-import { glass, palette, subscribeThemeTokens, typography } from '@/theme/tokens';
+import { bubble, glass, palette, subscribeThemeTokens, typography } from '@/theme/tokens';
 
 // Derived from theme/tokens.ts (the single theme file). Both schemes use the
 // glass theme; `background` is transparent so MotionBackground shows through,
@@ -28,10 +28,16 @@ function buildColors() {
     success: palette.success,
     warning: palette.warning,
     danger: palette.danger,
-    bubbleUser: palette.primary,
-    onBubbleUser: palette.onPrimary,
-    bubbleAssistant: glass.panel,
+    bubbleUser: bubble.userBg,
+    onBubbleUser: bubble.userText,
+    bubbleUserBorder: bubble.userBorder,
+    bubbleUserBorderWidth: bubble.userBorderWidth,
+    bubbleUserGradient: bubble.userGradient,
+    bubbleAssistant: bubble.assistantBg,
+    bubbleAssistantBorder: bubble.assistantBorder,
+    bubbleAssistantBorderWidth: bubble.assistantBorderWidth,
     onBubbleAssistant: palette.text,
+    brand: palette.brand,
     tabBackground: glass.panelStrong,
     tabIconDefault: palette.icon,
     tabIconSelected: palette.primarySoft,
