@@ -363,7 +363,7 @@
     "footer": "Everything here applies instantly and is saved on this device.",
     "background": {
       "title": "Background",
-      "info": "The animated layer behind the whole app: pick a preset or build your own look."
+      "info": "पूरे ऐप के पीछे की परत। स्थिर ग्रेडिएंट से शुरू करें, या कोई एनिमेटेड शैली चुनें।"
     },
     "presets": {
       "info": "Ready-made looks.",
@@ -501,7 +501,7 @@
       "plasma": "Plasma"
     },
     "descriptions": {
-      "gradient": "A static indigo gradient. Lightest on battery.",
+      "gradient": "स्थिर नरम ग्रेडिएंट: गहरी अँधेरी पृष्ठभूमि और कोने या निचले किनारे से चमक। बैटरी पर सबसे हल्का।",
       "video": "Your own looping video from assets/backgrounds/motion.mp4. Falls back to the gradient if none is set.",
       "paths": "Thin animated lines flowing across the screen (Kokonut UI Background Paths).",
       "liquid": "Soft glowing liquid blobs in blue and violet.",
@@ -596,7 +596,38 @@
         "tabler": "Tabler"
       }
     },
-    "builtin": "Presets"
+    "builtin": "Presets",
+    "gradients": {
+      "title": "ग्रेडिएंट",
+      "hint": "गहरी अँधेरी पृष्ठभूमि पर कोने या निचले किनारे से नरम चमक। कोई रंग संयोजन चुनें, फिर नीचे हाइलाइट बदलें।",
+      "combos": {
+        "indigo": "इंडिगो",
+        "violetRose": "वायलेट / गुलाबी",
+        "tealOcean": "टील / महासागर",
+        "emerald": "एमराल्ड",
+        "emberAmber": "एम्बर",
+        "crimson": "क्रिमसन",
+        "midnightBlue": "मिडनाइट ब्लू",
+        "monoGraphite": "ग्रेफाइट"
+      }
+    },
+    "highlight": {
+      "title": "हाइलाइट",
+      "hint": "चमक का रंग, उसकी जगह और उसकी तीव्रता।",
+      "color": "चमक का रंग",
+      "custom": "कस्टम चमक",
+      "position": "चमक की जगह",
+      "positions": {
+        "bottomRight": "नीचे दाएँ",
+        "bottom": "नीचे",
+        "topLeft": "ऊपर बाएँ"
+      },
+      "intensity": "चमक की तीव्रता"
+    },
+    "animated": {
+      "title": "एनिमेटेड",
+      "hint": "चलती शैलियाँ जैसे पथ, लिक्विड और शेडर। स्थिर ग्रेडिएंट से ज़्यादा ऊर्जा लगती है।"
+    }
   },
   "universalPairing": {
     "title": "Connect",

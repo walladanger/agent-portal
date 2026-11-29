@@ -15,7 +15,7 @@ All appearance code lives in `lib/backgrounds/` (pure, unit-tested) with UI in
 | Fonts (Inter, Manrope, Space Grotesk, IBM Plex Sans, JetBrains Mono; all OFL-1.1) | `fonts.ts`, `components/ui/app-fonts.ts` | `typography` tokens -> `Fonts` + Paper fonts |
 | Text size 85-130% (stacks with the OS font scale) | `fonts.ts` | `typography.scale` |
 | Icon packs (Material, Lucide, Phosphor, Tabler) | `icon-map.ts`, `components/ui/icon.tsx` | `iconSettings.pack` |
-| Animated backgrounds + user presets | `settings.ts`, `components/background/*` | `MotionBackground` registry |
+| Still gradients + highlight + animated backgrounds + user presets | `settings.ts`, `gradient-presets.ts`, `components/background/*` | Gradient swatches first; `GradientLayer` (LinearGradient only); animated styles via `MotionBackground` |
 
 `applyThemeTokens` mutates the token objects in place and notifies subscribers; `useColorScheme()`
 subscribes, so any component that reads `Colors[...]`/`tokens` during render updates live. Values captured
@@ -82,13 +82,16 @@ Every ported or reference-inspired background keeps its faithful look as a `REFE
 
 The exact per-kind numbers sit in code next to each preset. In the UI, sliders show an offset from the
 default (−100..+100, 0 = our default); **Reset** returns to 0. Saved presets store absolute values plus
-`schema` (`PRESET_SCHEMA = 3`), so changing defaults later does not move saved presets.
+`schema` (`PRESET_SCHEMA = 4`), so changing defaults later does not move saved presets.
+Schema 4 adds `glowPosition` (`bottomRight` / `bottom` / `topLeft`) for still gradients; older presets default to `bottomRight`, the original look.
 
 Every default sits strictly inside its slider range, so each slider moves both ways
 (`tests/vitest/slider-ranges.test.ts`). That is why defaults use opacity 0.9 and a light blur
 (1.5px, 0.6px on the dither styles) while references keep opacity 1 / blur 0.
 
-## Unified parameters (schema 3)
+## Unified parameters (schema 3+)
+
+Still gradients are a separate family (`lib/backgrounds/gradient-presets.ts`): eight color combinations in the same soft-glow style (deep dark base, mid wash, highlight from a corner or the bottom edge) plus a Highlight control for glow color, position and intensity. They render with two `LinearGradient`s, no Skia.
 
 Every style exposes the same sliders (`UNIFIED_PARAMS` in `lib/backgrounds/params.ts`): speed, intensity,
 scale, blur, opacity, particle density, chaos, edge & impact glow and invert (-1..1: positive inverts

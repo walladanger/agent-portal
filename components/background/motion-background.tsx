@@ -4,9 +4,9 @@ import * as React from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
+import { GradientLayer } from '@/components/background/gradient-layer';
 import { SKIA_BACKGROUNDS, type SkiaKind } from '@/components/background/skia-backgrounds';
 import { MOTION_BACKGROUND_SOURCE } from '@/constants/motion-background';
-import { invertHex } from '@/lib/backgrounds/color-math';
 import { BACKGROUND_DEFAULTS, BACKGROUND_KINDS, type BackgroundKind, type BackgroundSettings } from '@/lib/backgrounds/settings';
 import { useBackground } from '@/providers/background-context';
 import { tokens } from '@/theme/tokens';
@@ -14,11 +14,8 @@ import { tokens } from '@/theme/tokens';
 type LayerProps = { settings: BackgroundSettings; width?: number; height?: number; paused: boolean };
 
 function GradientFallback({ settings }: { settings?: BackgroundSettings }) {
-  const colors = settings && settings.kind === 'gradient'
-    ? [settings.colorBack, settings.colorB, settings.colorA].map((c) => invertHex(c, settings.invert))
-    : [...tokens.overlay.gradient];
-  const opacity = settings && settings.kind === 'gradient' ? settings.opacity : 1;
-  return <LinearGradient colors={[colors[0], colors[1], colors[2]]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, { opacity }]} />;
+  if (settings && settings.kind === 'gradient') return <GradientLayer settings={settings} />;
+  return <LinearGradient colors={[...tokens.overlay.gradient]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />;
 }
 
 function LoopingVideo({ source, paused }: { source: number; paused: boolean }) {
@@ -65,12 +62,17 @@ export function BackgroundLayer({ settings, width, height, tint = true }: { sett
   const appActive = useAppActive();
   const animated = !reducedMotion && settings.kind !== 'gradient';
   const content = animated ? BACKGROUND_REGISTRY[settings.kind]({ settings, width, height, paused: !appActive }) : null;
-  const tintAlpha = settings.kind === 'video' ? tokens.overlay.tint : `rgba(11, 10, 42, ${(0.55 * (1 - settings.intensity * 0.6)).toFixed(2)})`;
+  // Gradients bake readability into their own veil; a fixed indigo wash would muddy other combos.
+  const tintAlpha = settings.kind === 'gradient'
+    ? undefined
+    : settings.kind === 'video'
+      ? tokens.overlay.tint
+      : `rgba(11, 10, 42, ${(0.55 * (1 - settings.intensity * 0.6)).toFixed(2)})`;
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       <GradientFallback settings={animated ? undefined : settings.kind === 'gradient' ? settings : BACKGROUND_DEFAULTS.gradient} />
       {content}
-      {tint ? <View style={[StyleSheet.absoluteFill, { backgroundColor: tintAlpha }]} /> : null}
+      {tint && tintAlpha ? <View style={[StyleSheet.absoluteFill, { backgroundColor: tintAlpha }]} /> : null}
     </View>
   );
 }

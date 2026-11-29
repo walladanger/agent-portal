@@ -363,7 +363,7 @@
     "footer": "Everything here applies instantly and is saved on this device.",
     "background": {
       "title": "Background",
-      "info": "The animated layer behind the whole app: pick a preset or build your own look."
+      "info": "La couche derrière toute l’application. Commencez par un dégradé statique, ou choisissez un style animé."
     },
     "presets": {
       "info": "Ready-made looks.",
@@ -501,7 +501,7 @@
       "plasma": "Plasma"
     },
     "descriptions": {
-      "gradient": "A static indigo gradient. Lightest on battery.",
+      "gradient": "Un dégradé statique à lueur douce : fond très sombre et une lueur depuis un coin ou le bas. Le plus économe en batterie.",
       "video": "Your own looping video from assets/backgrounds/motion.mp4. Falls back to the gradient if none is set.",
       "paths": "Thin animated lines flowing across the screen (Kokonut UI Background Paths).",
       "liquid": "Soft glowing liquid blobs in blue and violet.",
@@ -596,7 +596,38 @@
         "tabler": "Tabler"
       }
     },
-    "builtin": "Presets"
+    "builtin": "Presets",
+    "gradients": {
+      "title": "Dégradé",
+      "hint": "Un fond très sombre avec une lueur douce depuis un coin ou le bas. Choisissez une combinaison de couleurs, puis ajustez la lueur ci-dessous.",
+      "combos": {
+        "indigo": "Indigo",
+        "violetRose": "Violet / Rose",
+        "tealOcean": "Sarcelle / Océan",
+        "emerald": "Émeraude",
+        "emberAmber": "Braise / Ambre",
+        "crimson": "Cramoisi",
+        "midnightBlue": "Bleu minuit",
+        "monoGraphite": "Graphite"
+      }
+    },
+    "highlight": {
+      "title": "Lueur",
+      "hint": "La couleur de la lueur, sa position et son intensité.",
+      "color": "Couleur de la lueur",
+      "custom": "Lueur personnalisée",
+      "position": "Position de la lueur",
+      "positions": {
+        "bottomRight": "En bas à droite",
+        "bottom": "En bas",
+        "topLeft": "En haut à gauche"
+      },
+      "intensity": "Intensité de la lueur"
+    },
+    "animated": {
+      "title": "Animés",
+      "hint": "Styles animés (trajectoires, liquide, shaders). Ils consomment plus d’énergie qu’un dégradé statique."
+    }
   },
   "universalPairing": {
     "title": "Connexion",

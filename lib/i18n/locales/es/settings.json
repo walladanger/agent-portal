@@ -363,7 +363,7 @@
     "footer": "Everything here applies instantly and is saved on this device.",
     "background": {
       "title": "Background",
-      "info": "The animated layer behind the whole app: pick a preset or build your own look."
+      "info": "La capa detrás de toda la app. Empieza con un degradado estático o elige un estilo animado."
     },
     "presets": {
       "info": "Ready-made looks.",
@@ -501,7 +501,7 @@
       "plasma": "Plasma"
     },
     "descriptions": {
-      "gradient": "A static indigo gradient. Lightest on battery.",
+      "gradient": "Un degradado estático de resplandor suave: base oscura y un brillo desde una esquina o el borde inferior. El más ligero para la batería.",
       "video": "Your own looping video from assets/backgrounds/motion.mp4. Falls back to the gradient if none is set.",
       "paths": "Thin animated lines flowing across the screen (Kokonut UI Background Paths).",
       "liquid": "Soft glowing liquid blobs in blue and violet.",
@@ -596,7 +596,38 @@
         "tabler": "Tabler"
       }
     },
-    "builtin": "Presets"
+    "builtin": "Presets",
+    "gradients": {
+      "title": "Degradado",
+      "hint": "Una base oscura profunda con un resplandor suave desde una esquina o el borde inferior. Elige una combinación de colores; luego ajusta el resalte abajo.",
+      "combos": {
+        "indigo": "Índigo",
+        "violetRose": "Violeta / Rosa",
+        "tealOcean": "Verde azulado / Océano",
+        "emerald": "Esmeralda",
+        "emberAmber": "Ascua / Ámbar",
+        "crimson": "Carmesí",
+        "midnightBlue": "Azul medianoche",
+        "monoGraphite": "Grafito"
+      }
+    },
+    "highlight": {
+      "title": "Resalte",
+      "hint": "El color del resplandor, su posición y su intensidad.",
+      "color": "Color del resplandor",
+      "custom": "Resplandor personalizado",
+      "position": "Posición del resplandor",
+      "positions": {
+        "bottomRight": "Abajo a la derecha",
+        "bottom": "Abajo",
+        "topLeft": "Arriba a la izquierda"
+      },
+      "intensity": "Intensidad del resplandor"
+    },
+    "animated": {
+      "title": "Animados",
+      "hint": "Estilos en movimiento como trazos, líquido y shaders. Gastan más energía que un degradado estático."
+    }
   },
   "universalPairing": {
     "title": "Conectar",

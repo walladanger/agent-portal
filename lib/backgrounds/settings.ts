@@ -8,6 +8,11 @@ export const BACKGROUND_KINDS = [
 ] as const;
 export type BackgroundKind = (typeof BACKGROUND_KINDS)[number];
 
+export const GLOW_POSITIONS = ['bottomRight', 'bottom', 'topLeft'] as const;
+export type GlowPosition = (typeof GLOW_POSITIONS)[number];
+export const DEFAULT_GLOW_POSITION: GlowPosition = 'bottomRight';
+const isGlowPosition = (v: unknown): v is GlowPosition => typeof v === 'string' && (GLOW_POSITIONS as readonly string[]).includes(v);
+
 export type BackgroundSettings = {
   kind: BackgroundKind;
   /** Primary color. For layered styles this mirrors layerColors[0]. */
@@ -43,6 +48,11 @@ export type BackgroundSettings = {
   /** Cyber particles: radius range in px (original `particleSize` {min,max}). */
   particleSizeMin: number;
   particleSizeMax: number;
+  /**
+   * Where the soft glow sits on still gradients (`bottomRight` matches the original
+   * top-left-to-bottom-right wash). Animated styles ignore this.
+   */
+  glowPosition: GlowPosition;
   /** Pattern / glow / ball size, 0..1. */
   scale: number;
   /** Paper Mesh: distortion and swirl, 0..1 (original defaults 0.8 / 0.1). */
@@ -79,8 +89,9 @@ const DEFAULT_MESH_STOPS: MeshStop[] = [
 /**
  * Saved presets store absolute values (robust across default changes); `schema` marks the format.
  * 2 = absolute values; 3 = adds chaos / glow / invert / layerColors (older presets migrate to neutral 0s).
+ * 4 = adds glowPosition for still gradients (missing values default to bottomRight, the original look).
  */
-export const PRESET_SCHEMA = 3;
+export const PRESET_SCHEMA = 4;
 export type BackgroundPreset = { id: string; name: string; settings: BackgroundSettings; appearance?: AppearanceSettings; schema?: number };
 
 const lerpHex = (a: string, b: string, t: number) => {
@@ -103,7 +114,7 @@ export function deriveLayerColors(kind: BackgroundKind, a: string, b: string): s
   });
 }
 
-const EXTRAS = { scale: 0.5, distortion: 0.8, swirl: 0.1, position: 0, particleCount: 600, noiseIntensity: 0.003, particleSizeMin: 0.5, particleSizeMax: 2, stops: DEFAULT_MESH_STOPS, chaos: 0.25, glow: 0.3, invert: 0 };
+const EXTRAS = { scale: 0.5, distortion: 0.8, swirl: 0.1, position: 0, glowPosition: DEFAULT_GLOW_POSITION, particleCount: 600, noiseIntensity: 0.003, particleSizeMin: 0.5, particleSizeMax: 2, stops: DEFAULT_MESH_STOPS, chaos: 0.25, glow: 0.3, invert: 0 };
 
 type RefInput = Omit<BackgroundSettings, 'layerColors' | keyof typeof EXTRAS> & Partial<BackgroundSettings>;
 const ref = (s: RefInput): BackgroundSettings => {
@@ -287,6 +298,7 @@ export function normalizeSettings(input: unknown): BackgroundSettings {
     distortion: clamp(raw.distortion, 0, 1, d.distortion),
     swirl: clamp(raw.swirl, 0, 1, d.swirl),
     position: raw.position === 1 || raw.position === -1 ? raw.position : 0,
+    glowPosition: isGlowPosition(raw.glowPosition) ? raw.glowPosition : d.glowPosition,
     particleCount: Math.round(clamp(raw.particleCount, 50, PARTICLE_COUNT_MAX, d.particleCount)),
     noiseIntensity: clamp(raw.noiseIntensity, 0.0005, 0.02, d.noiseIntensity),
     particleSizeMin,
@@ -311,6 +323,7 @@ export function patchSettings(current: BackgroundSettings, patch: Partial<Backgr
 /**
  * Migrates one stored preset to the current schema (see PRESET_SCHEMA). Presets older than schema 3 get
  * neutral chaos/glow/invert (their original look) and per-layer colors derived from their own colors.
+ * Schema 3 presets pick up glowPosition = bottomRight, which matches how gradients already rendered.
  */
 export function migratePreset(p: BackgroundPreset): BackgroundPreset {
   const raw = (p.settings && typeof p.settings === 'object' ? { ...p.settings } : {}) as Partial<BackgroundSettings>;

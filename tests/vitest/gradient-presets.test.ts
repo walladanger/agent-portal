@@ -1,0 +1,99 @@
+import { describe, expect, it } from 'vitest';
+
+import { contrastRatio, hexToRgb } from '../../lib/backgrounds/color-themes';
+import {
+  applyGradientCombo,
+  GRADIENT_COMBOS,
+  gradientBaseContrast,
+  gradientLayers,
+  glowAnchor,
+  hexAlpha,
+  HIGHLIGHT_SWATCHES,
+  matchGradientCombo,
+} from '../../lib/backgrounds/gradient-presets';
+import { BACKGROUND_DEFAULTS, normalizeSettings } from '../../lib/backgrounds/settings';
+
+const TEXT = '#ece9ff';
+
+describe('gradient combos', () => {
+  it('offers the eight named soft-glow combinations', () => {
+    expect(GRADIENT_COMBOS.map((c) => c.id)).toEqual([
+      'indigo', 'violetRose', 'tealOcean', 'emerald', 'emberAmber', 'crimson', 'midnightBlue', 'monoGraphite',
+    ]);
+  });
+
+  it('keeps the indigo combo identical to the current default backdrop', () => {
+    const indigo = GRADIENT_COMBOS.find((c) => c.id === 'indigo')!;
+    const def = BACKGROUND_DEFAULTS.gradient;
+    expect(indigo.highlight).toBe(def.colorA);
+    expect(indigo.colorMid).toBe(def.colorB);
+    expect(indigo.colorBack).toBe(def.colorBack);
+  });
+
+  it('keeps default UI text readable on every combo base (WCAG AAA vs the deep base)', () => {
+    for (const combo of GRADIENT_COMBOS) {
+      const ratio = gradientBaseContrast(combo, TEXT);
+      expect(ratio).toBe(contrastRatio(hexToRgb(TEXT), hexToRgb(combo.colorBack)));
+      expect(ratio, combo.id).toBeGreaterThanOrEqual(7);
+    }
+  });
+
+  it('applies a combo as a still gradient without rewriting glow position or intensity', () => {
+    const current = normalizeSettings({
+      kind: 'paths',
+      colorA: '#ffffff',
+      glowPosition: 'topLeft',
+      intensity: 0.8,
+    });
+    const teal = GRADIENT_COMBOS.find((c) => c.id === 'tealOcean')!;
+    const next = applyGradientCombo(current, teal);
+    expect(next.kind).toBe('gradient');
+    expect(next.colorA).toBe(teal.highlight);
+    expect(next.colorB).toBe(teal.colorMid);
+    expect(next.colorBack).toBe(teal.colorBack);
+    expect(next.glowPosition).toBe('topLeft');
+    expect(next.intensity).toBe(0.8);
+    expect(matchGradientCombo(next)?.id).toBe('tealOcean');
+  });
+
+  it('matches a combo only when kind and all three colors agree', () => {
+    const def = BACKGROUND_DEFAULTS.gradient;
+    expect(matchGradientCombo(def)?.id).toBe('indigo');
+    expect(matchGradientCombo({ ...def, colorA: '#f43f5e' })).toBeUndefined();
+    expect(matchGradientCombo({ ...def, kind: 'liquid' })).toBeUndefined();
+  });
+});
+
+describe('highlight geometry and layers', () => {
+  it('anchors the glow at bottom-right, bottom, or top-left', () => {
+    expect(glowAnchor('bottomRight')).toEqual({ start: { x: 0.12, y: 0 }, end: { x: 1, y: 1 } });
+    expect(glowAnchor('bottom')).toEqual({ start: { x: 0.5, y: 0 }, end: { x: 0.5, y: 1 } });
+    expect(glowAnchor('topLeft')).toEqual({ start: { x: 0.9, y: 0.95 }, end: { x: 0, y: 0 } });
+    expect(glowAnchor(undefined as never)).toEqual(glowAnchor('bottomRight'));
+  });
+
+  it('builds cheap linear layers whose intensity scales the glow, not the base', () => {
+    const settings = normalizeSettings({ kind: 'gradient', intensity: 0.5, glowPosition: 'bottom' });
+    const mid = gradientLayers(settings);
+    expect(mid.base).toBe(settings.colorBack);
+    expect(mid.wash.start).toEqual({ x: 0.5, y: 0 });
+    expect(mid.glow.end).toEqual({ x: 0.5, y: 1 });
+    expect(mid.wash.colors[0]).toBe(hexAlpha(settings.colorB, 0));
+    expect(mid.glow.colors[0]).toBe(hexAlpha(settings.colorA, 0));
+
+    const flat = gradientLayers({ ...settings, intensity: 0 });
+    const rich = gradientLayers({ ...settings, intensity: 1 });
+    const alpha = (rgba: string) => Number(rgba.slice(rgba.lastIndexOf(',') + 1, -1));
+    expect(alpha(flat.glow.colors[2])).toBeLessThan(alpha(mid.glow.colors[2]));
+    expect(alpha(mid.glow.colors[2])).toBeLessThan(alpha(rich.glow.colors[2]));
+    expect(alpha(flat.veil)).toBeGreaterThan(alpha(rich.veil));
+  });
+
+  it('exposes a highlight palette of valid hex accents', () => {
+    expect(HIGHLIGHT_SWATCHES).toHaveLength(10);
+    expect(HIGHLIGHT_SWATCHES).toContain('#6d5cff');
+    for (const hex of HIGHLIGHT_SWATCHES) {
+      expect(hex).toMatch(/^#[0-9a-f]{6}$/);
+    }
+  });
+});

@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Button, Text, TextInput } from 'react-native-paper';
 
@@ -11,11 +12,12 @@ import { Icon } from '@/components/ui/icon';
 import { NumericSlider } from '@/components/ui/numeric-slider';
 import { ICON_PACKS } from '@/lib/backgrounds/appearance';
 import { BUILTIN_PRESETS, presetThumbnail } from '@/lib/backgrounds/builtin-presets';
+import { applyGradientCombo, GRADIENT_COMBOS, HIGHLIGHT_SWATCHES, matchGradientCombo } from '@/lib/backgrounds/gradient-presets';
 import { COLOR_THEME_IDS, COLOR_THEMES } from '@/lib/backgrounds/color-themes';
 import { MESH_PRESETS } from '@/lib/backgrounds/mesh-presets';
 import { fromOffset, sliderRange, toOffset, type SliderKey } from '@/lib/backgrounds/offsets';
 import { LAYER_NOUNS, paramSchema, STYLE_EXTRAS } from '@/lib/backgrounds/params';
-import { BACKGROUND_DEFAULTS, BACKGROUND_KINDS, type BackgroundSettings } from '@/lib/backgrounds/settings';
+import { BACKGROUND_DEFAULTS, BACKGROUND_KINDS, GLOW_POSITIONS, type BackgroundSettings, type GlowPosition } from '@/lib/backgrounds/settings';
 import { SKIN_IDS } from '@/lib/backgrounds/skins';
 import { useBackground } from '@/providers/background-context';
 import type { Palette } from './setting-rows';
@@ -50,7 +52,10 @@ function BackgroundPanel({ palette }: { palette: Palette }) {
         <BackgroundLayer settings={settings} width={PREVIEW_W} height={PREVIEW_H} />
       </View>
 
-      <CollapsiblePanel title={t('settings:backgrounds.builtin')} info={t('settings:appearance.presets.info')} palette={palette} defaultOpen testID="appearance-presets">
+      <GradientCombos palette={palette} />
+      <HighlightControls palette={palette} sample={sample} />
+
+      <CollapsiblePanel title={t('settings:backgrounds.animated.title')} info={t('settings:backgrounds.animated.hint')} palette={palette} testID="appearance-presets">
         <Text variant="bodySmall" style={{ color: palette.muted }}>{t('settings:appearance.presets.hint')}</Text>
         <View style={styles.chips}>
           {BUILTIN_PRESETS.map((p) => (
@@ -113,7 +118,7 @@ function BackgroundPanel({ palette }: { palette: Palette }) {
   );
 }
 
-function ColorsBlock({ settings, palette, sample }: { settings: BackgroundSettings; palette: Palette; sample: React.ReactNode }) {
+function ColorsBlock({ settings, palette, sample }: { settings: BackgroundSettings; palette: Palette; sample: ReactNode }) {
   const { t } = useTranslation();
   const bg = useBackground();
   const def = BACKGROUND_DEFAULTS[settings.kind];
@@ -213,6 +218,74 @@ function IconsPanel({ palette }: { palette: Palette }) {
   );
 }
 
+
+function GradientCombos({ palette }: { palette: Palette }) {
+  const { t } = useTranslation();
+  const bg = useBackground();
+  const selected = matchGradientCombo(bg.settings);
+  return (
+    <CollapsiblePanel title={t('settings:backgrounds.gradients.title')} info={t('settings:backgrounds.gradients.hint')} palette={palette} defaultOpen testID="appearance-gradients">
+      <View style={styles.swatchGrid}>
+        {GRADIENT_COMBOS.map((combo) => {
+          const active = selected?.id === combo.id;
+          return (
+            <Pressable key={combo.id} accessibilityRole="button" accessibilityState={{ selected: active }}
+              accessibilityLabel={t(`settings:backgrounds.gradients.combos.${combo.id}`)}
+              testID={`gradient-combo-${combo.id}`}
+              onPress={() => bg.applySettings(applyGradientCombo(bg.settings, combo))}
+              style={[styles.comboTile, { borderColor: active ? palette.tint : palette.border }]}>
+              <LinearGradient colors={[combo.colorBack, combo.colorMid, combo.highlight]} start={{ x: 0.12, y: 0 }} end={{ x: 1, y: 1 }} style={styles.comboFill}>
+                <Text numberOfLines={2} style={styles.comboLabel}>{t(`settings:backgrounds.gradients.combos.${combo.id}`)}</Text>
+              </LinearGradient>
+            </Pressable>
+          );
+        })}
+      </View>
+    </CollapsiblePanel>
+  );
+}
+
+function HighlightControls({ palette, sample }: { palette: Palette; sample: ReactNode }) {
+  const { t } = useTranslation();
+  const bg = useBackground();
+  const { settings } = bg;
+  const highlight = settings.colorA;
+  return (
+    <CollapsiblePanel title={t('settings:backgrounds.highlight.title')} info={t('settings:backgrounds.highlight.hint')} palette={palette} defaultOpen testID="appearance-highlight">
+      <Text variant="bodySmall" style={{ color: palette.muted }}>{t('settings:backgrounds.highlight.color')}</Text>
+      <View style={styles.highlightRow}>
+        {HIGHLIGHT_SWATCHES.map((hex) => {
+          const active = highlight.toLowerCase() === hex.toLowerCase();
+          return (
+            <Pressable key={hex} accessibilityRole="button" accessibilityLabel={hex} accessibilityState={{ selected: active }}
+              testID={`highlight-swatch-${hex.replace('#', '')}`}
+              onPress={() => bg.update({ kind: 'gradient', colorA: hex })}
+              style={[styles.highlightSwatch, { backgroundColor: hex, borderColor: active ? palette.text : palette.border, borderWidth: active ? 2 : 1 }]} />
+          );
+        })}
+      </View>
+      <ColorRow label={t('settings:backgrounds.highlight.custom')} value={highlight} onChange={(colorA) => bg.update({ kind: 'gradient', colorA })} palette={palette} quick={[...HIGHLIGHT_SWATCHES]} sampleSource={sample} testID="highlight-custom" />
+      <Text variant="bodySmall" style={{ color: palette.muted }}>{t('settings:backgrounds.highlight.position')}</Text>
+      <ChipRow
+        palette={palette}
+        value={settings.glowPosition}
+        onChange={(glowPosition: GlowPosition) => bg.update({ kind: 'gradient', glowPosition })}
+        options={GLOW_POSITIONS.map((id) => ({ id, label: t(`settings:backgrounds.highlight.positions.${id}`) }))}
+      />
+      <NumericSlider
+        label={t('settings:backgrounds.highlight.intensity')}
+        minimum={0}
+        maximum={1}
+        step={0.05}
+        value={settings.intensity}
+        valueLabel={`${Math.round(settings.intensity * 100)}%`}
+        palette={palette}
+        onValueChange={(intensity) => bg.update({ kind: settings.kind, intensity })}
+      />
+    </CollapsiblePanel>
+  );
+}
+
 export function ChipRow<T extends string>({ options, value, onChange, palette }: { options: { id: T; label: string; fontFamily?: string }[]; value: T; onChange: (id: T) => void; palette: Palette }) {
   return (
     <View style={styles.chips}>
@@ -234,6 +307,12 @@ const styles = StyleSheet.create({
   section: { gap: 12, paddingBottom: 8 },
   preview: { alignSelf: 'center', borderRadius: 14, borderWidth: 1, height: PREVIEW_H, overflow: 'hidden', width: PREVIEW_W },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  swatchGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  comboTile: { borderRadius: 16, borderWidth: 2, overflow: 'hidden', width: '47%', minWidth: 132, height: 72 },
+  comboFill: { flex: 1, justifyContent: 'flex-end', paddingHorizontal: 10, paddingVertical: 8 },
+  comboLabel: { color: '#f4f0ff', fontSize: 13, fontWeight: '600', textShadowColor: 'rgba(0,0,0,0.65)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3 },
+  highlightRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  highlightSwatch: { width: 32, height: 32, borderRadius: 16 },
   chip: { borderRadius: 999, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 7 },
   themeChip: { alignItems: 'center', borderRadius: 999, borderWidth: 1, flexDirection: 'row', gap: 6, paddingHorizontal: 12, paddingVertical: 8 },
   sliderRow: { alignItems: 'center', flexDirection: 'row', gap: 4 },

@@ -363,7 +363,7 @@
     "footer": "Everything here applies instantly and is saved on this device.",
     "background": {
       "title": "Background",
-      "info": "The animated layer behind the whole app: pick a preset or build your own look."
+      "info": "The layer behind the whole app. Start with a still gradient, or pick an animated style."
     },
     "presets": {
       "info": "Ready-made looks.",
@@ -501,7 +501,7 @@
       "plasma": "Plasma"
     },
     "descriptions": {
-      "gradient": "A still three-color gradient. Lightest on battery.",
+      "gradient": "A still soft-glow gradient: a deep dark base with a highlight from a corner or the bottom edge. Lightest on battery.",
       "video": "Your own looping video from assets/backgrounds/motion.mp4; falls back to the gradient if none is set.",
       "paths": "Thin lines sweep across the screen in two mirrored fans (after Kokonut UI Background Paths).",
       "liquid": "Up to six glowing liquid blobs that merge where they touch.",
@@ -596,7 +596,38 @@
         "tabler": "Tabler"
       }
     },
-    "builtin": "Presets"
+    "builtin": "Presets",
+    "gradients": {
+      "title": "Gradient",
+      "hint": "A deep dark base with a soft glow from a corner or the bottom edge. Pick a color combination; then tweak the highlight below.",
+      "combos": {
+        "indigo": "Indigo",
+        "violetRose": "Violet / Rose",
+        "tealOcean": "Teal / Ocean",
+        "emerald": "Emerald",
+        "emberAmber": "Ember / Amber",
+        "crimson": "Crimson",
+        "midnightBlue": "Midnight Blue",
+        "monoGraphite": "Mono Graphite"
+      }
+    },
+    "highlight": {
+      "title": "Highlight",
+      "hint": "The glow color, where it sits, and how strong it is.",
+      "color": "Glow color",
+      "custom": "Custom glow",
+      "position": "Glow position",
+      "positions": {
+        "bottomRight": "Bottom right",
+        "bottom": "Bottom",
+        "topLeft": "Top left"
+      },
+      "intensity": "Glow intensity"
+    },
+    "animated": {
+      "title": "Animated",
+      "hint": "Moving styles such as paths, liquid and shaders. These use more power than a still gradient."
+    }
   },
   "universalPairing": {
     "title": "Connect",

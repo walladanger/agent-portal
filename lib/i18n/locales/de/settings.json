@@ -363,7 +363,7 @@
     "footer": "Everything here applies instantly and is saved on this device.",
     "background": {
       "title": "Background",
-      "info": "The animated layer behind the whole app: pick a preset or build your own look."
+      "info": "Die Ebene hinter der gesamten App. Beginne mit einem stillen Verlauf oder wähle einen animierten Stil."
     },
     "presets": {
       "info": "Ready-made looks.",
@@ -501,7 +501,7 @@
       "plasma": "Plasma"
     },
     "descriptions": {
-      "gradient": "A static indigo gradient. Lightest on battery.",
+      "gradient": "Ein stiller weicher Verlauf: tief dunkler Untergrund mit einem Leuchten aus einer Ecke oder vom unteren Rand. Am schonendsten für den Akku.",
       "video": "Your own looping video from assets/backgrounds/motion.mp4. Falls back to the gradient if none is set.",
       "paths": "Thin animated lines flowing across the screen (Kokonut UI Background Paths).",
       "liquid": "Soft glowing liquid blobs in blue and violet.",
@@ -596,7 +596,38 @@
         "tabler": "Tabler"
       }
     },
-    "builtin": "Presets"
+    "builtin": "Presets",
+    "gradients": {
+      "title": "Verlauf",
+      "hint": "Ein tief dunkler Untergrund mit einem weichen Leuchten aus einer Ecke oder vom unteren Rand. Wähle eine Farbkombination; die Hervorhebung kannst du darunter anpassen.",
+      "combos": {
+        "indigo": "Indigo",
+        "violetRose": "Violett / Rosa",
+        "tealOcean": "Petrol / Ozean",
+        "emerald": "Smaragd",
+        "emberAmber": "Glut / Bernstein",
+        "crimson": "Karminrot",
+        "midnightBlue": "Mitternachtsblau",
+        "monoGraphite": "Graphit"
+      }
+    },
+    "highlight": {
+      "title": "Hervorhebung",
+      "hint": "Die Leuchtfarbe, ihre Position und ihre Stärke.",
+      "color": "Leuchtfarbe",
+      "custom": "Eigene Leuchtfarbe",
+      "position": "Leuchtposition",
+      "positions": {
+        "bottomRight": "Unten rechts",
+        "bottom": "Unten",
+        "topLeft": "Oben links"
+      },
+      "intensity": "Leuchtstärke"
+    },
+    "animated": {
+      "title": "Animiert",
+      "hint": "Bewegte Stile wie Pfade, Flüssigkeit und Shader. Sie verbrauchen mehr Energie als ein stiller Verlauf."
+    }
   },
   "universalPairing": {
     "title": "Verbinden",

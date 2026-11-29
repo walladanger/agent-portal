@@ -37,7 +37,7 @@ export function isColorThemeId(v: unknown): v is ColorThemeId {
 
 /** Suggested background colors for a theme; the user can override them afterwards. */
 export function suggestBackgroundColors(theme: ColorTheme, kind: BackgroundKind): Pick<BackgroundSettings, 'colorA' | 'colorB' | 'colorBack'> {
-  if (kind === 'gradient') return { colorA: theme.bgRaised, colorB: theme.bg, colorBack: theme.bgDeep };
+  if (kind === 'gradient') return { colorA: theme.primarySoft, colorB: theme.bgRaised, colorBack: theme.bgDeep };
   return { ...theme.suggested };
 }
 

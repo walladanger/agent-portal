@@ -70,3 +70,37 @@ describe('schema-1 presets (before shader presets)', () => {
     expect(normalizePresets(once)).toEqual(once);
   });
 });
+
+describe('preset migration to schema 4', () => {
+  it('adds glowPosition bottomRight to schema-3 presets without rewriting colors', () => {
+    const stored = {
+      id: 'mine',
+      name: 'Teal night',
+      schema: 3,
+      settings: {
+        ...BACKGROUND_DEFAULTS.gradient,
+        colorA: '#22d3ee',
+        colorB: '#0a2a36',
+        colorBack: '#03141a',
+        intensity: 0.7,
+      },
+    };
+    // Drop the new field so this looks like a schema-3 payload.
+    const { glowPosition: _dropped, ...legacySettings } = stored.settings as typeof stored.settings & { glowPosition?: string };
+    const [p] = normalizePresets([{ ...stored, settings: legacySettings }]);
+    expect(p.schema).toBe(4);
+    expect(p.settings.colorA).toBe('#22d3ee');
+    expect(p.settings.colorB).toBe('#0a2a36');
+    expect(p.settings.colorBack).toBe('#03141a');
+    expect(p.settings.intensity).toBe(0.7);
+    expect(p.settings.glowPosition).toBe('bottomRight');
+  });
+
+  it('keeps an explicit glowPosition and defaults missing or invalid values on hydrate', () => {
+    const kept = normalizeSettings({ kind: 'gradient', glowPosition: 'topLeft' });
+    expect(kept.glowPosition).toBe('topLeft');
+    expect(normalizeSettings({ kind: 'gradient' }).glowPosition).toBe('bottomRight');
+    expect(normalizeSettings({ kind: 'gradient', glowPosition: 'center' as never }).glowPosition).toBe('bottomRight');
+    expect(BACKGROUND_DEFAULTS.gradient.glowPosition).toBe('bottomRight');
+  });
+});

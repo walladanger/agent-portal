@@ -363,7 +363,7 @@
     "footer": "Everything here applies instantly and is saved on this device.",
     "background": {
       "title": "Background",
-      "info": "The animated layer behind the whole app: pick a preset or build your own look."
+      "info": "整个应用背后的背景层。可先选静态渐变，或改用动态样式。"
     },
     "presets": {
       "info": "Ready-made looks.",
@@ -501,7 +501,7 @@
       "plasma": "Plasma"
     },
     "descriptions": {
-      "gradient": "A static indigo gradient. Lightest on battery.",
+      "gradient": "静态柔光渐变：深暗底色，光晕从角落或底部散开。最省电。",
       "video": "Your own looping video from assets/backgrounds/motion.mp4. Falls back to the gradient if none is set.",
       "paths": "Thin animated lines flowing across the screen (Kokonut UI Background Paths).",
       "liquid": "Soft glowing liquid blobs in blue and violet.",
@@ -596,7 +596,38 @@
         "tabler": "Tabler"
       }
     },
-    "builtin": "Presets"
+    "builtin": "Presets",
+    "gradients": {
+      "title": "渐变",
+      "hint": "深暗底色，柔和光晕从角落或底部散开。先选一组颜色，再在下方调整高光。",
+      "combos": {
+        "indigo": "靛蓝",
+        "violetRose": "紫 / 玫红",
+        "tealOcean": "青绿 / 海洋",
+        "emerald": "翠绿",
+        "emberAmber": "余烬 / 琥珀",
+        "crimson": "绯红",
+        "midnightBlue": "午夜蓝",
+        "monoGraphite": "石墨灰"
+      }
+    },
+    "highlight": {
+      "title": "高光",
+      "hint": "光晕的颜色、位置和强度。",
+      "color": "光晕颜色",
+      "custom": "自定义光晕",
+      "position": "光晕位置",
+      "positions": {
+        "bottomRight": "右下",
+        "bottom": "底部",
+        "topLeft": "左上"
+      },
+      "intensity": "光晕强度"
+    },
+    "animated": {
+      "title": "动态",
+      "hint": "路径、液体和着色器等动态样式，比静态渐变更耗电。"
+    }
   },
   "universalPairing": {
     "title": "Connect",

@@ -363,7 +363,7 @@
     "footer": "Everything here applies instantly and is saved on this device.",
     "background": {
       "title": "Background",
-      "info": "The animated layer behind the whole app: pick a preset or build your own look."
+      "info": "A camada atrás de todo o aplicativo. Comece com um gradiente estático ou escolha um estilo animado."
     },
     "presets": {
       "info": "Ready-made looks.",
@@ -501,7 +501,7 @@
       "plasma": "Plasma"
     },
     "descriptions": {
-      "gradient": "A static indigo gradient. Lightest on battery.",
+      "gradient": "Um gradiente estático com brilho suave: base escura e um brilho a partir de um canto ou da borda inferior. O mais leve para a bateria.",
       "video": "Your own looping video from assets/backgrounds/motion.mp4. Falls back to the gradient if none is set.",
       "paths": "Thin animated lines flowing across the screen (Kokonut UI Background Paths).",
       "liquid": "Soft glowing liquid blobs in blue and violet.",
@@ -596,7 +596,38 @@
         "tabler": "Tabler"
       }
     },
-    "builtin": "Presets"
+    "builtin": "Presets",
+    "gradients": {
+      "title": "Gradiente",
+      "hint": "Uma base bem escura com um brilho suave a partir de um canto ou da borda inferior. Escolha uma combinação de cores e ajuste o destaque abaixo.",
+      "combos": {
+        "indigo": "Índigo",
+        "violetRose": "Violeta / Rosa",
+        "tealOcean": "Verde-azulado / Oceano",
+        "emerald": "Esmeralda",
+        "emberAmber": "Brasa / Âmbar",
+        "crimson": "Carmesim",
+        "midnightBlue": "Azul-meia-noite",
+        "monoGraphite": "Grafite"
+      }
+    },
+    "highlight": {
+      "title": "Destaque",
+      "hint": "A cor do brilho, a posição e a intensidade.",
+      "color": "Cor do brilho",
+      "custom": "Brilho personalizado",
+      "position": "Posição do brilho",
+      "positions": {
+        "bottomRight": "Canto inferior direito",
+        "bottom": "Parte inferior",
+        "topLeft": "Canto superior esquerdo"
+      },
+      "intensity": "Intensidade do brilho"
+    },
+    "animated": {
+      "title": "Animados",
+      "hint": "Estilos em movimento, como traços, líquido e shaders. Gastam mais energia do que um gradiente estático."
+    }
   },
   "universalPairing": {
     "title": "Conectar",
