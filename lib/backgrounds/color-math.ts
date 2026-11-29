@@ -82,3 +82,58 @@ export function parseHex(input: string): string | null {
 export function rgbBytesToHex(r: number, g: number, b: number): string {
   return `#${[r, g, b].map((x) => Math.round(Math.min(255, Math.max(0, x))).toString(16).padStart(2, '0')).join('')}`;
 }
+
+/** CIEDE2000 color difference of two #rrggbb colors (1 = a just-noticeable difference). */
+export function deltaE00(a: string, b: string): number {
+  const lab = (hex: string) => {
+    const n = parseInt(hex.slice(1), 16);
+    const lin = (c: number) => {
+      const x = c / 255;
+      return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+    };
+    const r = lin((n >> 16) & 255), g = lin((n >> 8) & 255), bl = lin(n & 255);
+    const x = (r * 0.4124564 + g * 0.3575761 + bl * 0.1804375) / 0.95047;
+    const y = (r * 0.2126729 + g * 0.7151522 + bl * 0.0721750) / 1;
+    const z = (r * 0.0193339 + g * 0.1191920 + bl * 0.9503041) / 1.08883;
+    const f = (t: number) => (t > 216 / 24389 ? Math.cbrt(t) : (841 / 108) * t + 4 / 29);
+    return [116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))] as [number, number, number];
+  };
+  const [L1, a1, b1] = lab(a);
+  const [L2, a2, b2] = lab(b);
+  const C1 = Math.hypot(a1, b1);
+  const C2 = Math.hypot(a2, b2);
+  const Cab = (C1 + C2) / 2;
+  const G = 0.5 * (1 - Math.sqrt(Cab ** 7 / (Cab ** 7 + 25 ** 7)));
+  const ap1 = a1 * (1 + G);
+  const ap2 = a2 * (1 + G);
+  const Cp1 = Math.hypot(ap1, b1);
+  const Cp2 = Math.hypot(ap2, b2);
+  const hp = (ax: number, by: number) => {
+    if (ax === 0 && by === 0) return 0;
+    const h = Math.atan2(by, ax) * (180 / Math.PI);
+    return h < 0 ? h + 360 : h;
+  };
+  const h1 = hp(ap1, b1);
+  const h2 = hp(ap2, b2);
+  const dL = L2 - L1;
+  const dC = Cp2 - Cp1;
+  let dh = h2 - h1;
+  if (Cp1 * Cp2 === 0) dh = 0;
+  else if (dh > 180) dh -= 360;
+  else if (dh < -180) dh += 360;
+  const dH = 2 * Math.sqrt(Cp1 * Cp2) * Math.sin((dh * Math.PI) / 360);
+  const L_ = (L1 + L2) / 2;
+  const C_ = (Cp1 + Cp2) / 2;
+  let h_ = h1 + h2;
+  if (Cp1 * Cp2 !== 0) {
+    if (Math.abs(h1 - h2) > 180) h_ += h1 + h2 < 360 ? 360 : -360;
+    h_ /= 2;
+  }
+  const T = 1 - 0.17 * Math.cos((h_ - 30) * Math.PI / 180) + 0.24 * Math.cos((2 * h_) * Math.PI / 180)
+    + 0.32 * Math.cos((3 * h_ + 6) * Math.PI / 180) - 0.2 * Math.cos((4 * h_ - 63) * Math.PI / 180);
+  const SL = 1 + (0.015 * (L_ - 50) ** 2) / Math.sqrt(20 + (L_ - 50) ** 2);
+  const SC = 1 + 0.045 * C_;
+  const SH = 1 + 0.015 * C_ * T;
+  const RT = -2 * Math.sqrt(C_ ** 7 / (C_ ** 7 + 25 ** 7)) * Math.sin((60 * Math.exp(-(((h_ - 275) / 25) ** 2))) * Math.PI / 180);
+  return Math.sqrt((dL / SL) ** 2 + (dC / SC) ** 2 + (dH / SH) ** 2 + RT * (dC / SC) * (dH / SH));
+}

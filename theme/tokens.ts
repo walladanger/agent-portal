@@ -20,14 +20,14 @@ export type ThemeGlass = {
 export type ThemeOverlay = { tint: string; gradient: [string, string, string] };
 
 export const palette: ThemePalette = {
-  bgDeep: '#1a0c08',
-  bg: '#1a0c08',
+  bgDeep: '#1f0e08',
+  bg: '#1f0e08',
   bgRaised: '#1f1f1f',
-  primary: '#ff5a1f',
+  primary: '#ff7a45',
   primarySoft: '#ff7a45',
   onPrimary: '#ffffff',
   accent: '#ff7a45',
-  brand: '#ff5a1f',
+  brand: '#ff7a45',
   text: '#ececec',
   textMuted: '#a3a3a3',
   icon: '#a3a3a3',
@@ -49,8 +49,8 @@ export const glass: ThemeGlass = {
 
 export const overlay: ThemeOverlay = {
   /** Tint drawn over the motion background so content stays readable. */
-  tint: 'rgba(26, 12, 8, 0.35)',
-  gradient: ['#1a0c08', '#4a1f0e', '#ff5a1f'],
+  tint: 'rgba(31, 14, 8, 0.35)',
+  gradient: ['#1f0e08', '#5c2b17', '#ff7a45'],
 };
 
 /** Chat bubble colors (see lib/backgrounds/bubble-styles.ts). */

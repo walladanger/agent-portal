@@ -1,7 +1,7 @@
 /**
- * Unified color schemes. Each scheme is one look: a BG4-style smoked-glass icon,
- * a matching bottom-bright gradient, and shared Grok Bot grey chat surfaces.
- * Pure module (no RN imports).
+ * Unified color schemes. Each scheme is one look: a flat BG4 icon whose portal
+ * outline is the signature highlight, a matching bottom-bright gradient, and
+ * shared Grok Bot grey chat surfaces. Pure module (no RN imports).
  */
 import { blend, contrastRatio, hexToRgb } from './color-themes';
 
@@ -31,29 +31,29 @@ export const CHROME = {
 
 export type SchemeDef = {
   id: SchemeId;
-  /** Bottom glow / icon rim (the scheme's signature color). */
+  /** Portal outline and the gradient's bright bottom (the scheme's signature color). */
   accent: string;
-  /** Mid wash; also tints the smoked icon tile. */
+  /** Mid wash; a darker shade of the same hue (saturation kept high so it cannot go muddy). */
   mid: string;
-  /** Deep top of the gradient and the icon tile's darkest edge. */
+  /** Deep top of the gradient. */
   base: string;
-  /** Slightly lighter rim for 48 px readability. */
+  /** Same hex as accent; kept so icon + theme tokens share one name. */
   rim: string;
-  tileTop: string;
-  tileBot: string;
+  /** Flat icon tile, same hue as the highlight. */
+  tile: string;
 };
 
 /**
  * Colors are shared with scripts/gen-icons-schemes.py (keep them in sync).
- * Designed at brightness 0.5 so the background and the icon read as the same color.
+ * Designed at brightness 0.5 so the background bottom and the icon outline are the same color.
  */
 export const SCHEMES: Record<SchemeId, SchemeDef> = {
-  portal: { id: 'portal', accent: '#ff5a1f', mid: '#4a1f0e', base: '#1a0c08', rim: '#ff7a45', tileTop: '#2c221f', tileBot: '#120a08' },
-  ember: { id: 'ember', accent: '#c2410c', mid: '#3a1408', base: '#140805', rim: '#e05a28', tileTop: '#2a1c18', tileBot: '#0e0706' },
-  blue: { id: 'blue', accent: '#3b82f6', mid: '#0c1f45', base: '#040d20', rim: '#7fb0ff', tileTop: '#1a2433', tileBot: '#070b14' },
-  purple: { id: 'purple', accent: '#8f82ff', mid: '#1a1446', base: '#0b0a2a', rim: '#b4acff', tileTop: '#222033', tileBot: '#0a0a18' },
-  green: { id: 'green', accent: '#34d399', mid: '#0d2a18', base: '#05140c', rim: '#6ee7b7', tileTop: '#1a2a22', tileBot: '#07140c' },
-  grey: { id: 'grey', accent: '#c8cbd0', mid: '#2a2a30', base: '#121214', rim: '#d5d8de', tileTop: '#2c2c30', tileBot: '#18181b' },
+  portal: { id: 'portal', accent: '#ff7a45', mid: '#5c2b17', base: '#1f0e08', rim: '#ff7a45', tile: '#2e160c' },
+  ember: { id: 'ember', accent: '#e05a28', mid: '#57230f', base: '#1c0b05', rim: '#e05a28', tile: '#2b1108' },
+  blue: { id: 'blue', accent: '#7fb0ff', mid: '#133161', base: '#071121', rim: '#7fb0ff', tile: '#0f1b2e' },
+  purple: { id: 'purple', accent: '#b4acff', mid: '#241d61', base: '#0d0b24', rim: '#b4acff', tile: '#181533' },
+  green: { id: 'green', accent: '#6ee7b7', mid: '#175c40', base: '#081f15', rim: '#6ee7b7', tile: '#112e22' },
+  grey: { id: 'grey', accent: '#d5d8de', mid: '#363738', base: '#161617', rim: '#d5d8de', tile: '#272829' },
 };
 
 export function clampBrightness(v: unknown): number {
@@ -108,7 +108,8 @@ export function schemeGradient(id: SchemeId, brightness = DEFAULT_BRIGHTNESS, mo
     colorBack: c.base,
     speed: 1,
     density: 0.5,
-    intensity: 0.55,
+    // Intensity 1 makes the bottom glow an opaque highlight, so it matches the icon outline.
+    intensity: 1,
     blur: 0,
     opacity: 1,
     glowPosition: 'bottom' as const,
@@ -127,13 +128,13 @@ export function schemeFromLegacy(input: { themeId?: unknown; colorA?: unknown; c
   const a = typeof input.colorA === 'string' ? input.colorA.toLowerCase() : '';
   const back = typeof input.colorBack === 'string' ? input.colorBack.toLowerCase() : '';
   const hit = (hexes: string[]) => hexes.some((h) => a === h || back === h);
-  if (theme === 'portal' || hit(['#ff5a1f', '#170a05', '#3d1a0b', '#f6e3cf', '#f6f1ea', '#150b07', '#4a2412'])) return 'portal';
-  if (theme === 'emberNight' || hit(['#c2410c', '#0d0503', '#2b0f06', '#ffa07a', '#b3401f', '#fbbf24', '#140a06'])) return 'ember';
-  if (theme === 'abyssBlue' || hit(['#3b82f6', '#7fb0ff', '#040d20', '#60a5fa', '#040918', '#0a1a38', '#22d3ee', '#03141a'])) return 'blue';
-  if (theme === 'cosmicTeal' || hit(['#34d399', '#5fe3d2', '#05140c', '#0d2a18', '#031514'])) return 'green';
+  if (theme === 'portal' || hit(['#ff5a1f', '#ff7a45', '#170a05', '#3d1a0b', '#f6e3cf', '#f6f1ea', '#150b07', '#4a2412', '#1a0c08', '#4a1f0e', '#1f0e08', '#5c2b17'])) return 'portal';
+  if (theme === 'emberNight' || hit(['#c2410c', '#e05a28', '#0d0503', '#2b0f06', '#ffa07a', '#b3401f', '#fbbf24', '#140a06', '#3a1408', '#140805'])) return 'ember';
+  if (theme === 'abyssBlue' || hit(['#3b82f6', '#7fb0ff', '#040d20', '#60a5fa', '#040918', '#0a1a38', '#22d3ee', '#03141a', '#0c1f45', '#071121'])) return 'blue';
+  if (theme === 'cosmicTeal' || hit(['#34d399', '#5fe3d2', '#6ee7b7', '#05140c', '#0d2a18', '#031514', '#081f15'])) return 'green';
   if (theme === 'nebulaMagenta' || theme === 'deepIndigo' || theme === 'midnightViolet' || theme === 'royalPurple'
-    || hit(['#6d5cff', '#8f82ff', '#0b0a2a', '#1a1446', '#b28cff', '#0d0720', '#d39bff', '#130624', '#f472b6', '#f0abfc'])) return 'purple';
-  if (theme === 'monoGraphite' || hit(['#9ca3af', '#0a0a0c', '#1a1a20', '#c8cbd0'])) return 'grey';
+    || hit(['#6d5cff', '#8f82ff', '#b4acff', '#0b0a2a', '#1a1446', '#b28cff', '#0d0720', '#d39bff', '#130624', '#f472b6', '#f0abfc', '#241d61', '#0d0b24'])) return 'purple';
+  if (theme === 'monoGraphite' || hit(['#9ca3af', '#0a0a0c', '#1a1a20', '#c8cbd0', '#d5d8de', '#121214'])) return 'grey';
   // Kind-only or unknown: Portal is the new default (not indigo).
   return DEFAULT_SCHEME;
 }

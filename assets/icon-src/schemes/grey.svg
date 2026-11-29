@@ -1,16 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><defs>
-<linearGradient id="bgD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c2c30"/><stop offset="1" stop-color="#18181b"/></linearGradient>
-<radialGradient id="bgSpec" cx="0.5" cy="0.04" r="0.55"><stop offset="0" stop-color="#ffffff" stop-opacity="0.10"/><stop offset="0.55" stop-color="#ffffff" stop-opacity="0.02"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
-<linearGradient id="bgSheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0.34" stop-color="#ffffff" stop-opacity="0"/><stop offset="0.46" stop-color="#ffffff" stop-opacity="0.035"/><stop offset="0.56" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
-<radialGradient id="bgGlow" cx="0.5" cy="0.92" r="0.55"><stop offset="0" stop-color="#c8cbd0" stop-opacity="0.38"/><stop offset="0.55" stop-color="#c8cbd0" stop-opacity="0.10"/><stop offset="1" stop-color="#c8cbd0" stop-opacity="0"/></radialGradient>
-<clipPath id="portalClip"><path d="M352 724 V458 A160 160 0 0 1 672 458 V724 H612 V472 A84 84 0 0 0 444 472 V724 Z" clip-rule="evenodd" fill-rule="evenodd"/></clipPath>
-<linearGradient id="etch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141416"/><stop offset="1" stop-color="#0a0a0c"/></linearGradient>
-<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.32"/><stop offset="0.34" stop-color="#ffffff" stop-opacity="0.06"/><stop offset="0.36" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
-<radialGradient id="dotGloss" cx="0.38" cy="0.3" r="0.6"><stop offset="0" stop-color="#ffffff" stop-opacity="0.7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
-</defs><rect width="1024" height="1024" fill="url(#bgD)"/>
-<rect width="1024" height="1024" fill="url(#bgGlow)"/>
-<rect width="1024" height="1024" fill="url(#bgSheen)"/>
-<rect width="1024" height="1024" fill="url(#bgSpec)"/><path d="M352 724 V458 A160 160 0 0 1 672 458 V724 H612 V472 A84 84 0 0 0 444 472 V724 Z" fill-rule="evenodd" fill="url(#etch)" stroke="#d5d8de" stroke-width="18" stroke-linejoin="round"/>
-<rect x="330" y="280" width="364" height="460" fill="url(#gloss)" clip-path="url(#portalClip)"/>
-<circle cx="528" cy="652" r="42" fill="#ececec"/>
-<circle cx="528" cy="652" r="42" fill="url(#dotGloss)"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><defs></defs><rect width="1024" height="1024" fill="#272829"/><path d="M352 724 V458 A160 160 0 0 1 672 458 V724 H612 V472 A84 84 0 0 0 444 472 V724 Z" fill="none" stroke="#d5d8de" stroke-width="18" stroke-linejoin="round" stroke-linecap="round"/><circle cx="528" cy="652" r="42" fill="#ececec"/></svg>

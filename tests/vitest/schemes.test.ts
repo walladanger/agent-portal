@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_APPEARANCE, normalizeAppearance, resolveThemeTokens } from '../../lib/backgrounds/appearance';
+import { deltaE00, hueDistance } from '../../lib/backgrounds/color-math';
 import { contrastRatio, hexToRgb } from '../../lib/backgrounds/color-themes';
+import { compositeGradientColor } from '../../lib/backgrounds/gradient-presets';
 import {
   CHROME,
   DEFAULT_SCHEME,
@@ -20,7 +22,7 @@ describe('color schemes', () => {
     expect(DEFAULT_SCHEME).toBe('portal');
     expect(SCHEME_IDS).toEqual(['portal', 'ember', 'blue', 'purple', 'green', 'grey']);
     expect(DEFAULT_APPEARANCE).toMatchObject({ schemeId: 'portal', brightness: 0.5, motion: true, matchIcon: true });
-    expect(SCHEMES.portal.accent).toBe('#ff5a1f');
+    expect(SCHEMES.portal.accent).toBe('#ff7a45');
   });
 
   it('normalizes stored values and maps legacy themes/gradients onto the nearest scheme', () => {
@@ -44,8 +46,8 @@ describe('color schemes', () => {
 
   it('builds a bottom-bright gradient whose colors match the scheme (and the icon)', () => {
     const g = schemeGradient('portal');
-    expect(g).toMatchObject({ kind: 'gradient', colorA: '#ff5a1f', colorB: '#4a1f0e', colorBack: '#1a0c08', glowPosition: 'bottom', motion: true });
-    expect(BACKGROUND_DEFAULTS.gradient).toMatchObject({ colorA: '#ff5a1f', colorB: '#4a1f0e', colorBack: '#1a0c08', glowPosition: 'bottom' });
+    expect(g).toMatchObject({ kind: 'gradient', colorA: '#ff7a45', colorB: '#5c2b17', colorBack: '#1f0e08', glowPosition: 'bottom', intensity: 1, motion: true });
+    expect(BACKGROUND_DEFAULTS.gradient).toMatchObject({ colorA: '#ff7a45', colorB: '#5c2b17', colorBack: '#1f0e08', glowPosition: 'bottom', intensity: 1 });
   });
 
   it('always uses Grok Bot grey chat surfaces with a brighter rim', () => {
@@ -93,5 +95,24 @@ describe('color schemes', () => {
     expect(q.appearance?.schemeId).toBe('portal');
     expect(q.settings.colorBack).toBe(SCHEMES.portal.base);
     expect(q.settings.glowPosition).toBe('bottom');
+  });
+
+  it('keeps mid, base and tile the same hue as the icon highlight (grey stays neutral)', () => {
+    for (const id of SCHEME_IDS) {
+      const s = SCHEMES[id];
+      expect(s.accent).toBe(s.rim);
+      if (id === 'grey') continue;
+      expect(hueDistance(s.accent, s.mid), id + ' mid').toBeLessThan(8);
+      expect(hueDistance(s.accent, s.base), id + ' base').toBeLessThan(8);
+      expect(hueDistance(s.accent, s.tile), id + ' tile').toBeLessThan(8);
+    }
+  });
+
+  it('composites a bottom glow within a small delta-E of the icon highlight', () => {
+    for (const id of SCHEME_IDS) {
+      const bottom = compositeGradientColor(schemeGradient(id), 1);
+      const dE = deltaE00(bottom, SCHEMES[id].accent);
+      expect(dE, `${id} ${bottom} vs ${SCHEMES[id].accent}`).toBeLessThan(2);
+    }
   });
 });

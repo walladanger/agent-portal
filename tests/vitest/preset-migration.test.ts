@@ -8,7 +8,7 @@ describe('preset migration to schema 5 (unified schemes)', () => {
   it('is the current schema and defaults a bare look to the Portal gradient', () => {
     expect(PRESET_SCHEMA).toBe(5);
     expect(normalizeSettings(null)).toEqual(BACKGROUND_DEFAULTS.gradient);
-    expect(BACKGROUND_DEFAULTS.gradient).toMatchObject({ kind: 'gradient', colorA: '#ff5a1f', glowPosition: 'bottom' });
+    expect(BACKGROUND_DEFAULTS.gradient).toMatchObject({ kind: 'gradient', colorA: '#ff7a45', glowPosition: 'bottom' });
   });
 
   it('maps a legacy indigo theme + swirl background onto the Purple scheme', () => {

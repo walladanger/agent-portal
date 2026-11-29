@@ -7,7 +7,7 @@ import { DEFAULT_BUBBLE_STYLE, resolveBubbles, type BubbleStyle, isBubbleStyle }
 import { ICON_PACKS, type IconPack } from './icon-packs';
 import { isCodeFontId, isUiFontId, TEXT_SCALE_MAX, TEXT_SCALE_MIN, type CodeFontId, type UiFontId } from './fonts';
 import { DEFAULT_SKIN, isSkinId, SKINS, type SkinId } from './skins';
-import { CHROME, clampBrightness, DEFAULT_BRIGHTNESS, DEFAULT_SCHEME, isSchemeId, SCHEMES, schemeColors, schemeFromLegacy, type SchemeId } from './schemes';
+import { CHROME, clampBrightness, DEFAULT_BRIGHTNESS, DEFAULT_SCHEME, isSchemeId, schemeColors, schemeFromLegacy, type SchemeId } from './schemes';
 import { DEFAULT_TEXT_EFFECTS, normalizeTextEffects, type TextEffects } from './text-effects';
 
 export { ICON_PACKS, type IconPack };
@@ -78,7 +78,6 @@ export const BASE_SPACING = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 } as const;
 
 export function resolveThemeTokens(appearance: AppearanceSettings) {
   const colors = schemeColors(appearance.schemeId, appearance.brightness);
-  const scheme = SCHEMES[appearance.schemeId];
   const skin = SKINS[appearance.skinId] ?? SKINS[DEFAULT_SKIN];
   const scale = (o: Record<string, number>, k: number) => Object.fromEntries(Object.entries(o).map(([key, v]) => [key, Math.round(v * k)]));
   return {
@@ -88,8 +87,8 @@ export function resolveThemeTokens(appearance: AppearanceSettings) {
       bg: colors.base,
       bgRaised: CHROME.fill,
       primary: colors.accent,
-      primarySoft: scheme.rim,
-      accent: scheme.rim,
+      primarySoft: colors.accent,
+      accent: colors.accent,
       text: CHROME.text,
       textMuted: CHROME.muted,
       icon: CHROME.muted,

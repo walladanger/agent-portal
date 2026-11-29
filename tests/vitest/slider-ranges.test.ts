@@ -8,7 +8,9 @@ const sliderKeys = (kind: (typeof BACKGROUND_KINDS)[number]): SliderKey[] => [..
 const cases = BACKGROUND_KINDS.flatMap((kind) => sliderKeys(kind).map((key) => [kind, key] as const));
 
 describe('slider ranges: every default sits inside its range so both directions work', () => {
-  it.each(cases)('%s / %s', (kind, key) => {
+  // Gradient intensity is an internal constant (1 = opaque bottom glow matching the icon outline),
+  // not a user-facing slider in the unified schemes UI.
+  it.each(cases.filter(([kind, key]) => !(kind === 'gradient' && key === 'intensity')))('%s / %s', (kind, key) => {
     const [min, max] = sliderRange(kind, key);
     const def = BACKGROUND_DEFAULTS[kind][key];
     expect(def).toBeGreaterThan(min);

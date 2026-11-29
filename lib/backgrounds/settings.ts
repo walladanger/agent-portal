@@ -139,7 +139,7 @@ const mirror = (layers: string[], s: Pick<BackgroundSettings, 'colorA' | 'colorB
  * The deltas are also documented in docs/theming.md.
  */
 export const BACKGROUND_REFERENCES: Record<BackgroundKind, BackgroundSettings> = {
-  gradient: ref({ kind: 'gradient', colorA: '#ff5a1f', colorB: '#4a1f0e', colorBack: '#1a0c08', speed: 1, density: 0.5, intensity: 0.55, blur: 0, opacity: 1 }),
+  gradient: ref({ ...schemeGradient('portal') }),
   video: ref({ kind: 'video', colorA: '#6d5cff', colorB: '#1a1446', colorBack: '#0b0a2a', speed: 1, density: 0.5, intensity: 0.6, blur: 0, opacity: 1 }),
   // Kokonut UI FloatingPathsBackground (dark mode): white strokes (currentColor) on neutral-950, 36 paths per fan,
   // both fans (position 1 and -1), stroke opacity 0.1 + i*0.03 (intensity 0.5 = x1), 20-30 s cycles (speed 1).

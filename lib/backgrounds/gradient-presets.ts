@@ -85,18 +85,70 @@ export function gradientLayers(settings: BackgroundSettings): {
   return {
     base: settings.colorBack,
     wash: {
-      colors: [hexAlpha(mid, 0), hexAlpha(mid, 0.38 * k), hexAlpha(mid, 0.72 * k)],
-      locations: [0, 0.5, 1],
+      colors: [hexAlpha(mid, 0), hexAlpha(mid, 0.4 * k), hexAlpha(mid, 0.5 * k)],
+      locations: [0, 0.45, 1],
       start, end,
     },
     glow: {
-      colors: [hexAlpha(highlight, 0), hexAlpha(highlight, 0.12 * k), hexAlpha(highlight, 0.55 * k)],
-      locations: [0, 0.48, 1],
+      // At intensity 1 the bottom stop is an opaque highlight, so the sampled
+      // bottom matches colorA. Lower intensity still fades it toward the base.
+      colors: [hexAlpha(highlight, 0), hexAlpha(highlight, 0.22 * k), hexAlpha(highlight, k)],
+      locations: [0, 0.55, 1],
       start, end,
     },
-    // Slight base-colored veil keeps glass panels readable on brighter highlights.
-    veil: hexAlpha(settings.colorBack, 0.16 + 0.08 * (1 - settings.intensity)),
+    // No veil at intensity 1, so it cannot shift the bottom hue away from the icon outline.
+    veil: hexAlpha(settings.colorBack, 0.14 * (1 - settings.intensity)),
   };
+}
+
+const parseRgba = (c: string): { rgb: [number, number, number]; a: number } => {
+  if (c.startsWith('rgba(')) {
+    const [r, g, b, a] = c.slice(5, -1).split(',').map(Number) as [number, number, number, number];
+    return { rgb: [r, g, b], a };
+  }
+  return { rgb: hexToRgb(c), a: 1 };
+};
+
+const lerpStop = (colors: string[], locations: number[], t: number) => {
+  if (t <= locations[0]) return parseRgba(colors[0]);
+  for (let i = 1; i < locations.length; i += 1) {
+    if (t <= locations[i]) {
+      const u = (t - locations[i - 1]) / (locations[i] - locations[i - 1] || 1);
+      const p = parseRgba(colors[i - 1]);
+      const q = parseRgba(colors[i]);
+      return {
+        rgb: [p.rgb[0] + (q.rgb[0] - p.rgb[0]) * u, p.rgb[1] + (q.rgb[1] - p.rgb[1]) * u, p.rgb[2] + (q.rgb[2] - p.rgb[2]) * u] as [number, number, number],
+        a: p.a + (q.a - p.a) * u,
+      };
+    }
+  }
+  return parseRgba(colors[colors.length - 1]);
+};
+
+const over = (fg: [number, number, number], fa: number, bg: [number, number, number]): [number, number, number] => [
+  fg[0] * fa + bg[0] * (1 - fa),
+  fg[1] * fa + bg[1] * (1 - fa),
+  fg[2] * fa + bg[2] * (1 - fa),
+];
+
+const toHex = (rgb: [number, number, number]) =>
+  `#${rgb.map((v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, '0')).join('')}`;
+
+/**
+ * Composite the stacked gradient layers at position `t` (0 = top / dark base, 1 = bottom / highlight).
+ * Used to keep the visible bottom glow within a small delta-E of the icon outline.
+ */
+export function compositeGradientColor(settings: BackgroundSettings, t: number): string {
+  const layers = gradientLayers(settings);
+  const u = Math.max(0, Math.min(1, t));
+  let rgb = hexToRgb(layers.base);
+  const wash = lerpStop(layers.wash.colors, layers.wash.locations, u);
+  rgb = over(wash.rgb, wash.a, rgb);
+  const glow = lerpStop(layers.glow.colors, layers.glow.locations, u);
+  rgb = over(glow.rgb, glow.a, rgb);
+  const veil = parseRgba(layers.veil);
+  rgb = over(veil.rgb, veil.a, rgb);
+  return toHex(rgb);
 }
 
 /** WCAG contrast of default UI text against the deep base. The veil is the same hue as colorBack, so it does not change this ratio. */
