@@ -6,6 +6,7 @@
  */
 import { hueDistance, hexToHsv, hsvToHex, parseHex } from './color-math';
 import { blend, contrastRatio, hexToRgb } from './color-themes';
+import { clampGradientTopFade, lerp, resolveGradientTopFade } from './gradient-top-fade';
 
 /** Built-in swatches shown in Settings > Appearance (Orange / Portal is the default scheme). */
 export const PRESET_SCHEME_IDS = ['red', 'portal', 'yellow', 'green', 'blue', 'purple', 'grey'] as const;
@@ -46,7 +47,7 @@ export type SchemeDef = {
   accent: string;
   /** Mid wash; a darker shade of the same hue (saturation kept high so it cannot go muddy). */
   mid: string;
-  /** Near-black top of the gradient (faint accent hue). */
+  /** Top of the gradient; darkness follows GRADIENT_TOP_FADE. */
   base: string;
   /** Same hex as accent; kept so icon + theme tokens share one name. */
   rim: string;
@@ -68,17 +69,18 @@ const ACCENTS: Record<PresetSchemeId, string> = {
  * Mid, base and tile from a highlight, shared by presets and the custom picker.
  * Colors must stay in sync with scripts/gen-icons-schemes.py.
  */
-export function paletteFromHighlight(highlight: string): Omit<SchemeDef, 'id'> {
+export function paletteFromHighlight(highlight: string, fade = resolveGradientTopFade()): Omit<SchemeDef, 'id'> {
   const accent = parseHex(highlight) ?? DEFAULT_CUSTOM_COLOR;
   const [h, s] = hexToHsv(accent);
   const low = s < LOW_SATURATION;
   const midS = low ? Math.min(s, 0.06) : Math.max(s, 0.72);
   const tileS = low ? Math.min(s, 0.06) : Math.max(s, 0.61);
-  // Base sits in the #050505–#0a0a0a band with only a faint hint of the accent hue.
-  const baseS = low ? Math.min(s, 0.05) : 0.28;
   const midV = low ? 0.22 : 0.36;
-  const baseV = 0.039;
   const tileV = low ? 0.16 : 0.18;
+  // 0 = combined test #4 base; 1 = test #1 near-black base. Mid/tile stay put (icons).
+  const t = clampGradientTopFade(fade);
+  const baseS = lerp(midS, low ? Math.min(s, 0.05) : 0.28, t);
+  const baseV = lerp(low ? 0.09 : 0.12, 0.039, t);
   return {
     accent,
     mid: hsvToHex(h, midS, midV),

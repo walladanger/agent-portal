@@ -29,13 +29,13 @@ DOT_FILL = '#ececec'
 
 # Keep in sync with lib/backgrounds/schemes.ts (paletteFromHighlight).
 SCHEMES = {
-    'red':    dict(accent='#ff3b3b', mid='#5c1515', base='#0a0707', tile='#2e0b0b'),
-    'portal': dict(accent='#ff7a45', mid='#5c2c19', base='#0a0807', tile='#2e160c'),
-    'yellow': dict(accent='#ffd24a', mid='#5c4b1a', base='#0a0907', tile='#2e260d'),
-    'green':  dict(accent='#6ee7b7', mid='#1a5c42', base='#070a09', tile='#122e23'),
-    'blue':   dict(accent='#7fb0ff', mid='#1a335c', base='#07080a', tile='#121d2e'),
-    'purple': dict(accent='#b4acff', mid='#201a5c', base='#07070a', tile='#15122e'),
-    'grey':   dict(accent='#d5d8de', mid='#363738', base='#0a0a0a', tile='#272829'),
+    'red':    dict(accent='#ff3b3b', mid='#5c1515', base='#1a0909', tile='#2e0b0b'),
+    'portal': dict(accent='#ff7a45', mid='#5c2c19', base='#1a0e0a', tile='#2e160c'),
+    'yellow': dict(accent='#ffd24a', mid='#5c4b1a', base='#1a160a', tile='#2e260d'),
+    'green':  dict(accent='#6ee7b7', mid='#1a5c42', base='#0a1a14', tile='#122e23'),
+    'blue':   dict(accent='#7fb0ff', mid='#1a335c', base='#0a101a', tile='#121d2e'),
+    'purple': dict(accent='#b4acff', mid='#201a5c', base='#0b0a1a', tile='#15122e'),
+    'grey':   dict(accent='#d5d8de', mid='#363738', base='#141414', tile='#272829'),
 }
 
 def svg(body, defs=''):

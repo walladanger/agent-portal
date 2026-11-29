@@ -1,9 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { DEFAULT_APPEARANCE, normalizeAppearance, resolveThemeTokens } from '../../lib/backgrounds/appearance';
 import { deltaE00, hueDistance } from '../../lib/backgrounds/color-math';
-import { contrastRatio, hexToRgb } from '../../lib/backgrounds/color-themes';
-import { compositeGradientColor } from '../../lib/backgrounds/gradient-presets';
+import { contrastRatio, hexToRgb, luminance } from '../../lib/backgrounds/color-themes';
+import { compositeGradientColor, gradientLayers } from '../../lib/backgrounds/gradient-presets';
+import { DEFAULT_GRADIENT_TOP_FADE, setGradientTopFade } from '../../lib/backgrounds/gradient-top-fade';
 import {
   CHROME,
   DEFAULT_SCHEME,
@@ -24,6 +25,8 @@ import {
 import { BACKGROUND_DEFAULTS, normalizePresets, normalizeSettings, PRESET_SCHEMA } from '../../lib/backgrounds/settings';
 
 describe('color schemes', () => {
+  afterEach(() => { setGradientTopFade(DEFAULT_GRADIENT_TOP_FADE); });
+
   it('defaults to Portal orange, with a grey launcher icon until matching is turned on', () => {
     expect(DEFAULT_SCHEME).toBe('portal');
     expect(SCHEME_IDS).toEqual(['red', 'portal', 'yellow', 'green', 'blue', 'purple', 'grey']);
@@ -180,27 +183,51 @@ describe('color schemes', () => {
     }
   });
 
-  it('keeps the top third near-black with only a faint hue, including a custom color', () => {
-    const ids: Array<{ id: Parameters<typeof schemeGradient>[0]; custom?: string }> = [
+  it('defaults to a slight darkening of combined test #4 (fade 0.2 of the way to test #1)', () => {
+    expect(DEFAULT_GRADIENT_TOP_FADE).toBe(0.2);
+    expect(paletteFromHighlight(SCHEMES.portal.accent, 0).base).toBe('#1f0f08');
+    expect(paletteFromHighlight(SCHEMES.portal.accent, 1).base).toBe('#0a0807');
+    expect(SCHEMES.portal.base).toBe(paletteFromHighlight(SCHEMES.portal.accent, 0.2).base);
+    expect(SCHEMES.portal.base).toBe('#1a0e0a');
+  });
+
+  it('keeps the test #4 wash and glow envelopes, so color eases in from the top with no hard band', () => {
+    const settings = normalizeSettings({ ...BACKGROUND_DEFAULTS.gradient, ...schemeGradient('portal') });
+    const layers = gradientLayers(settings);
+    expect(layers.wash.locations).toEqual([0, 0.45, 1]);
+    expect(layers.glow.locations).toEqual([0, 0.55, 1]);
+    expect(layers.wash.colors[0]).toMatch(/, 0\.000\)$/);
+    expect(layers.glow.colors[0]).toMatch(/, 0\.000\)$/);
+    // Color is already arriving before 35% — not a flat near-black band.
+    const top = luminance(hexToRgb(compositeGradientColor(settings, 0)));
+    const beforeLine = luminance(hexToRgb(compositeGradientColor(settings, 0.3)));
+    expect(beforeLine).toBeGreaterThan(top);
+  });
+
+  it('composites a smooth vertical ramp at every fade strength, including custom colors', () => {
+    const fades = [0, 0.1, 0.2, 0.3, 0.4, 1];
+    const subjects: Array<{ id: Parameters<typeof schemeGradient>[0]; custom?: string }> = [
       ...PRESET_SCHEME_IDS.map((id) => ({ id })),
       { id: 'custom' as const, custom: '#ff4d9a' },
     ];
-    const nearBlack = (hex: string, label: string) => {
-      const [r, g, b] = hexToRgb(hex);
-      const max = Math.max(r, g, b);
-      const min = Math.min(r, g, b);
-      expect(max, `${label} ${hex} too dark`).toBeGreaterThanOrEqual(4);
-      expect(max, `${label} ${hex} too bright`).toBeLessThanOrEqual(12);
-      expect(max - min, `${label} ${hex} hue too strong`).toBeLessThanOrEqual(6);
-    };
-    for (const { id, custom } of ids) {
-      const settings = normalizeSettings({ ...BACKGROUND_DEFAULTS.gradient, ...schemeGradient(id, 0.5, true, custom) });
-      nearBlack(compositeGradientColor(settings, 0), `${id} top`);
-      nearBlack(compositeGradientColor(settings, 1 / 6), `${id} upper`);
-      nearBlack(compositeGradientColor(settings, 1 / 3), `${id} third`);
-      const bottom = compositeGradientColor(settings, 1);
-      const accent = id === 'custom' ? '#ff4d9a' : SCHEMES[id].accent;
-      expect(deltaE00(bottom, accent), `${id} bottom ${bottom} vs ${accent}`).toBeLessThan(2);
+    const rows = 844; // device-logical height of the chat screenshots
+    const maxJump = 0.02; // relative luminance; a hard edge is many times this
+    for (const fade of fades) {
+      setGradientTopFade(fade);
+      for (const { id, custom } of subjects) {
+        const settings = normalizeSettings({ ...BACKGROUND_DEFAULTS.gradient, ...schemeGradient(id, 0.5, true, custom) });
+        const accent = id === 'custom' ? '#ff4d9a' : SCHEMES[id].accent;
+        expect(deltaE00(compositeGradientColor(settings, 1), accent), `${id}@${fade} bottom`).toBeLessThan(2);
+        let prev = luminance(hexToRgb(compositeGradientColor(settings, 0)));
+        let maxD = 0;
+        for (let y = 1; y < rows; y += 1) {
+          const next = luminance(hexToRgb(compositeGradientColor(settings, y / (rows - 1))));
+          maxD = Math.max(maxD, Math.abs(next - prev));
+          prev = next;
+        }
+        expect(maxD, `${id}@${fade} max luminance jump ${maxD}`).toBeLessThan(maxJump);
+        expect(schemeBaseContrast(id, 0.5, CHROME.muted, custom)).toBeGreaterThanOrEqual(4.5);
+      }
     }
   });
 });

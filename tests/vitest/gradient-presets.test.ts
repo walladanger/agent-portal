@@ -84,8 +84,8 @@ describe('highlight geometry and layers', () => {
     const flat = gradientLayers({ ...settings, intensity: 0 });
     const rich = gradientLayers({ ...settings, intensity: 1 });
     const alpha = (rgba: string) => Number(rgba.slice(rgba.lastIndexOf(',') + 1, -1));
-    expect(alpha(flat.glow.colors[2])).toBeLessThan(alpha(mid.glow.colors[2]));
-    expect(alpha(mid.glow.colors[2])).toBeLessThan(alpha(rich.glow.colors[2]));
+    expect(alpha(flat.glow.colors[flat.glow.colors.length - 1])).toBeLessThan(alpha(mid.glow.colors[mid.glow.colors.length - 1]));
+    expect(alpha(mid.glow.colors[mid.glow.colors.length - 1])).toBeLessThan(alpha(rich.glow.colors[rich.glow.colors.length - 1]));
     expect(alpha(flat.veil)).toBeGreaterThan(alpha(rich.veil));
   });
 

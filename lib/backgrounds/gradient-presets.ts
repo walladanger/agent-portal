@@ -68,9 +68,12 @@ export function hexAlpha(hex: string, alpha: number): string {
 }
 
 /**
- * Two stacked linear gradients that recreate the soft-glow look: a mid-tone wash
- * plus a tighter highlight, both fading out of the deep base. `intensity` 0.5 is
- * the default softness; 0 is almost a flat base, 1 is a richer but still dark glow.
+ * Two stacked linear gradients: a mid-tone wash plus a tighter highlight over a
+ * deep base. The stop envelopes are the combined test #4 curve (color already
+ * easing in from the top — no flat near-black band, no hard edge at ~35%).
+ * Fade strength only darkens the base; mid, tile, accent, and these stops stay put.
+ * `intensity` 0.5 is the default softness; 0 is almost a flat base, 1 is a
+ * richer glow whose bottom stop matches the icon highlight.
  */
 export function gradientLayers(settings: BackgroundSettings): {
   base: string;
@@ -85,16 +88,15 @@ export function gradientLayers(settings: BackgroundSettings): {
   return {
     base: settings.colorBack,
     wash: {
-      // Alpha stays 0 through the top third so that region is just the near-black base.
-      colors: [hexAlpha(mid, 0), hexAlpha(mid, 0), hexAlpha(mid, 0.5 * k)],
-      locations: [0, 1 / 3, 1],
+      colors: [hexAlpha(mid, 0), hexAlpha(mid, 0.4 * k), hexAlpha(mid, 0.5 * k)],
+      locations: [0, 0.45, 1],
       start, end,
     },
     glow: {
-      // No highlight in the top third. At intensity 1 the bottom stop is an
-      // opaque highlight, so the sampled bottom matches colorA.
-      colors: [hexAlpha(highlight, 0), hexAlpha(highlight, 0), hexAlpha(highlight, k)],
-      locations: [0, 1 / 3, 1],
+      // At intensity 1 the bottom stop is an opaque highlight, so the sampled
+      // bottom matches colorA. Lower intensity still fades it toward the base.
+      colors: [hexAlpha(highlight, 0), hexAlpha(highlight, 0.22 * k), hexAlpha(highlight, k)],
+      locations: [0, 0.55, 1],
       start, end,
     },
     // No veil at intensity 1, so it cannot shift the bottom hue away from the icon outline.
