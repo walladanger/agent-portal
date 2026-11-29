@@ -670,5 +670,23 @@
       "unsupportedVersion": "This pairing link needs a newer version of the app.",
       "unknownType": "This pairing link uses a connection type this app doesn't know."
     }
+  },
+  "schemes": {
+    "title": "配色方案",
+    "hint": "每种方案都是底部最亮的同一风格，并与其主屏幕图标配色一致。",
+    "summary": "{{value}}",
+    "brightness": "亮度",
+    "motion": "轻微动态",
+    "motionHint": "光晕缓慢漂移。若系统开启减少动态，则自动关闭。",
+    "matchIcon": "让应用图标跟随主题",
+    "matchIconHint": "在主屏幕使用对应图标。有的启动器会延迟几秒更新，或在第一次切换时短暂关闭应用。",
+    "names": {
+      "portal": "橙色",
+      "ember": "余烬",
+      "blue": "蓝色",
+      "purple": "紫色",
+      "green": "绿色",
+      "grey": "灰色"
+    }
   }
 }

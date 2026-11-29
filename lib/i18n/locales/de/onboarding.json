@@ -148,19 +148,15 @@
       ]
     },
     "look": {
-      "summary": "Wähle Sprache, Schrift, Textgröße und Akzentfarbe. Die Vorschau oben ändert sich sofort.",
+      "summary": "Wähle ein Farbschema. Jedes hat denselben Glanz von unten, passend zum App-Symbol.",
       "details": [
-        "Die Vorschau ist ein Beispielchat, damit du siehst, wie echte Unterhaltungen aussehen.",
-        "Die Textgröße kommt zur Schriftgröße deines Handys hinzu.",
-        "Die Akzentfarbe schlägt auch passende Hintergrundfarben für den nächsten Schritt vor."
+        "Wähle ein Farbschema. Jedes hat denselben Glanz von unten, passend zum App-Symbol."
       ]
     },
     "background": {
-      "summary": "Wähle die Farben hinter der App und wie Panels darauf aussehen.",
+      "summary": "Die Helligkeit macht das Schema heller oder dunkler. Die dezente Bewegung lässt sich ausschalten und ist aus, wenn das System weniger Bewegung wünscht.",
       "details": [
-        "Verlaufsvorlagen setzen drei passende Farben mit einem Tipp. Die Hervorhebungsfarbe ändert nur die hellste.",
-        "Der Panel-Stil ändert Karten und Chatblasen: Glas ist durchscheinend, Solide ist deckend, Klar hat schärfere Ecken, Kompakt zeigt mehr auf dem Bildschirm.",
-        "Animierte Hintergründe und Feineinstellungen findest du unter Einstellungen › Darstellung."
+        "Die Helligkeit macht das Schema heller oder dunkler. Die dezente Bewegung lässt sich ausschalten und ist aus, wenn das System weniger Bewegung wünscht."
       ]
     }
   },
@@ -201,7 +197,7 @@
   },
   "look": {
     "title": "Aussehen",
-    "subtitle": "Gestalte die App nach deinem Geschmack. Alles unten ändert die Vorschau sofort.",
+    "subtitle": "Sprache, Textgröße und ein Farbschema. Das kannst du später in den Einstellungen ändern.",
     "previewLabel": "Live-Vorschau eines Beispielchats",
     "accent": "Akzentfarbe",
     "later": "Designs, Schriften, Symbole und mehr später unter Einstellungen › Darstellung anpassen.",
@@ -221,8 +217,8 @@
     }
   },
   "background": {
-    "title": "Hintergrund & Panels",
-    "subtitle": "Wähle einen Hintergrundverlauf und einen Panel-Stil. Die Vorschau ändert sich sofort.",
+    "title": "Helligkeit und Bewegung",
+    "subtitle": "Das Schema heller oder dunkler machen und entscheiden, ob das Leuchten wandert. Später in den Einstellungen änderbar.",
     "gradient": "Verlauf",
     "color": "Hervorhebungsfarbe",
     "panel": "Panel-Stil",

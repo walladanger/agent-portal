@@ -670,5 +670,23 @@
       "unsupportedVersion": "This pairing link needs a newer version of the app.",
       "unknownType": "This pairing link uses a connection type this app doesn't know."
     }
+  },
+  "schemes": {
+    "title": "Farbschema",
+    "hint": "Jedes Schema hat denselben Glanz von unten, abgestimmt auf sein Startbildschirm-Symbol.",
+    "summary": "{{value}}",
+    "brightness": "Helligkeit",
+    "motion": "Dezente Bewegung",
+    "motionHint": "Ein langsames Wandern des Leuchtens. Wird automatisch ausgeschaltet, wenn das System weniger Bewegung wünscht.",
+    "matchIcon": "App-Symbol an das Schema anpassen",
+    "matchIconHint": "Das passende Symbol auf dem Startbildschirm verwenden. Manche Launcher brauchen ein paar Sekunden oder schließen die App beim ersten Wechsel kurz.",
+    "names": {
+      "portal": "Orange",
+      "ember": "Glut",
+      "blue": "Blau",
+      "purple": "Lila",
+      "green": "Grün",
+      "grey": "Grau"
+    }
   }
 }

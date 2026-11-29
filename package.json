@@ -75,6 +75,7 @@
     "expo-notifications": "~57.0.20",
     "expo-quick-actions": "^6.0.2",
     "expo-router": "~57.0.22",
+    "expo-runtime-app-icon": "^0.1.2",
     "expo-secure-store": "~57.0.4",
     "expo-sharing": "~57.0.22",
     "expo-speech": "~57.0.3",

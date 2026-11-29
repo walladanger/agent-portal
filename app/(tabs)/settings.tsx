@@ -31,6 +31,7 @@ import {
 } from '@/components/settings/settings-sections';
 import { useNotificationSetup } from '@/components/settings/use-notification-setup';
 import { BackgroundSection } from '@/components/settings/sections/background-section';
+import { TextFontsPanel } from '@/components/settings/appearance/text-fonts-panel';
 import { normalizeTranscriptFontSize, TRANSCRIPT_FONT_SIZE_MAX, TRANSCRIPT_FONT_SIZE_MIN } from '@/providers/opencode-preferences';
 import { useBackground } from '@/providers/background-context';
 import { AiSettingsPanel } from '@/components/settings/ai-settings-panel';
@@ -169,16 +170,17 @@ function SettingsContent() {
       id: 'appearance',
       icon: 'palette',
       title: t('settings:screen.categories.appearance'),
-      summary: t('settings:backgrounds.summary', { value: t(`settings:backgrounds.kinds.${background.settings.kind}`) }),
+      summary: t('settings:schemes.summary', { value: t(`settings:schemes.names.${background.appearance.schemeId}`) }),
       onPress: () => setOpenSection('appearance'),
-      render: () => <BackgroundSection palette={palette} chatTextSize={{
-        value: normalizeTranscriptFontSize(chatPreferences.transcriptFontSize), min: TRANSCRIPT_FONT_SIZE_MIN, max: TRANSCRIPT_FONT_SIZE_MAX,
-        onChange: (transcriptFontSize) => updateChatPreferences({ transcriptFontSize }),
-      }} />,
+      render: () => <BackgroundSection palette={palette} />,
     },
     {
       id: 'general', icon: 'settings', title: t('common:servers.appSettings'), summary: t('common:servers.appSettingsSummary'),
       onPress: () => setOpenSection('general'), render: () => <>
+          <TextFontsPanel palette={palette} chatTextSize={{
+            value: normalizeTranscriptFontSize(chatPreferences.transcriptFontSize), min: TRANSCRIPT_FONT_SIZE_MIN, max: TRANSCRIPT_FONT_SIZE_MAX,
+            onChange: (transcriptFontSize) => updateChatPreferences({ transcriptFontSize }),
+          }} />
           <EditorSection chatPreferences={chatPreferences} contract={serverCapabilities.contract} palette={palette} updateChatPreferences={updateChatPreferences} />
           <GeneralSection chatPreferences={chatPreferences} palette={palette} updateChatPreferences={updateChatPreferences} onResetOnboarding={() => {
             setOpenSection(undefined);

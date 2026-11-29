@@ -148,19 +148,15 @@
       ]
     },
     "look": {
-      "summary": "Elige idioma, fuente, tamaño de texto y color de acento. La vista previa de arriba cambia al instante.",
+      "summary": "Elige un esquema de color. Todos usan el mismo resplandor inferior, combinado con su icono.",
       "details": [
-        "La vista previa es un chat de ejemplo para que veas cómo se verán las conversaciones reales.",
-        "El tamaño de texto se suma al tamaño de fuente de tu teléfono.",
-        "El color de acento también sugiere colores de fondo para el siguiente paso."
+        "Elige un esquema de color. Todos usan el mismo resplandor inferior, combinado con su icono."
       ]
     },
     "background": {
-      "summary": "Elige los colores detrás de la app y cómo se ven los paneles encima.",
+      "summary": "El brillo aclara u oscurece el esquema. El movimiento sutil se puede apagar, y se apaga si el sistema pide reducir el movimiento.",
       "details": [
-        "Los degradados predefinidos aplican tres colores a juego con un toque. El color de realce cambia solo el más brillante.",
-        "El estilo de panel cambia tarjetas y burbujas: Cristal es translúcido, Sólido es opaco, Nítido tiene esquinas más marcadas y Compacto muestra más en pantalla.",
-        "Los fondos animados y los controles finos están en Ajustes › Apariencia."
+        "El brillo aclara u oscurece el esquema. El movimiento sutil se puede apagar, y se apaga si el sistema pide reducir el movimiento."
       ]
     }
   },
@@ -201,7 +197,7 @@
   },
   "look": {
     "title": "Apariencia",
-    "subtitle": "Hazla tuya. Todo lo de abajo actualiza la vista previa al instante.",
+    "subtitle": "Idioma, tamaño del texto y un esquema de color. Puedes cambiarlo luego en Ajustes.",
     "previewLabel": "Vista previa en vivo de un chat de ejemplo",
     "accent": "Color de acento",
     "later": "Ajusta temas, fuentes, iconos y más después en Ajustes › Apariencia.",
@@ -221,8 +217,8 @@
     }
   },
   "background": {
-    "title": "Fondo y paneles",
-    "subtitle": "Elige un degradado de fondo y un estilo de panel. La vista previa cambia al instante.",
+    "title": "Brillo y movimiento",
+    "subtitle": "Aclara u oscurece el esquema y elige si el resplandor se mueve. Puedes cambiarlo luego en Ajustes.",
     "gradient": "Degradado",
     "color": "Color de realce",
     "panel": "Estilo de panel",

@@ -23,12 +23,11 @@ describe('gradient combos', () => {
     ]);
   });
 
-  it('keeps the indigo combo identical to the current default backdrop', () => {
-    const indigo = GRADIENT_COMBOS.find((c) => c.id === 'indigo')!;
-    const def = BACKGROUND_DEFAULTS.gradient;
-    expect(indigo.highlight).toBe(def.colorA);
-    expect(indigo.colorMid).toBe(def.colorB);
-    expect(indigo.colorBack).toBe(def.colorBack);
+  it("keeps the portal combo colors in the catalog", () => {
+    const portal = GRADIENT_COMBOS.find((c) => c.id === 'portal')!;
+    expect(portal.highlight).toBe('#ff5a1f');
+    expect(BACKGROUND_DEFAULTS.gradient.colorA).toBe('#ff5a1f');
+    expect(BACKGROUND_DEFAULTS.gradient.glowPosition).toBe('bottom');
   });
 
   it('keeps default UI text readable on every combo base (WCAG AAA vs the deep base)', () => {
@@ -59,7 +58,7 @@ describe('gradient combos', () => {
 
   it('matches a combo only when kind and all three colors agree', () => {
     const def = BACKGROUND_DEFAULTS.gradient;
-    expect(matchGradientCombo(def)?.id).toBe('indigo');
+    expect(BACKGROUND_DEFAULTS.gradient.colorA).toBe('#ff5a1f'); expect(matchGradientCombo({ ...def, colorA: '#6d5cff', colorB: '#1a1446', colorBack: '#0b0a2a' })?.id).toBe('indigo');
     expect(matchGradientCombo({ ...def, colorA: '#f43f5e' })).toBeUndefined();
     expect(matchGradientCombo({ ...def, kind: 'liquid' })).toBeUndefined();
   });

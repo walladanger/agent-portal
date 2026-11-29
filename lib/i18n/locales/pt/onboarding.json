@@ -148,19 +148,15 @@
       ]
     },
     "look": {
-      "summary": "Escolha idioma, fonte, tamanho do texto e cor de destaque. A prévia acima muda na hora.",
+      "summary": "Escolhe um esquema de cores. Todos usam o mesmo brilho na base, combinado com o ícone.",
       "details": [
-        "A prévia é um chat de exemplo para você ver como as conversas reais vão ficar.",
-        "O tamanho do texto se soma ao tamanho de fonte do seu celular.",
-        "A cor de destaque também sugere cores de fundo para a próxima etapa."
+        "Escolhe um esquema de cores. Todos usam o mesmo brilho na base, combinado com o ícone."
       ]
     },
     "background": {
-      "summary": "Escolha as cores atrás do app e a aparência dos painéis por cima.",
+      "summary": "O brilho clareia ou escurece o esquema. O movimento suave pode ser desligado, e desliga-se se o sistema pedir menos movimento.",
       "details": [
-        "Os gradientes prontos aplicam três cores combinando com um toque. A cor de realce muda só a mais clara.",
-        "O estilo de painel muda cartões e balões: Vidro é translúcido, Sólido é opaco, Nítido tem cantos mais retos e Compacto mostra mais na tela.",
-        "Fundos animados e ajustes finos ficam em Configurações › Aparência."
+        "O brilho clareia ou escurece o esquema. O movimento suave pode ser desligado, e desliga-se se o sistema pedir menos movimento."
       ]
     }
   },
@@ -201,7 +197,7 @@
   },
   "look": {
     "title": "Aparência",
-    "subtitle": "Deixe o app do seu jeito. Tudo abaixo atualiza a prévia ao vivo.",
+    "subtitle": "Idioma, tamanho do texto e um esquema de cores. Podes alterar depois em Definições.",
     "previewLabel": "Prévia ao vivo de um chat de exemplo",
     "accent": "Cor de destaque",
     "later": "Ajuste temas, fontes, ícones e mais depois em Configurações › Aparência.",
@@ -221,8 +217,8 @@
     }
   },
   "background": {
-    "title": "Fundo e painéis",
-    "subtitle": "Escolha um gradiente de fundo e um estilo de painel. A prévia muda ao vivo.",
+    "title": "Brilho e movimento",
+    "subtitle": "Clareia ou escurece o esquema e escolhe se o brilho se move. Podes alterar depois em Definições.",
     "gradient": "Gradiente",
     "color": "Cor de realce",
     "panel": "Estilo de painel",

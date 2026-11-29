@@ -148,19 +148,15 @@
       ]
     },
     "look": {
-      "summary": "Choose a language, font, text size and accent color. The preview above updates as you tap.",
+      "summary": "Pick a color scheme. Each one uses the same bottom-glow look, matched to its app icon.",
       "details": [
-        "The preview is a sample chat, so you can see how real conversations will look.",
-        "Text size adds to your phone's own font size setting.",
-        "The accent color also suggests matching background colors for the next step."
+        "Pick a color scheme. Each one uses the same bottom-glow look, matched to its app icon."
       ]
     },
     "background": {
-      "summary": "Pick the colors behind the app and how panels look on top of them.",
+      "summary": "Brightness makes the whole scheme lighter or darker. Subtle motion can be turned off, and is always off if your system asks to reduce motion.",
       "details": [
-        "Gradient presets set three matching colors in one tap. The highlight color changes only the brightest one.",
-        "Panel style changes cards and chat bubbles: Glass is see-through, Solid is opaque, Crisp has sharper corners, Compact fits more on screen.",
-        "Animated backgrounds and fine controls are in Settings › Appearance."
+        "Brightness makes the whole scheme lighter or darker. Subtle motion can be turned off, and is always off if your system asks to reduce motion."
       ]
     }
   },
@@ -201,7 +197,7 @@
   },
   "look": {
     "title": "Look & feel",
-    "subtitle": "Make the app yours. Everything below updates the preview live.",
+    "subtitle": "Language, text size and a color scheme. You can change these later in Settings.",
     "previewLabel": "Live preview of a sample chat",
     "accent": "Accent color",
     "later": "Fine-tune themes, fonts, icons and more later in Settings › Appearance.",
@@ -221,8 +217,8 @@
     }
   },
   "background": {
-    "title": "Background & panels",
-    "subtitle": "Pick a background gradient and a panel style. The preview updates live.",
+    "title": "Brightness & motion",
+    "subtitle": "Brighten or darken the scheme, and choose whether the glow drifts. You can change this later in Settings.",
     "gradient": "Gradient",
     "color": "Highlight color",
     "panel": "Panel style",

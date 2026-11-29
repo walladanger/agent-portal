@@ -670,5 +670,23 @@
       "unsupportedVersion": "This pairing link needs a newer version of the app.",
       "unknownType": "This pairing link uses a connection type this app doesn't know."
     }
+  },
+  "schemes": {
+    "title": "Esquema de color",
+    "hint": "Cada esquema usa el mismo resplandor inferior, combinado con su icono.",
+    "summary": "{{value}}",
+    "brightness": "Brillo",
+    "motion": "Movimiento sutil",
+    "motionHint": "Un desplazamiento lento del resplandor. Se apaga si el sistema pide reducir el movimiento.",
+    "matchIcon": "Igualar el icono al tema",
+    "matchIconHint": "Usa el icono correspondiente en la pantalla de inicio. Algunos launchers tardan unos segundos o pueden cerrar la app la primera vez.",
+    "names": {
+      "portal": "Naranja",
+      "ember": "Brasa",
+      "blue": "Azul",
+      "purple": "Morado",
+      "green": "Verde",
+      "grey": "Gris"
+    }
   }
 }

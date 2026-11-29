@@ -1,3 +1,4 @@
+import { schemeGradient } from './schemes';
 /** Pure model for animated background settings and named presets (no React/RN imports). */
 import { normalizeAppearance, type AppearanceSettings } from './appearance';
 import { hexToHsl, hslToHex, hueShift } from './color-math';
@@ -10,7 +11,7 @@ export type BackgroundKind = (typeof BACKGROUND_KINDS)[number];
 
 export const GLOW_POSITIONS = ['bottomRight', 'bottom', 'topLeft'] as const;
 export type GlowPosition = (typeof GLOW_POSITIONS)[number];
-export const DEFAULT_GLOW_POSITION: GlowPosition = 'bottomRight';
+export const DEFAULT_GLOW_POSITION: GlowPosition = 'bottom';
 const isGlowPosition = (v: unknown): v is GlowPosition => typeof v === 'string' && (GLOW_POSITIONS as readonly string[]).includes(v);
 
 export type BackgroundSettings = {
@@ -49,7 +50,7 @@ export type BackgroundSettings = {
   particleSizeMin: number;
   particleSizeMax: number;
   /**
-   * Where the soft glow sits on still gradients (`bottomRight` matches the original
+   * Where the soft glow sits on still gradients (`bottom` is the unified look: brightest at the foot of the screen
    * top-left-to-bottom-right wash). Animated styles ignore this.
    */
   glowPosition: GlowPosition;
@@ -93,10 +94,12 @@ const DEFAULT_MESH_STOPS: MeshStop[] = [
 /**
  * Saved presets store absolute values (robust across default changes); `schema` marks the format.
  * 2 = absolute values; 3 = adds chaos / glow / invert / layerColors (older presets migrate to neutral 0s).
- * 4 = adds glowPosition, motion and motionAmount for still gradients (missing values default to bottomRight
+ * 4 = adds glowPosition, motion and motionAmount for still gradients (missing values default to bottom).
+ * 5 = appearance is a color scheme + brightness; backgrounds are always the bottom-bright scheme gradient
+ *     (missing values default to Portal at brightness 0.5
  *     and subtle motion on).
  */
-export const PRESET_SCHEMA = 4;
+export const PRESET_SCHEMA = 5;
 export type BackgroundPreset = { id: string; name: string; settings: BackgroundSettings; appearance?: AppearanceSettings; schema?: number };
 
 const lerpHex = (a: string, b: string, t: number) => {
@@ -136,7 +139,7 @@ const mirror = (layers: string[], s: Pick<BackgroundSettings, 'colorA' | 'colorB
  * The deltas are also documented in docs/theming.md.
  */
 export const BACKGROUND_REFERENCES: Record<BackgroundKind, BackgroundSettings> = {
-  gradient: ref({ kind: 'gradient', colorA: '#6d5cff', colorB: '#1a1446', colorBack: '#0b0a2a', speed: 1, density: 0.5, intensity: 0.5, blur: 0, opacity: 1 }),
+  gradient: ref({ kind: 'gradient', colorA: '#ff5a1f', colorB: '#4a1f0e', colorBack: '#1a0c08', speed: 1, density: 0.5, intensity: 0.55, blur: 0, opacity: 1 }),
   video: ref({ kind: 'video', colorA: '#6d5cff', colorB: '#1a1446', colorBack: '#0b0a2a', speed: 1, density: 0.5, intensity: 0.6, blur: 0, opacity: 1 }),
   // Kokonut UI FloatingPathsBackground (dark mode): white strokes (currentColor) on neutral-950, 36 paths per fan,
   // both fans (position 1 and -1), stroke opacity 0.1 + i*0.03 (intensity 0.5 = x1), 20-30 s cycles (speed 1).
@@ -330,7 +333,8 @@ export function patchSettings(current: BackgroundSettings, patch: Partial<Backgr
 /**
  * Migrates one stored preset to the current schema (see PRESET_SCHEMA). Presets older than schema 3 get
  * neutral chaos/glow/invert (their original look) and per-layer colors derived from their own colors.
- * Schema 3 presets pick up glowPosition = bottomRight, which matches how gradients already rendered.
+ * Schema 3/4 presets pick up glowPosition. Schema 5 maps the look onto a unified color scheme and
+ * rewrites the background to that scheme's bottom-bright gradient.
  */
 export function migratePreset(p: BackgroundPreset): BackgroundPreset {
   const raw = (p.settings && typeof p.settings === 'object' ? { ...p.settings } : {}) as Partial<BackgroundSettings>;
@@ -341,8 +345,10 @@ export function migratePreset(p: BackgroundPreset): BackgroundPreset {
     if (legacy.colorA === undefined && typeof legacy.colorFront === 'string') legacy.colorA = legacy.colorFront;
     if (legacy.density === undefined && typeof legacy.pxSize === 'number') legacy.density = Math.min(1, Math.max(0, (legacy.pxSize - 1) / 9));
   }
-  const settings = normalizeSettings(old ? { ...raw, kind: raw.kind ?? 'gradient' } : raw);
-  return { ...p, settings, schema: PRESET_SCHEMA };
+  const legacySettings = normalizeSettings(old ? { ...raw, kind: raw.kind ?? 'gradient' } : raw);
+  const appearance = normalizeAppearance(p.appearance, legacySettings);
+  const settings = normalizeSettings({ ...legacySettings, ...schemeGradient(appearance.schemeId, appearance.brightness, appearance.motion) });
+  return { ...p, settings, appearance, schema: PRESET_SCHEMA };
 }
 
 export function normalizePresets(input: unknown): BackgroundPreset[] {
@@ -351,7 +357,7 @@ export function normalizePresets(input: unknown): BackgroundPreset[] {
     .filter((p): p is BackgroundPreset => Boolean(p) && typeof p.id === 'string' && typeof p.name === 'string')
     .map((p) => {
       const m = migratePreset(p);
-      return { id: p.id, name: p.name.trim().slice(0, 60) || 'Preset', settings: m.settings, schema: PRESET_SCHEMA, ...(p.appearance ? { appearance: normalizeAppearance(p.appearance) } : {}) };
+      return { id: p.id, name: p.name.trim().slice(0, 60) || 'Preset', settings: m.settings, schema: PRESET_SCHEMA, appearance: m.appearance };
     });
 }
 

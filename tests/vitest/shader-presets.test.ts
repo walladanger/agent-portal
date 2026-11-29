@@ -28,9 +28,11 @@ describe('shader background presets', () => {
     expect(paper.stops.length).toBeGreaterThanOrEqual(4);
   });
 
-  it('round-trips shader settings through saved presets', () => {
+  it('migrates a saved shader look onto the unified scheme gradient', () => {
     const s = { ...BACKGROUND_DEFAULTS.papermesh, scale: 0.8, distortion: 0.3, swirl: 0.6 };
-    const restored = normalizePresets(JSON.parse(JSON.stringify(savePreset([], 'P', s, 'id'))))[0].settings;
-    expect(restored).toMatchObject({ kind: 'papermesh', scale: 0.8, distortion: 0.3, swirl: 0.6 });
+    const restored = normalizePresets(JSON.parse(JSON.stringify(savePreset([], 'P', s, 'id'))))[0];
+    expect(restored.schema).toBe(5);
+    expect(restored.settings.kind).toBe('gradient');
+    expect(restored.settings.glowPosition).toBe('bottom');
   });
 });

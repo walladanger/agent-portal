@@ -47,10 +47,10 @@ export function GradientLayer({ settings, animate = false }: { settings: Backgro
   }, [moving, drift.periodMs, t]);
 
   const moveStyle = useAnimatedStyle(() => {
-    // A slow figure-eight-ish drift: x follows t, y lags on a half-sine.
+    // Mostly horizontal sway so the brightest area stays anchored near the bottom.
     const p = t.value;
     const x = (p - 0.5) * 2 * shift.value * w.value;
-    const y = Math.sin(p * Math.PI) * shift.value * h.value * 0.6 - shift.value * h.value * 0.3;
+    const y = Math.sin(p * Math.PI) * shift.value * h.value * 0.12;
     return { transform: [{ translateX: x }, { translateY: y }] };
   });
   const fadeStyle = useAnimatedStyle(() => ({ opacity: t.value * fade.value }));

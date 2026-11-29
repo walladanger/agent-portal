@@ -148,19 +148,15 @@
       ]
     },
     "look": {
-      "summary": "Choisissez la langue, la police, la taille du texte et la couleur d'accent. L'aperçu ci-dessus change aussitôt.",
+      "summary": "Choisissez un thème. Tous utilisent le même halo en bas, assorti à l’icône.",
       "details": [
-        "L'aperçu est une discussion d'exemple pour voir à quoi ressembleront les vraies conversations.",
-        "La taille du texte s'ajoute à celle définie sur votre téléphone.",
-        "La couleur d'accent suggère aussi des couleurs de fond pour l'étape suivante."
+        "Choisissez un thème. Tous utilisent le même halo en bas, assorti à l’icône."
       ]
     },
     "background": {
-      "summary": "Choisissez les couleurs derrière l'app et l'aspect des panneaux par-dessus.",
+      "summary": "La luminosité éclaircit ou assombrit le thème. Le mouvement discret peut être coupé, et l’est si le système demande moins de mouvement.",
       "details": [
-        "Les dégradés prédéfinis appliquent trois couleurs assorties d'un seul geste. La couleur de mise en avant ne change que la plus claire.",
-        "Le style de panneau change les cartes et les bulles : Verre est translucide, Plein est opaque, Net a des coins plus francs, Compact affiche plus de contenu.",
-        "Les fonds animés et les réglages fins sont dans Réglages › Apparence."
+        "La luminosité éclaircit ou assombrit le thème. Le mouvement discret peut être coupé, et l’est si le système demande moins de mouvement."
       ]
     }
   },
@@ -201,7 +197,7 @@
   },
   "look": {
     "title": "Apparence",
-    "subtitle": "Personnalisez l'app. Tout ce qui suit met l'aperçu à jour en direct.",
+    "subtitle": "Langue, taille du texte et un thème de couleur. Modifiable plus tard dans Réglages.",
     "previewLabel": "Aperçu en direct d'une discussion d'exemple",
     "accent": "Couleur d'accent",
     "later": "Affinez thèmes, polices, icônes et plus encore dans Réglages › Apparence.",
@@ -221,8 +217,8 @@
     }
   },
   "background": {
-    "title": "Fond et panneaux",
-    "subtitle": "Choisissez un dégradé de fond et un style de panneau. L'aperçu change en direct.",
+    "title": "Luminosité et mouvement",
+    "subtitle": "Éclaircir ou assombrir le thème, et choisir si le halo dérive. Modifiable plus tard dans Réglages.",
     "gradient": "Dégradé",
     "color": "Couleur de mise en avant",
     "panel": "Style de panneau",

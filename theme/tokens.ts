@@ -20,17 +20,17 @@ export type ThemeGlass = {
 export type ThemeOverlay = { tint: string; gradient: [string, string, string] };
 
 export const palette: ThemePalette = {
-  bgDeep: '#0b0a2a',
-  bg: '#120f38',
-  bgRaised: '#1a1446',
-  primary: '#5b4ae8',
-  primarySoft: '#8f82ff',
+  bgDeep: '#1a0c08',
+  bg: '#1a0c08',
+  bgRaised: '#1f1f1f',
+  primary: '#ff5a1f',
+  primarySoft: '#ff7a45',
   onPrimary: '#ffffff',
-  accent: '#a78bfa',
-  brand: '#8f82ff',
-  text: '#ece9ff',
-  textMuted: '#a9a3d6',
-  icon: '#9a93cc',
+  accent: '#ff7a45',
+  brand: '#ff5a1f',
+  text: '#ececec',
+  textMuted: '#a3a3a3',
+  icon: '#a3a3a3',
   success: '#5ee0b0',
   warning: '#f2c46b',
   danger: '#ff7a90',
@@ -38,19 +38,19 @@ export const palette: ThemePalette = {
 
 export const glass: ThemeGlass = {
   /** Translucent panel fill. */
-  panel: 'rgba(36, 28, 96, 0.55)',
-  panelStrong: 'rgba(30, 24, 82, 0.78)',
-  panelAlt: 'rgba(109, 92, 255, 0.16)',
-  border: 'rgba(255, 255, 255, 0.10)',
-  borderStrong: 'rgba(255, 255, 255, 0.18)',
+  panel: 'rgba(31, 31, 31, 0.92)',
+  panelStrong: 'rgba(31, 31, 31, 0.96)',
+  panelAlt: 'rgba(69, 69, 69, 0.35)',
+  border: 'rgba(69, 69, 69, 1)',
+  borderStrong: 'rgba(90, 90, 90, 1)',
   blurIntensity: 40,
   blurTint: 'dark',
 };
 
 export const overlay: ThemeOverlay = {
   /** Tint drawn over the motion background so content stays readable. */
-  tint: 'rgba(11, 10, 42, 0.62)',
-  gradient: ['#0b0a2a', '#1a1446', '#2a1d6b'],
+  tint: 'rgba(26, 12, 8, 0.35)',
+  gradient: ['#1a0c08', '#4a1f0e', '#ff5a1f'],
 };
 
 /** Chat bubble colors (see lib/backgrounds/bubble-styles.ts). */
@@ -59,15 +59,15 @@ export const bubble: {
   assistantBg: string; assistantBorder: string; assistantBorderWidth: number;
   assistantText: string; assistantMuted: string;
 } = {
-  userBg: '#5b4ae8', userBorder: '#5b4ae8', userBorderWidth: 1, userText: '#ffffff', userGradient: null,
-  assistantBg: 'rgba(36, 28, 96, 0.55)', assistantBorder: 'rgba(255, 255, 255, 0.10)', assistantBorderWidth: 1,
-  assistantText: '#ece9ff', assistantMuted: '#a9a3d6',
+  userBg: '#262626', userBorder: '#4a4a4a', userBorderWidth: 1, userText: '#ececec', userGradient: null,
+  assistantBg: '#1f1f1f', assistantBorder: '#454545', assistantBorderWidth: 1,
+  assistantText: '#ececec', assistantMuted: '#a3a3a3',
 };
 
 /** Chat chrome surfaces (see lib/backgrounds/surfaces.ts); defaults = the tinted indigo look. */
 export const chrome = {
-  fill: 'rgba(36, 28, 96, 0.55)', fillAlt: 'rgba(109, 92, 255, 0.16)', border: 'rgba(255, 255, 255, 0.10)', altBorder: 'transparent', altBorderWidth: 0,
-  text: '#ece9ff', muted: '#a9a3d6', icon: '#8f82ff', ink: '#1a1446',
+  fill: '#1f1f1f', fillAlt: '#1f1f1f', border: '#454545', altBorder: '#454545', altBorderWidth: 1,
+  text: '#ececec', muted: '#a3a3a3', icon: '#ececec', ink: '#1f1f1f', userFill: '#262626', userBorder: '#4a4a4a',
 };
 
 export const radius = { sm: 8, md: 12, lg: 18, xl: 24 };

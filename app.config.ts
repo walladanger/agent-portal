@@ -177,19 +177,19 @@ const config: ExpoConfig = {
   // EXPO_APP_NAME lets CI build side-by-side test APKs; defaults are unchanged.
   name: env('EXPO_APP_NAME') ?? (isDevelopmentVariant ? 'OpenCode Mobile Dev' : 'OpenCode Mobile'),
   slug: 'opencode-mobile',
-  version: '1.0.87-combined.2',
+  version: '1.0.88-combined.3',
   orientation: 'default',
   icon: './assets/images/icon.png',
   scheme: 'opencodemobile',
   userInterfaceStyle: 'automatic',
   android: {
     package: androidPackage,
-    versionCode: 87,
+    versionCode: 88,
     adaptiveIcon: {
       foregroundImage: './assets/images/adaptive-icon.png',
       backgroundImage: './assets/images/adaptive-icon-background.png',
       monochromeImage: './assets/images/adaptive-icon-monochrome.png',
-      backgroundColor: '#0b0a2a',
+      backgroundColor: '#1a0c08',
     },
     predictiveBackGestureEnabled: false,
     softwareKeyboardLayoutMode: 'resize',
@@ -225,6 +225,18 @@ const config: ExpoConfig = {
     },
   },
   plugins: [
+    [
+      'expo-runtime-app-icon',
+      {
+        icons: {
+          ember: './assets/icon-src/schemes/ember.png',
+          blue: './assets/icon-src/schemes/blue.png',
+          purple: './assets/icon-src/schemes/purple.png',
+          green: './assets/icon-src/schemes/green.png',
+          grey: './assets/icon-src/schemes/grey.png',
+        },
+      },
+    ],
     'expo-router',
     'expo-font',
     'expo-notifications',
@@ -272,9 +284,9 @@ const config: ExpoConfig = {
         image: './assets/images/splash-icon.png',
         imageWidth: 200,
         resizeMode: 'contain',
-        backgroundColor: '#0b0a2a',
+        backgroundColor: '#1a0c08',
         dark: {
-          backgroundColor: '#0b0a2a',
+          backgroundColor: '#1a0c08',
         },
       },
     ],

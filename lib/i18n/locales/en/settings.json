@@ -670,5 +670,23 @@
       "unsupportedVersion": "This pairing link needs a newer version of the app.",
       "unknownType": "This pairing link uses a connection type this app doesn't know."
     }
+  },
+  "schemes": {
+    "title": "Color scheme",
+    "hint": "Each scheme uses the same bottom-glow look, matched to its home-screen icon.",
+    "summary": "{{value}}",
+    "brightness": "Brightness",
+    "motion": "Subtle motion",
+    "motionHint": "A slow drift of the glow. Turns off automatically if your system asks to reduce motion.",
+    "matchIcon": "Match app icon to theme",
+    "matchIconHint": "Use the matching icon on your home screen. Some launchers take a few seconds to update, or may briefly close the app the first time.",
+    "names": {
+      "portal": "Orange",
+      "ember": "Ember",
+      "blue": "Blue",
+      "purple": "Purple",
+      "green": "Green",
+      "grey": "Grey"
+    }
   }
 }

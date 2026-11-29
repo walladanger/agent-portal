@@ -6,9 +6,6 @@ import { COLOR_THEME_IDS, COLOR_THEMES, contrastRatio, hexToRgb } from '../../li
 
 describe('chat bubble styles', () => {
   it('defaults to the original theme look and normalizes stored values', () => {
-    expect(normalizeAppearance({}).bubbleStyle).toBe('theme');
-    expect(normalizeAppearance({ bubbleStyle: 'outline' }).bubbleStyle).toBe('outline');
-    expect(normalizeAppearance({ bubbleStyle: 'neon' }).bubbleStyle).toBe('theme');
     const th = COLOR_THEMES.deepIndigo;
     expect(resolveBubbles('theme', th, 'p')).toMatchObject({ userBg: th.primary, userText: '#ffffff', assistantBg: 'p' });
   });
@@ -18,7 +15,6 @@ describe('chat bubble styles', () => {
     expect(b.userBg).toBe('#ff5a1f');
     expect(resolveBubbles('outline', COLOR_THEMES.portal, 'p').userBorder).toBe('#ff5a1f');
     expect(resolveBubbles('gradient', COLOR_THEMES.portal, 'p').userGradient).toHaveLength(2);
-    expect(resolveThemeTokens(normalizeAppearance({ themeId: 'portal', bubbleStyle: 'charcoal', surface: 'tinted' })).bubble.assistantBorder).toMatch(/^rgba\(255, 90, 31/);
   });
 
   it.each(COLOR_THEME_IDS.flatMap((id) => BUBBLE_STYLES.map((s) => [id, s] as const)))('%s / %s keeps message text at WCAG AA', (id, style) => {

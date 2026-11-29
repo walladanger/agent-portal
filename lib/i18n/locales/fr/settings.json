@@ -670,5 +670,23 @@
       "unsupportedVersion": "This pairing link needs a newer version of the app.",
       "unknownType": "This pairing link uses a connection type this app doesn't know."
     }
+  },
+  "schemes": {
+    "title": "Thème de couleur",
+    "hint": "Chaque thème utilise le même halo en bas de l’écran, assorti à son icône.",
+    "summary": "{{value}}",
+    "brightness": "Luminosité",
+    "motion": "Mouvement discret",
+    "motionHint": "Une lente dérive du halo. Se désactive si le système demande moins de mouvement.",
+    "matchIcon": "Adapter l’icône au thème",
+    "matchIconHint": "Utilise l’icône correspondante sur l’écran d’accueil. Certains lanceurs mettent quelques secondes à jour, ou peuvent fermer l’app au premier changement.",
+    "names": {
+      "portal": "Orange",
+      "ember": "Braise",
+      "blue": "Bleu",
+      "purple": "Violet",
+      "green": "Vert",
+      "grey": "Gris"
+    }
   }
 }

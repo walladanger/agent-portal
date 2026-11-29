@@ -9,8 +9,8 @@ import { useOnboardingNavigation } from '@/components/onboarding/use-onboarding-
 import { LANGUAGE_OPTIONS } from '@/components/settings/settings-utils';
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { COLOR_THEME_IDS, COLOR_THEMES } from '@/lib/backgrounds/color-themes';
 import { FONT_FAMILIES } from '@/lib/backgrounds/fonts';
+import { SCHEME_IDS, SCHEMES } from '@/lib/backgrounds/schemes';
 import { ONBOARDING_FONTS, ONBOARDING_TEXT_SIZES, textSizeIdForScale } from '@/lib/onboarding-look';
 import { useBackground } from '@/providers/background-context';
 import { usePreferences } from '@/providers/opencode-contexts';
@@ -20,7 +20,7 @@ export default function OnboardingLookScreen() {
   const navigation = useOnboardingNavigation('look');
   const palette = Colors[useColorScheme() ?? 'light'];
   const { chatPreferences, updateChatPreferences } = usePreferences();
-  const { appearance, settings, updateAppearance, selectTheme } = useBackground();
+  const { appearance, settings, updateAppearance, selectScheme } = useBackground();
   return (
     <OnboardingStep step="look" title={t('onboarding:look.title')} subtitle={t('onboarding:look.subtitle')} testID="onboarding-look" footer={
       <>
@@ -28,7 +28,7 @@ export default function OnboardingLookScreen() {
         <Button mode="contained" testID="onboarding-look-continue" onPress={navigation.next}>{t('onboarding:permissions.continue')}</Button>
       </>
     }>
-      <LookPreview background={settings} skinId={appearance.skinId} />
+      <LookPreview background={settings} />
       <OnboardingHelp testID="onboarding-look-help" summary={t('onboarding:help.look.summary')} details={t('onboarding:help.look.details', { returnObjects: true }) as string[]} />
       <ChoiceChips testID="onboarding-look-language" label={t('settings:language.title')} value={chatPreferences.language ?? 'system'}
         choices={[{ value: 'system', label: t('common:labels.systemDefault') }, ...LANGUAGE_OPTIONS]}
@@ -39,9 +39,9 @@ export default function OnboardingLookScreen() {
       <ChoiceChips testID="onboarding-look-size" label={t('settings:backgrounds.fonts.textSize')} value={textSizeIdForScale(appearance.textScale)}
         choices={ONBOARDING_TEXT_SIZES.map((size) => ({ value: size.id, label: t(`onboarding:look.sizes.${size.id}`) }))}
         onChange={(id) => updateAppearance({ textScale: ONBOARDING_TEXT_SIZES.find((size) => size.id === id)?.scale ?? 1 })} />
-      <ChoiceChips testID="onboarding-look-accent" label={t('onboarding:look.accent')} value={appearance.themeId}
-        choices={COLOR_THEME_IDS.map((id) => ({ value: id, label: t(`settings:backgrounds.theme.names.${id}`), swatch: COLOR_THEMES[id].primarySoft }))}
-        onChange={selectTheme} />
+      <ChoiceChips testID="onboarding-look-scheme" label={t('settings:schemes.title')} value={appearance.schemeId}
+        choices={SCHEME_IDS.map((id) => ({ value: id, label: t(`settings:schemes.names.${id}`), swatch: SCHEMES[id].accent }))}
+        onChange={selectScheme} />
       <Text testID="onboarding-look-later" variant="bodySmall" style={{ color: palette.muted }}>{t('onboarding:look.later')}</Text>
     </OnboardingStep>
   );

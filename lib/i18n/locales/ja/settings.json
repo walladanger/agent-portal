@@ -670,5 +670,23 @@
       "unsupportedVersion": "This pairing link needs a newer version of the app.",
       "unknownType": "This pairing link uses a connection type this app doesn't know."
     }
+  },
+  "schemes": {
+    "title": "カラースキーム",
+    "hint": "どのスキームも画面下からの同じ光で、アイコンの色と揃えています。",
+    "summary": "{{value}}",
+    "brightness": "明るさ",
+    "motion": "ゆるやかな動き",
+    "motionHint": "光がゆっくり漂います。システムの「視覚効果を減らす」がオンなら停止します。",
+    "matchIcon": "アプリアイコンをテーマに合わせる",
+    "matchIconHint": "ホーム画面で対応するアイコンを使います。ランチャーによっては数秒かかるか、初回だけアプリが閉じることがあります。",
+    "names": {
+      "portal": "オレンジ",
+      "ember": "エンバー",
+      "blue": "ブルー",
+      "purple": "パープル",
+      "green": "グリーン",
+      "grey": "グレー"
+    }
   }
 }
