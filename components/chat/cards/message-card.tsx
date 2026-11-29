@@ -84,7 +84,7 @@ function TranscriptMessageImpl({
                 icon="content-copy"
                 size={slim ? 14 : 16}
                 style={styles.messageActionButton}
-                iconColor={palette.muted}
+                iconColor={isUser && !flat ? metaColor : palette.muted}
                 onPress={onCopy}
               />
               {copied ? (
@@ -99,12 +99,12 @@ function TranscriptMessageImpl({
                   icon={speaking ? 'stop' : 'volume-high'}
                   size={slim ? 14 : 16}
                   style={styles.messageActionButton}
-                  iconColor={palette.muted}
+                  iconColor={isUser && !flat ? metaColor : palette.muted}
                   onPress={onToggleSpeak}
                 />
               ) : null}
-              {onFork ? <IconButton accessibilityLabel={t('chat:cards.fork')} icon="source-fork" size={slim ? 14 : 16} style={styles.messageActionButton} iconColor={palette.muted} onPress={onFork} /> : null}
-              {onRevert ? <IconButton accessibilityLabel={t('chat:cards.revert')} icon="undo-variant" size={slim ? 14 : 16} style={styles.messageActionButton} iconColor={palette.muted} onPress={onRevert} /> : null}
+              {onFork ? <IconButton accessibilityLabel={t('chat:cards.fork')} icon="source-fork" size={slim ? 14 : 16} style={styles.messageActionButton} iconColor={isUser && !flat ? metaColor : palette.muted} onPress={onFork} /> : null}
+              {onRevert ? <IconButton accessibilityLabel={t('chat:cards.revert')} icon="undo-variant" size={slim ? 14 : 16} style={styles.messageActionButton} iconColor={isUser && !flat ? metaColor : palette.muted} onPress={onRevert} /> : null}
               <Text variant="labelSmall" style={{ color: metaColor, opacity: isUser && !flat ? 0.82 : 1 }}>
                 {formatTimestamp(entry.createdAt)}
               </Text>
@@ -112,12 +112,15 @@ function TranscriptMessageImpl({
           </View>
           {attachments.length > 0 ? <AttachmentStrip attachments={attachments} /> : null}
           {entry.text ? (
-            <MarkdownText
-              text={entry.text}
-              color={textColor}
-              fontSize={fontSize}
-              mutedColor={flat ? palette.muted : isUser ? palette.onBubbleUser : palette.muted}
-            />
+            // Positioned so it paints above the (absolute) gradient fill on web too.
+            <View style={styles.aboveFill}>
+              <MarkdownText
+                text={entry.text}
+                color={textColor}
+                fontSize={fontSize}
+                mutedColor={flat ? palette.muted : isUser ? palette.onBubbleUser : palette.muted}
+              />
+            </View>
           ) : null}
           {entry.error ? <Text variant="bodyMedium" style={{ color: palette.danger }}>{entry.error}</Text> : null}
           {!isUser && detailSummary.length > 0 ? (
@@ -157,6 +160,7 @@ const styles = StyleSheet.create({
   messageRowUser: { alignItems: 'flex-end' },
   messageRowFlat: { alignItems: 'stretch' },
   messageTouchable: { alignSelf: 'stretch', borderRadius: 24 },
+  aboveFill: { position: 'relative' },
   messageBubble: {
     borderRadius: 24,
     borderWidth: 1,
