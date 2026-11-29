@@ -103,7 +103,7 @@ jobs:
         run: |
           set -eo pipefail
           git fetch --force --tags origin 'refs/tags/agent-portal-test-*:refs/tags/agent-portal-test-*' || true
-          MAX=$(git tag -l 'agent-portal-test-*' | sed -E 's/^agent-portal-test-//' | grep -E '^[0-9]+$' | sort -n | tail -1)
+          MAX=$(git tag -l 'agent-portal-test-*' | sed -E 's/^agent-portal-test-//' | grep -E '^[0-9]+$' | sort -n | tail -1 || true)
           N=$(( ${MAX:-0} + 1 ))
           VERSION_NAME="${VERSION_NAME_OVERRIDE:-${BASE_VERSION_NAME}-test.${N}}"
           VERSION_CODE="${VERSION_CODE_OVERRIDE:-$(( VERSION_CODE_FLOOR + N ))}"
