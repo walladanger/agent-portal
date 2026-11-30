@@ -40,7 +40,7 @@ describe('widget snapshot', () => {
       id: 'busy',
       title: 'Fix the parser',
       status: 'busy',
-      link: 'opencodemobile://session/busy?project=%2Frepo&connectionScope=scope',
+      link: 'agentportal://session/busy?project=%2Frepo&connectionScope=scope',
     });
     expect(snapshot.sessions.map((entry) => entry.status)).toEqual(['busy', 'idle', 'retry']);
   });
@@ -85,6 +85,7 @@ describe('widget snapshot', () => {
       updatedAt: 42,
       sessions: [
         { id: 'ok', title: 'Good', status: 'busy', link: 'opencodemobile://session/ok?project=%2Fr&connectionScope=s' },
+        { id: 'ok-new', title: 'Also good', status: 'idle', link: 'agentportal://session/ok-new?project=%2Fr&connectionScope=s' },
         { id: 'bad-link', title: 'Bad', status: 'idle', link: 'https://example.com' },
         { id: 'bad-status', title: 'Bad', status: 'running', link: 'opencodemobile://session/x' },
         { id: 'bad-title', title: '  ', status: 'idle', link: 'opencodemobile://session/x' },
@@ -95,6 +96,7 @@ describe('widget snapshot', () => {
       updatedAt: 42,
       sessions: [
         { id: 'ok', title: 'Good', status: 'busy', link: 'opencodemobile://session/ok?project=%2Fr&connectionScope=s' },
+        { id: 'ok-new', title: 'Also good', status: 'idle', link: 'agentportal://session/ok-new?project=%2Fr&connectionScope=s' },
       ],
     });
   });

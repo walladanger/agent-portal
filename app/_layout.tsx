@@ -1,5 +1,6 @@
+import '../global.css';
 import Constants from 'expo-constants';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider, usePathname } from 'expo-router';
+import { DarkTheme, Stack, ThemeProvider, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useLayoutEffect } from 'react';
@@ -17,7 +18,24 @@ import { installGlobalErrorHandler } from '@/lib/error-reporting';
 import '@/lib/i18n';
 import { useOnboarding, useUpdates } from '@/providers/opencode-contexts';
 import { UpdateNotice } from '@/components/ui/update-notice';
+import { MotionBackground } from '@/components/background/motion-background';
+import { BackgroundProvider } from '@/providers/background-context';
+import { glass as themeGlass, palette as themePalette } from '@/theme/tokens';
 import { OpencodeProvider } from '@/providers/opencode-provider';
+
+function getNavigationTheme() {
+  return {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    background: 'transparent',
+    card: 'transparent',
+    primary: themePalette.primarySoft,
+    text: themePalette.text,
+    border: themeGlass.border,
+  },
+  };
+}
 
 export const unstable_settings = {
   anchor: '(tabs)',
@@ -30,8 +48,10 @@ export { ErrorBoundary } from 'expo-router';
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
-  const paperTheme = getPaperTheme(colorScheme === 'dark' ? 'dark' : 'light');
+  // Subscribes to live color-theme changes.
+  useColorScheme();
+  const paperTheme = getPaperTheme('dark');
+  const navigationTheme = getNavigationTheme();
   const isE2EMode = Boolean(Constants.expoConfig?.extra?.e2eMode);
 
   useEffect(() => {
@@ -51,16 +71,19 @@ export default function RootLayout() {
   }, [isE2EMode]);
 
   return (
-    <GestureHandlerRootView style={styles.root}>
+    <GestureHandlerRootView style={[styles.root, { backgroundColor: themePalette.bgDeep }]}>
       <SafeAreaProvider>
         <OpencodeProvider>
+          <BackgroundProvider>
           <PaperProvider theme={paperTheme}>
-            <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+            <ThemeProvider value={navigationTheme}>
+              <MotionBackground />
               <RootNavigator />
               <UpdateHost />
-              <StatusBar style="auto" />
+              <StatusBar style="light" />
             </ThemeProvider>
           </PaperProvider>
+          </BackgroundProvider>
         </OpencodeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
@@ -97,7 +120,7 @@ function RootNavigator() {
 
   if (!isHydrated) {
     return (
-      <View style={[styles.hydration, { backgroundColor: palette.background }]}>
+      <View style={[styles.hydration, { backgroundColor: palette.backgroundSolid }]}>
         <ActivityIndicator size="large" color={palette.tint} />
       </View>
     );
@@ -106,7 +129,7 @@ function RootNavigator() {
   const onboardingVisible = !onboardingCompleted || onboardingActive;
 
   return (
-    <Stack>
+    <Stack screenOptions={{ contentStyle: { backgroundColor: 'transparent' } }}>
       <Stack.Protected guard={onboardingCompleted}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="session/[id]" options={{ headerShown: false }} />
@@ -115,6 +138,7 @@ function RootNavigator() {
         <Stack.Screen name="onboarding" options={{ headerShown: false }} />
       </Stack.Protected>
       <Stack.Screen name="share" options={{ headerShown: false }} />
+      <Stack.Screen name="connect" options={{ headerShown: false }} />
     </Stack>
   );
 }

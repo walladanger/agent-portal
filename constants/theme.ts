@@ -1,54 +1,64 @@
 import { Platform } from 'react-native';
 
-const tintColorLight = '#0F8A6C';
-const tintColorDark = '#7AE7C0';
+import { bubble, chrome, glass, palette, subscribeThemeTokens, typography } from '@/theme/tokens';
+
+// Derived from theme/tokens.ts (the single theme file). Both schemes use the
+// glass theme; `background` is transparent so MotionBackground shows through,
+// and `backgroundSolid` is for surfaces that must stay opaque. Rebuilt in place
+// whenever a color theme is applied (see applyThemeTokens).
+function buildColors() {
+  return {
+    text: palette.text,
+    background: 'transparent',
+    backgroundSolid: palette.bg,
+    surface: glass.panel,
+    surfaceAlt: glass.panelAlt,
+    surfaceSolid: palette.bgRaised,
+    // Sheets, dialogs and full-screen modals are always opaque so the screen
+    // behind never shows through, whatever the skin (Glass stays for in-page cards).
+    sheet: palette.bgRaised,
+    modalBackground: palette.bg,
+    scrim: 'rgba(0, 0, 0, 0.6)',
+    card: glass.panel,
+    tint: palette.primarySoft,
+    accent: palette.accent,
+    muted: palette.textMuted,
+    border: glass.border,
+    icon: palette.icon,
+    success: palette.success,
+    warning: palette.warning,
+    danger: palette.danger,
+    bubbleUser: bubble.userBg,
+    onBubbleUser: bubble.userText,
+    bubbleUserBorder: bubble.userBorder,
+    bubbleUserBorderWidth: bubble.userBorderWidth,
+    bubbleUserGradient: bubble.userGradient,
+    bubbleAssistant: bubble.assistantBg,
+    bubbleAssistantBorder: bubble.assistantBorder,
+    bubbleAssistantBorderWidth: bubble.assistantBorderWidth,
+    onBubbleAssistant: bubble.assistantText,
+    onBubbleAssistantMuted: bubble.assistantMuted,
+    brand: palette.brand,
+    chrome: chrome.fill,
+    chromeAlt: chrome.fillAlt,
+    chromeBorder: chrome.border,
+    chromeAltBorder: chrome.altBorder,
+    chromeAltBorderWidth: chrome.altBorderWidth,
+    onChrome: chrome.text,
+    onChromeMuted: chrome.muted,
+    chromeIcon: chrome.icon,
+    chromeInk: chrome.ink,
+    tabBackground: glass.panelStrong,
+    tabIconDefault: palette.icon,
+    tabIconSelected: palette.primarySoft,
+  };
+}
 
 export const Colors = {
-  light: {
-    text: '#172126',
-    background: '#F4F7F4',
-    surface: '#FCFDFC',
-    surfaceAlt: '#E7EFEA',
-    card: '#FFFFFF',
-    tint: tintColorLight,
-    accent: '#125F53',
-    muted: '#667874',
-    border: '#D6E1DC',
-    icon: '#8B989B',
-    success: '#147D64',
-    warning: '#A56A0D',
-    danger: '#B64545',
-    bubbleUser: '#135C4E',
-    onBubbleUser: '#F5FFFB',
-    bubbleAssistant: '#EEF4F1',
-    onBubbleAssistant: '#182320',
-    tabBackground: '#F9FBFA',
-    tabIconDefault: '#8B989B',
-    tabIconSelected: tintColorLight,
-  },
-  dark: {
-    text: '#EAF3EF',
-    background: '#0F1614',
-    surface: '#16201D',
-    surfaceAlt: '#20302C',
-    card: '#16201D',
-    tint: tintColorDark,
-    accent: '#58D4AB',
-    muted: '#9AADA8',
-    border: '#2B3C38',
-    icon: '#839793',
-    success: '#63D9B1',
-    warning: '#E6B35A',
-    danger: '#F08A8A',
-    bubbleUser: '#1C6B5C',
-    onBubbleUser: '#F3FFFB',
-    bubbleAssistant: '#182320',
-    onBubbleAssistant: '#EAF3EF',
-    tabBackground: '#121A18',
-    tabIconDefault: '#839793',
-    tabIconSelected: tintColorDark,
-  },
+  light: buildColors(),
+  dark: buildColors(),
 };
+
 
 export const Fonts = Platform.select({
   ios: {
@@ -72,4 +82,18 @@ export const Fonts = Platform.select({
     mono: "SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace",
     display: "'Avenir Next', 'Segoe UI', 'Trebuchet MS', sans-serif",
   },
+});
+
+const platformFonts = { ...Fonts };
+
+// Keep Colors and Fonts in sync with live theme / font changes from Settings > Appearance.
+subscribeThemeTokens(() => {
+  Object.assign(Colors.light, buildColors());
+  Object.assign(Colors.dark, buildColors());
+  Object.assign(Fonts, {
+    sans: typography.sans ?? platformFonts.sans,
+    display: typography.sansBold ?? platformFonts.display,
+    rounded: typography.sans ?? platformFonts.rounded,
+    mono: typography.mono ?? platformFonts.mono,
+  });
 });

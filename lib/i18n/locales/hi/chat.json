@@ -265,8 +265,8 @@
   "session": {
     "chooseProject": "प्रोजेक्ट चुनें",
     "selectProject": "इसकी चैट संदर्भ खोलने के लिए प्रोजेक्ट टैब में एक प्रोजेक्ट चुनें।",
-    "opening": "OpenCode Mobile खोला जा रहा है",
-    "loading": "इस OpenCode Mobile प्रोजेक्ट का नवीनतम सेशन लोड हो रहा है।"
+    "opening": "Agent Portal खोला जा रहा है",
+    "loading": "इस Agent Portal प्रोजेक्ट का नवीनतम सेशन लोड हो रहा है।"
   },
   "deepLink": {
     "missingSessionId": "इस सेशन लिंक में सेशन ID नहीं है।",
@@ -297,5 +297,14 @@
     "mcpAuthTitle": "MCP प्रमाणीकरण आवश्यक",
     "mcpAuthNeeded": "MCP सर्वर {{name}} को प्रमाणीकरण चाहिए। पूरा करने के लिए लिंक खोलें, फिर पुनः प्रयास करें।",
     "openAuthLink": "लिंक खोलें"
+  },
+  "options": {
+    "title": "Chat options",
+    "attach": "Attach files",
+    "model": "Model",
+    "mode": "Mode",
+    "approvals": "Approvals",
+    "usage": "Session usage",
+    "open": "More options"
   }
 }

@@ -265,8 +265,8 @@
   "session": {
     "chooseProject": "Choose a project",
     "selectProject": "Select a project in the Projects tab to open its chat context.",
-    "opening": "Opening OpenCode Mobile",
-    "loading": "Loading the latest session for this OpenCode Mobile project."
+    "opening": "Opening Agent Portal",
+    "loading": "Loading the latest session for this Agent Portal project."
   },
   "deepLink": {
     "missingSessionId": "This session link is missing a session ID.",
@@ -297,5 +297,14 @@
     "mcpAuthTitle": "MCP authentication required",
     "mcpAuthNeeded": "The MCP server {{name}} needs authentication. Open the link to finish, then retry.",
     "openAuthLink": "Open link"
+  },
+  "options": {
+    "title": "Chat options",
+    "attach": "Attach files",
+    "model": "Model",
+    "mode": "Mode",
+    "approvals": "Approvals",
+    "usage": "Session usage",
+    "open": "More options"
   }
 }

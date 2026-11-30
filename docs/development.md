@@ -1,6 +1,6 @@
 # Development
 
-OpenCode Mobile is built with Expo and React Native.
+Agent Portal is built with Expo and React Native.
 
 ### Requirements
 
@@ -16,8 +16,8 @@ The unit suite runs under Vitest 5, which requires Node `^22.12.0 || ^24.0.0 || 
 
 1. Clone the repository and install dependencies:
    ```bash
-   git clone https://github.com/walladanger/multiprovider-mobile-to-local-agent.git
-   cd multiprovider-mobile-to-local-agent
+   git clone https://github.com/walladanger/agent-portal.git
+   cd agent-portal
    npm install
    ```
 
@@ -47,6 +47,9 @@ npm run build:ios:local # Build iOS release archive locally
 
 ### Android Builds
 
+Numbered sideload test APKs (Agent Portal test #N) are published by the **Android APK** workflow. See [Test builds](test-builds.md) for versioning and how to trigger a run.
+
+
 Build a production Android release:
 ```bash
 npm run build:android
@@ -63,7 +66,7 @@ ML Kit barcode scanning, and Firebase Cloud Messaging):
 npm run build:foss:android
 ```
 
-Install `android/app/build/outputs/apk/debug/app-debug.apk` (**OpenCode Mobile
+Install `android/app/build/outputs/apk/debug/app-debug.apk` (**Agent Portal
 Dev**) and use `EXPO_APP_VARIANT=development npm run start:dev-client`. Both prebuild and Gradle use the
 development variant. The APK built from a push to `main` uses production. See
 [F-Droid and FOSS builds](fdroid.md) for the FOSS variant's scope and distribution.

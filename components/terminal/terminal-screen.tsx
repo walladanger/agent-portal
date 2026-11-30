@@ -26,6 +26,7 @@ import { NewTerminalSheet } from './new-terminal-sheet';
 import { useWorkspaceTerminals } from '@/providers/use-workspace-terminals';
 import { WorkspaceScope, useWorkspaces } from '@/providers/workspace-context';
 import type { WorkspaceTarget } from '@/providers/workspace-types';
+import { HomeButton } from '@/components/ui/home-button';
 import { OverlaySheet } from '@/components/ui/overlay-sheet';
 import { SwipeRow } from '@/components/ui/swipe-row';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -107,6 +108,7 @@ function TerminalContent() {
           style={[styles.header, { backgroundColor: palette.surface, paddingTop: insets.top, height: (slim ? 52 : 64) + insets.top }]}
           statusBarHeight={0}
           elevated>
+          <View style={{ paddingLeft: 12, paddingRight: 4 }}><HomeButton /></View>
           <View style={styles.headerMain}>
             <Pressable
               testID="terminal-selector"

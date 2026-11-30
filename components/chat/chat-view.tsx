@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import * as Clipboard from 'expo-clipboard';
 import { useTranslation } from 'react-i18next';
 import { Alert, Keyboard, KeyboardAvoidingView, Linking, Platform, Pressable, View } from 'react-native';
@@ -28,6 +29,7 @@ export function ChatView() {
   const insets = useSafeAreaInsets();
   const { presentation } = useWorkspaces();
   const { header, content, composer, overlay, actions } = useChatViewController();
+  const [usageVisible, setUsageVisible] = useState(false);
 
   const progressAction = !content.awaitingUserInput && content.currentTodos.length > 0 ? (
     <FAB
@@ -36,8 +38,8 @@ export function ChatView() {
       icon={content.progressIcon}
       accessibilityLabel={t('chat:content.openProgressLabel', { completed: content.completedTodoCount, total: content.currentTodos.length })}
       onPress={() => actions.setProgressVisible(true)}
-      style={[styles.progressFab, content.diffCount > 0 && styles.progressFabInline, { backgroundColor: palette.surfaceAlt }]}
-      color={palette.tint}
+      style={[styles.progressFab, content.diffCount > 0 && styles.progressFabInline, { backgroundColor: palette.chromeAlt, borderColor: palette.chromeAltBorder, borderWidth: palette.chromeAltBorderWidth }]}
+      color={palette.chromeIcon}
     />
   ) : null;
 
@@ -47,7 +49,6 @@ export function ChatView() {
         style={[styles.screen, { backgroundColor: palette.background }]}
         behavior="padding">
         <ChatHeader
-          activeProjectLabel={header.activeProject?.label}
           connectionStatus={header.connection.status}
           conversation={header.conversation}
           contextLimit={header.contextModel?.contextLimit}
@@ -57,6 +58,8 @@ export function ChatView() {
           onConfirmStopConversation={actions.handleConfirmStopConversation}
           onCreateSession={() => void actions.handleNewSession()}
           onOpenSessionMenu={() => actions.setSessionMenuVisible(true)}
+          usageVisible={usageVisible}
+          onCloseUsage={() => setUsageVisible(false)}
           palette={palette}
           selectedSession={header.selectedSession}
           latestAssistantTurnUsage={header.latestAssistantTurnUsage}
@@ -196,8 +199,8 @@ export function ChatView() {
                   ? t('chat:diff.filesChangedCompact', { files: content.diffCount, count: content.diffCount, additions: content.diffAdditions, deletions: content.diffDeletions })
                   : t('chat:diff.filesChangedSimple', { files: content.diffCount, count: content.diffCount })}`}
                 onPress={() => { Keyboard.dismiss(); actions.setChangesVisible(true); }}
-                style={({ pressed }) => [styles.changesChip, { backgroundColor: palette.surfaceAlt, opacity: pressed ? 0.75 : 1 }]}>
-                <Text variant="labelLarge" style={{ color: palette.text }}>{t('chat:diff.filesChangedSimple', { files: content.diffCount, count: content.diffCount })}</Text>
+                style={({ pressed }) => [styles.changesChip, { backgroundColor: palette.chromeAlt, borderColor: palette.chromeAltBorder, borderWidth: palette.chromeAltBorderWidth, opacity: pressed ? 0.75 : 1 }]}>
+                <Text variant="labelLarge" style={{ color: palette.onChrome }}>{t('chat:diff.filesChangedSimple', { files: content.diffCount, count: content.diffCount })}</Text>
                 {content.currentDiffs.length > 0 ? <>
                   <Text variant="labelLarge" style={{ color: palette.success }}>+{content.diffAdditions}</Text>
                   <Text variant="labelLarge" style={{ color: palette.danger }}>−{content.diffDeletions}</Text>
@@ -244,6 +247,7 @@ export function ChatView() {
           isUpdatingAutoApprove={composer.isUpdatingAutoApprove}
           onToggleConversationMode={() => void actions.toggleConversationMode()}
           onAttach={() => void actions.handleAttach()}
+          onOpenUsage={() => setUsageVisible(true)}
           onDraftChange={(value) => {
             actions.setSendFeedback(undefined);
             actions.setDraft(value);

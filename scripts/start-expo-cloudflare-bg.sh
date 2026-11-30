@@ -3,8 +3,8 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-LOG_FILE="${EXPO_DEV_LOG_FILE:-/tmp/opencode-mobile-expo.log}"
-PID_FILE="${EXPO_DEV_PID_FILE:-/tmp/opencode-mobile-expo.pid}"
+LOG_FILE="${EXPO_DEV_LOG_FILE:-/tmp/agent-portal-expo.log}"
+PID_FILE="${EXPO_DEV_PID_FILE:-/tmp/agent-portal-expo.pid}"
 PORT="${EXPO_DEV_PORT:-8081}"
 
 cd "$ROOT_DIR"

@@ -35,8 +35,8 @@ docs it references.
    ```ts
    ios: {
      enabled: true,
-     extensionBundleIdentifier: 'app.getopencode.mobile.ShareExtension',
-     appGroupId: 'group.app.getopencode.mobile',
+     extensionBundleIdentifier: 'com.walladanger.agentportal.ShareExtension',
+     appGroupId: 'group.com.walladanger.agentportal',
      activationRule: {
        supportsText: true,
        supportsWebUrlWithMaxCount: 1,
@@ -48,7 +48,7 @@ docs it references.
    }
    ```
    Values must match the actual Apple Developer team identifiers. The
-   development variant (`app.getopencode.mobile.dev`) needs its own extension
+   development variant (`com.walladanger.agentportal.dev`) needs its own extension
    bundle id and App Group.
 2. **Apple / EAS provisioning** — create the Share Extension bundle identifier
    and the App Group in the Apple Developer account; attach both to the

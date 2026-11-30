@@ -48,6 +48,7 @@ export async function openReadyChat(page) {
 }
 
 export async function openChatLibrary(page) {
+  await closeChatOptions(page);
   await page.getByRole('button', { name: /^Open chats/ }).click();
   await expect(page.getByTestId('chat-library')).toBeVisible();
 }
@@ -83,7 +84,27 @@ export async function goToTab(page, name) {
   await closeSettingsOverlay(page);
   const changes = page.getByTestId('changes-overlay');
   if (await changes.isVisible().catch(() => false)) await changes.getByRole('button', { name: 'Close', exact: true }).click();
-  await page.getByRole('tab', { name }).click();
+  const options = page.getByTestId('chat-options');
+  if (await options.isVisible().catch(() => false)) await options.getByRole('button', { name: 'Close', exact: true }).first().click();
+  // No tab bar any more: the round back button opens the home menu, which lists the screens.
+  const menu = page.getByTestId('home-menu');
+  if (!(await menu.isVisible().catch(() => false))) await page.getByTestId('nav-home-button').filter({ visible: true }).first().click();
+  await expect(menu).toBeVisible();
+  await page.getByTestId(`home-item-${name.toLowerCase()}`).click();
+  await expect(menu).toBeHidden();
+}
+
+// The "+" in the composer opens the chat options sheet (attach, model, mode, approvals, usage).
+export async function openChatOptions(page) {
+  const sheet = page.getByTestId('chat-options');
+  if (!(await sheet.isVisible().catch(() => false))) await page.getByTestId('chat-options-button').filter({ visible: true }).first().click();
+  await expect(sheet).toBeVisible();
+}
+
+export async function closeChatOptions(page) {
+  const sheet = page.getByTestId('chat-options');
+  if (await sheet.isVisible().catch(() => false)) await sheet.getByRole('button', { name: 'Close', exact: true }).first().click();
+  await expect(sheet).toBeHidden();
 }
 
 export async function chatAction(page, title, action) {
@@ -285,6 +306,7 @@ export async function ensureAiSection(page) {
 }
 
 export async function sendPrompt(page, prompt) {
+  await closeChatOptions(page);
   const input = page.getByPlaceholder('Ask anything...');
   const primary = page.getByTestId('chat-primary-button');
   // The composer mounts after boot and, on small viewports, after a resize
@@ -322,6 +344,7 @@ export async function waitForServer(request, url, timeoutMs = 10_000) {
 
 export async function attachFile(page, name, mimeType, buffer) {
   const chooser = page.waitForEvent('filechooser');
+  await openChatOptions(page);
   await page.getByTestId('chat-attach-button').click();
   await (await chooser).setFiles({ name, mimeType, buffer });
 }

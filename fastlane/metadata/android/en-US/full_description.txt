@@ -1,4 +1,4 @@
-OpenCode Mobile is an independent, community-built mobile companion for OpenCode. It connects to the OpenCode server you already run and gives you a focused control surface when you are away from your desk.
+Agent Portal is an independent, community-built mobile companion for OpenCode. It connects to the OpenCode server you already run and gives you a focused control surface when you are away from your desk.
 
 This F-Droid build connects only to OpenCode servers that you host or control. Your source code stays on your OpenCode host; the app talks to infrastructure you choose.
 

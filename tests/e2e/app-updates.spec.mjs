@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { goToTab } from './helpers/flows.mjs';
+
 async function boot(page, request, snapshot = { phase: 'available', version: '59' }, startResult = true, nativeConsent = true) {
   await request.post('http://127.0.0.1:44096/__control/reset', { data: { scenario: 'happy-path' } });
   await page.addInitScript(({ snapshot, startResult, nativeConsent }) => {
@@ -30,11 +32,10 @@ test('downloads without installing; open sheets suppress the ready offer', async
   }
   await page.screenshot({ path: '/tmp/opencode-updates-mobile-dark.png' });
   const banner = await notice(page).boundingBox();
-  const tabs = await page.getByRole('tab', { name: /Settings/ }).boundingBox();
   const composer = await page.getByPlaceholder('Ask anything...').boundingBox();
   expect(composer.y + composer.height).toBeLessThanOrEqual(banner.y);
-  expect(banner.y + banner.height).toBeLessThanOrEqual(tabs.y);
-  await page.getByRole('tab', { name: /Settings/ }).click();
+  expect(banner.y + banner.height).toBeLessThanOrEqual(844);
+  await goToTab(page, 'Settings');
   await page.getByRole('button', { name: /^Advanced\./ }).click();
   await expect(page.getByTestId('settings-section-overlay')).toBeVisible();
   await page.evaluate(() => globalThis.__appUpdateTest.emit({ phase: 'downloaded' }));
@@ -74,7 +75,7 @@ test('cancelled native consent does not repeatedly offer the same update', async
   await boot(page, request, { phase: 'available', version: '59' }, false);
   await expect(notice(page)).toHaveCount(0);
   await expect(page.getByText('Opening the update…', { exact: true })).toHaveCount(0);
-  await page.getByRole('tab', { name: /Project/ }).click();
+  await goToTab(page, 'Projects');
   await expect(notice(page)).toHaveCount(0);
   expect(await page.evaluate(() => globalThis.__appUpdateTest.events)).toEqual(['start']);
 });
@@ -103,7 +104,7 @@ test('the nonmodal banner fits a small screen and keeps navigation usable', asyn
   await expect(notice(page)).toHaveCount(0);
   await page.getByPlaceholder('Ask anything...').fill('');
   await expect(notice(page)).toBeVisible();
-  await page.getByRole('tab', { name: /Project/ }).click();
+  await goToTab(page, 'Projects');
   await expect(page).toHaveURL(/projects/);
   await expect(notice(page)).toBeVisible();
   expect(await page.evaluate(() => globalThis.__appUpdateTest.events)).toEqual([]);

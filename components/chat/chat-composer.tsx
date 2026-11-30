@@ -1,10 +1,14 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Keyboard, Platform, useWindowDimensions, View } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import type { ComponentProps } from 'react';
+import { Keyboard, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Chip, IconButton, Surface, Text } from 'react-native-paper';
 
 import { Colors } from '@/constants/theme';
 import { TextInput } from '@/components/ui/text-input';
+import { OverlaySheet } from '@/components/ui/overlay-sheet';
+import { RoundButton } from '@/components/ui/round-button';
 import { NativeSelect } from '@/components/ui/native-select';
 import { AttachmentStrip } from '@/components/chat/attachment-strip';
 import { ModelPicker } from '@/components/chat/model-picker';
@@ -32,6 +36,7 @@ type ChatComposerProps = {
   isUpdatingAutoApprove: boolean;
   autoApproveAvailable?: boolean;
   onAttach: () => void;
+  onOpenUsage: () => void;
   onDraftChange: (value: string) => void;
   onRemoveAttachment: (index: number) => void;
   onSend: () => void;
@@ -67,6 +72,7 @@ export function ChatComposer({
   isUpdatingAutoApprove,
   autoApproveAvailable = true,
   onAttach,
+  onOpenUsage,
   onCommandSelect,
   onDraftChange,
   onRemoveAttachment,
@@ -84,8 +90,7 @@ export function ChatComposer({
   visibleModels,
 }: ChatComposerProps) {
   const { t } = useTranslation();
-  const { fontScale } = useWindowDimensions();
-  // iOS grows the native multiline input itself, and Paper's dense container
+    // iOS grows the native multiline input itself, and Paper's dense container
   // floors that growth at its 40 px minimum, so slim shares the same floor.
   const minInputHeight = slim ? 40 : 44;
   const maxInputHeight = slim ? 90 : 110;
@@ -104,6 +109,7 @@ export function ChatComposer({
   // Android/web size the input from content-size events. iOS lets the native
   // multiline input grow and scroll at the cap instead of measuring a hidden
   // copy, which lagged a layout pass behind the text on device.
+  const [optionsVisible, setOptionsVisible] = useState(false);
   const [inputHeight, setInputHeight] = useState(minInputHeight);
   const displayedInputHeight = draft ? Math.min(maxInputHeight, Math.max(minInputHeight, inputHeight)) : minInputHeight;
   const inputTextStyle = [styles.composerTextArea, slim && { fontSize: 15 }];
@@ -135,7 +141,7 @@ export function ChatComposer({
 
   return (
     <Surface
-      style={[styles.composer, slim && slimStyles.composer, { backgroundColor: palette.background, borderTopWidth: 0 }]}
+      style={[styles.composer, slim && slimStyles.composer, { backgroundColor: 'transparent', borderTopWidth: 0 }]}
       elevation={0}>
       {conversation.active ? (
         <View style={[styles.conversationBanner, { backgroundColor: `${palette.tint}10`, borderColor: `${palette.tint}28` }]}>
@@ -169,7 +175,7 @@ export function ChatComposer({
         </View>
       ) : null}
 
-      <View testID="chat-composer-card" style={[styles.composerCard, slim && { borderRadius: 22 }, { backgroundColor: palette.surfaceAlt }]}>
+      <View testID="chat-composer-card" style={[styles.composerCard, slim && { borderRadius: 22 }, { backgroundColor: palette.chrome, borderColor: palette.chromeBorder }]}>
         <TextInput
           testID="chat-prompt-input"
           mode="flat"
@@ -181,75 +187,35 @@ export function ChatComposer({
           multiline
           scrollEnabled={Platform.OS === 'ios' ? true : displayedInputHeight >= maxInputHeight}
           placeholder={t('chat:composer.placeholder')}
-          placeholderTextColor={palette.muted}
+          placeholderTextColor={palette.onChromeMuted}
           style={[
             inputTextStyle,
             Platform.OS === 'ios'
               // Let the platform size the multiline input and scroll at the cap.
-              ? { minHeight: minInputHeight, maxHeight: maxInputHeight, color: palette.text }
-              : { height: displayedInputHeight, color: palette.text },
+              ? { minHeight: minInputHeight, maxHeight: maxInputHeight, color: palette.onChrome }
+              : { height: displayedInputHeight, color: palette.onChrome },
           ]}
           contentStyle={Platform.OS === 'ios' ? [styles.inputContentCompact, { minHeight: minInputHeight, maxHeight: maxInputHeight }] : styles.inputContentCompact}
           underlineColor="transparent"
           activeUnderlineColor="transparent"
           textAlignVertical="top"
         />
-        {fontScale > 1.3 ? <View>{modelPicker}</View> : null}
         <View style={styles.composerToolbar}>
-          <IconButton
-            testID="chat-attach-button"
-            accessibilityLabel={t('chat:composer.attachFiles')}
+          <RoundButton
+            testID="chat-options-button"
+            accessibilityLabel={t('chat:options.open')}
             icon="plus"
-            size={24}
-            iconColor={palette.text}
-            containerColor="transparent"
-            style={styles.composerActionButton}
-            onPress={onAttach}
+            size={slim ? 36 : 40}
+            iconSize={24}
+            onPress={() => { Keyboard.dismiss(); setOptionsVisible(true); }}
           />
-          {autoApproveAvailable ? (
-            <IconButton
-              testID="chat-approve-button"
-              accessibilityLabel={`${t('chat:composer.approvals')}: ${chatPreferences.autoApprove ? t('chat:composer.autoApproveEnabled') : t('chat:composer.askPermission')}`}
-              accessibilityState={{ checked: chatPreferences.autoApprove }}
-              icon={getAutoApproveIcon(chatPreferences.autoApprove)}
-              size={22}
-              iconColor={chatPreferences.autoApprove ? palette.warning : palette.text}
-              containerColor="transparent"
-              style={styles.composerActionButton}
-              disabled={isUpdatingAutoApprove}
-              loading={isUpdatingAutoApprove}
-              onPress={() => { void onToggleAutoApprove(); }}
-            />
-          ) : null}
-          <NativeSelect
-            disabled={availableAgents.length === 0}
-            options={availableAgents.map((agent) => ({ value: agent.id, label: agent.label }))}
-            selectedValue={chatPreferences.mode}
-            onValueChange={(mode) => updateChatPreferences({ mode })}
-            title={t('chat:composer.chooseAssistantMode')}
-            renderTrigger={({ disabled, open }) => (
-              <IconButton
-                testID="chat-agent-button"
-                accessibilityLabel={`${t('chat:composer.agent')}: ${selectedAgentLabel}`}
-                icon={chatPreferences.mode === 'build' ? 'hammer-wrench' : chatPreferences.mode === 'plan' ? 'clipboard-text-outline' : 'robot-outline'}
-                size={22}
-                iconColor={palette.text}
-                containerColor="transparent"
-                style={styles.composerActionButton}
-                disabled={disabled}
-                onPress={() => { Keyboard.dismiss(); open(); }}
-              />
-            )}
-          />
-          <View style={styles.composerModelSummary}>
-            {fontScale <= 1.3 ? modelPicker : null}
-          </View>
+          <View style={styles.composerModelSummary} />
           <IconButton
             testID="chat-secondary-button"
             accessibilityLabel={t(isSpeechInputListening ? 'chat:composer.stopDictation' : 'chat:composer.startDictation')}
             icon={isSpeechInputListening ? 'microphone-off' : 'microphone-outline'}
             size={24}
-            iconColor={palette.muted}
+            iconColor={palette.onChromeMuted}
             containerColor="transparent"
             style={styles.composerActionButton}
             disabled={conversation.active || connectionStatus !== 'connected' || (!isSpeechInputListening && !isSpeechInputAvailable)}
@@ -261,15 +227,74 @@ export function ChatComposer({
             mode="contained"
             icon={primaryAction === 'voice' ? 'waveform' : primaryAction === 'send' ? 'arrow-up' : 'stop'}
             size={22}
-            style={styles.composerPrimaryButton}
-            containerColor={palette.text}
-            iconColor={palette.surfaceAlt}
+            style={[styles.composerPrimaryButton, slim && slimStyles.composerPrimaryButton]}
+            containerColor={palette.onChrome}
+            iconColor={palette.chromeInk}
             loading={primaryAction === 'stop' && isStoppingSession}
             disabled={primaryDisabled}
             onPress={primaryAction === 'voice' ? onToggleConversationMode : onSend}
           />
         </View>
       </View>
+      <OverlaySheet visible={optionsVisible} compact fitContent title={t('chat:options.title')} testID="chat-options" onClose={() => setOptionsVisible(false)}>
+        <View style={{ gap: 10, paddingHorizontal: 12, paddingTop: 4 }}>
+          <OptionRow testID="chat-attach-button" icon="paperclip" label={t('chat:composer.attachFiles')} palette={palette} onPress={() => { setOptionsVisible(false); onAttach(); }} />
+          <View style={[optionStyles.row, { backgroundColor: palette.surfaceAlt, borderColor: palette.border }]}>
+            <MaterialCommunityIcons name="creation-outline" size={22} color={palette.tint} />
+            <Text numberOfLines={1} style={[optionStyles.fixedLabel, { color: palette.text }]}>{t('chat:options.model')}</Text>
+            <View style={{ flex: 1, minWidth: 0, alignItems: 'flex-end' }}>{modelPicker}</View>
+          </View>
+          <NativeSelect
+            disabled={availableAgents.length === 0}
+            options={availableAgents.map((agent) => ({ value: agent.id, label: agent.label }))}
+            selectedValue={chatPreferences.mode}
+            onValueChange={(mode) => updateChatPreferences({ mode })}
+            title={t('chat:composer.chooseAssistantMode')}
+            renderTrigger={({ disabled, open }) => (
+              <OptionRow testID="chat-agent-button" accessibilityLabel={`${t('chat:composer.agent')}: ${selectedAgentLabel}`} disabled={disabled}
+                icon={chatPreferences.mode === 'build' ? 'hammer-wrench' : chatPreferences.mode === 'plan' ? 'clipboard-text-outline' : 'robot-outline'}
+                label={t('chat:options.mode')} value={selectedAgentLabel} palette={palette} onPress={open} />
+            )}
+          />
+          {autoApproveAvailable ? (
+            <OptionRow testID="chat-approve-button"
+              accessibilityLabel={`${t('chat:composer.approvals')}: ${chatPreferences.autoApprove ? t('chat:composer.autoApproveEnabled') : t('chat:composer.askPermission')}`}
+              icon={getAutoApproveIcon(chatPreferences.autoApprove)} iconColor={chatPreferences.autoApprove ? palette.warning : undefined}
+              label={t('chat:options.approvals')} value={chatPreferences.autoApprove ? t('chat:composer.autoApproveEnabled') : t('chat:composer.askPermission')}
+              disabled={isUpdatingAutoApprove} palette={palette} onPress={() => { void onToggleAutoApprove(); }} />
+          ) : null}
+          <OptionRow accessibilityLabel={t('chat:header.showUsage')} icon="chart-donut" label={t('chat:options.usage')} palette={palette} onPress={() => { setOptionsVisible(false); onOpenUsage(); }} />
+        </View>
+      </OverlaySheet>
     </Surface>
   );
 }
+
+/** One row in the "+" chat options sheet. */
+function OptionRow({ icon, iconColor, label, value, onPress, palette, testID, accessibilityLabel, disabled = false }: {
+  icon: ComponentProps<typeof MaterialCommunityIcons>['name'];
+  iconColor?: string;
+  label: string;
+  value?: string;
+  onPress: () => void;
+  palette: Palette;
+  testID?: string;
+  accessibilityLabel?: string;
+  disabled?: boolean;
+}) {
+  return (
+    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
+      style={({ pressed }) => [optionStyles.row, { backgroundColor: palette.surfaceAlt, borderColor: palette.border, opacity: disabled ? 0.45 : pressed ? 0.8 : 1 }]}>
+      <MaterialCommunityIcons name={icon} size={22} color={iconColor ?? palette.tint} />
+      <Text numberOfLines={1} style={[optionStyles.label, { color: palette.text }]}>{label}</Text>
+      {value ? <Text numberOfLines={1} style={[optionStyles.value, { color: palette.muted }]}>{value}</Text> : null}
+    </Pressable>
+  );
+}
+
+const optionStyles = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, paddingHorizontal: 14, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth },
+  label: { flex: 1, fontSize: 16, fontWeight: '600' },
+  fixedLabel: { flexShrink: 0, fontSize: 16, fontWeight: '600' },
+  value: { maxWidth: '50%', fontSize: 14 },
+});

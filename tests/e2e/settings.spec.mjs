@@ -3,7 +3,22 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 import { expect, test } from '@playwright/test';
 
-import { backendOrigin, connectToServer, ensureAiSection, ensureConnectionSection, getFreePort, goToTab, openReadyChat, reconnectActiveConnection, resetScenario, seedOnboarding, sendPrompt, setActiveServerUrl, waitForServer } from './helpers/flows.mjs';
+import {
+  backendOrigin,
+  connectToServer,
+  ensureAiSection,
+  ensureConnectionSection,
+  getFreePort,
+  goToTab,
+  openReadyChat,
+  reconnectActiveConnection,
+  resetScenario,
+  seedOnboarding,
+  sendPrompt,
+  setActiveServerUrl,
+  waitForServer,
+  openChatOptions,
+} from './helpers/flows.mjs';
 
 test.beforeEach(async ({ page }, info) => {
   await seedOnboarding(page, info);
@@ -62,6 +77,7 @@ test('chat model picker searches and groups models by provider', async ({ page, 
   await page.getByText('Auto', { exact: true }).click();
 
   await goToTab(page, 'Chat');
+  await openChatOptions(page);
   await page.getByTestId('chat-model-picker-trigger').click();
   const modelPicker = page.getByTestId('chat-model-picker');
   await expect(modelPicker.getByText('OpenAI', { exact: true })).toBeVisible();
@@ -71,13 +87,17 @@ test('chat model picker searches and groups models by provider', async ({ page, 
   await expect(modelPicker.getByText('OpenAI', { exact: true })).not.toBeVisible();
   await expect(modelPicker.getByText('Selected', { exact: true })).not.toBeVisible();
   await modelPicker.getByRole('button', { name: /^Auto / }).click();
+  await openChatOptions(page);
   await expect(page.getByTestId('chat-model-picker-trigger')).toHaveAccessibleName('Auto · OpenRouter');
 
+  await openChatOptions(page);
   await page.getByTestId('chat-model-picker-trigger').click();
   await expect(page.getByTestId('chat-model-picker-search')).toHaveValue('');
   await modelPicker.getByRole('button', { name: /^GPT-4\.1 mini / }).click();
+  await openChatOptions(page);
   await expect(page.getByTestId('chat-model-picker-trigger')).toContainText('GPT-4.1 mini');
 
+  await openChatOptions(page);
   await page.getByTestId('chat-model-picker-trigger').click();
   await expect(modelPicker.getByText('Selected', { exact: true })).toBeVisible();
   await expect(modelPicker.getByText('Recent', { exact: true })).toBeVisible();

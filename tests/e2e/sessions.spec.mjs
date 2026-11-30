@@ -2,7 +2,25 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 import { expect, test } from '@playwright/test';
 
-import { addConnection, backendOrigin, chatAction, connectToSavedConnection, connectToServer, ensureAiSection, expectConnectedTo, getFreePort, goToTab, openChatLibrary, openReadyChat, resetScenario, seedOnboarding, sendPrompt, spawnV1Server, waitForServer } from './helpers/flows.mjs';
+import {
+  addConnection,
+  backendOrigin,
+  chatAction,
+  connectToSavedConnection,
+  connectToServer,
+  ensureAiSection,
+  expectConnectedTo,
+  getFreePort,
+  goToTab,
+  openChatLibrary,
+  openReadyChat,
+  resetScenario,
+  seedOnboarding,
+  sendPrompt,
+  spawnV1Server,
+  waitForServer,
+  openChatOptions,
+} from './helpers/flows.mjs';
 
 test.beforeEach(async ({ page }, info) => {
   await seedOnboarding(page, info);
@@ -252,7 +270,10 @@ test('chat library lists recently used sessions from other projects and switches
   await page.getByTestId('chat-library').getByRole('button', { name: 'Open Recent Secondary Session' }).first().click();
 
   await expect(page.locator('text=/Finished: Recent secondary work/ >> visible=true').first()).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByText('secondary-project', { exact: true }).first()).toBeVisible({ timeout: 20_000 });
+  // The active project now shows in the home menu instead of under the chat title.
+  await page.getByTestId('nav-home-button').filter({ visible: true }).first().click();
+  await expect(page.getByTestId('home-menu')).toContainText('secondary-project', { timeout: 20_000 });
+  await page.getByTestId('home-item-chat').click();
 
   // The group is connection-wide, so it is still listed after switching to the
   // project that owns the session (and the session is not duplicated below).
@@ -311,8 +332,10 @@ test('saved connections keep sessions, caches, and model preferences separate', 
   await page.getByRole('button', { name: 'OpenRouter 0 of 1 selected' }).click();
   await page.getByText('Auto', { exact: true }).click();
   await goToTab(page, 'Chat');
+  await openChatOptions(page);
   await page.getByTestId('chat-model-picker-trigger').click();
   await page.getByTestId('chat-model-picker').getByRole('button', { name: /^Auto / }).click();
+  await openChatOptions(page);
   await expect(page.getByTestId('chat-model-picker-trigger')).toHaveAccessibleName('Auto · OpenRouter');
 
   // Connection B is a separate process with separate server state but the same
@@ -326,6 +349,7 @@ test('saved connections keep sessions, caches, and model preferences separate', 
     await expectConnectedTo(page, String(port));
 
     await goToTab(page, 'Chat');
+    await openChatOptions(page);
     await expect(page.getByTestId('chat-model-picker-trigger')).toContainText('GPT-4.1 mini', { timeout: 15_000 });
     await sendPrompt(page, 'Server B session');
     await expect(page.getByText(/Finished: Server B session/).first()).toBeVisible({ timeout: 20_000 });
@@ -336,6 +360,7 @@ test('saved connections keep sessions, caches, and model preferences separate', 
     await connectToSavedConnection(page, 'Server A');
     await expectConnectedTo(page, '44096');
     await goToTab(page, 'Chat');
+    await openChatOptions(page);
     await expect(page.getByTestId('chat-model-picker-trigger')).toHaveAccessibleName('Auto · OpenRouter', { timeout: 15_000 });
     await openChatLibrary(page);
     await expect(page.getByTestId('chat-library').getByRole('button', { name: 'Open Server A session' }).first()).toBeVisible({ timeout: 15_000 });
@@ -347,6 +372,7 @@ test('saved connections keep sessions, caches, and model preferences separate', 
     await connectToSavedConnection(page, 'Server B');
     await expectConnectedTo(page, String(port));
     await goToTab(page, 'Chat');
+    await openChatOptions(page);
     await expect(page.getByTestId('chat-model-picker-trigger')).toContainText('GPT-4.1 mini', { timeout: 15_000 });
     await openChatLibrary(page);
     await expect(page.getByTestId('chat-library').getByRole('button', { name: 'Open Server B session' }).first()).toBeVisible({ timeout: 15_000 });

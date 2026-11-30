@@ -1,8 +1,8 @@
-# multiprovider-mobile-to-local-agent
+# Agent Portal
 
 A mobile client (Android, iOS, web) for interacting with a local OpenCode server from your devices.
 
-![CI](https://img.shields.io/github/actions/workflow/status/walladanger/multiprovider-mobile-to-local-agent/validate.yml?branch=main&label=CI) ![License](https://img.shields.io/github/license/walladanger/multiprovider-mobile-to-local-agent) ![Platform](https://img.shields.io/badge/Platform-React%20Native-blue)
+![CI](https://img.shields.io/github/actions/workflow/status/walladanger/agent-portal/validate.yml?branch=main&label=CI) ![License](https://img.shields.io/github/license/walladanger/agent-portal) ![Platform](https://img.shields.io/badge/Platform-React%20Native-blue)
 
 ![Hero image](fastlane/metadata/android/en-US/images/phoneScreenshots/1.png)
 
@@ -61,8 +61,9 @@ npm run test:ci:static
 ```
 
 Release builds: `npm run build:android`, `npm run build:foss:android`,
-`npm run build:ios:local`. See [docs/development.md](docs/development.md) for
-details.
+`npm run build:ios:local`. Numbered sideload test APKs are published by the
+**Android APK** workflow; see [docs/test-builds.md](docs/test-builds.md) and
+[docs/development.md](docs/development.md).
 
 ## Configuration
 
@@ -72,9 +73,9 @@ details.
 | `EXPO_PUBLIC_FOSS` | Set to `1` to enable the de-Googled FOSS variant | |
 | `EXPO_PUBLIC_E2E_MODE` | Set to `1` to enable end-to-end testing mode | |
 | `EXPO_PUBLIC_E2E_SERVER_URL` | OpenCode server URL used in E2E tests | |
-| `EXPO_APP_NAME` | Name of the app, allows side-by-side test APKs | `OpenCode Mobile` (or `OpenCode Mobile Dev`) |
-| `EXPO_ANDROID_PACKAGE` | Android package name | `app.getopencode` (or `app.getopencode.fdroid`) |
-| `EXPO_ANDROID_PACKAGE_DEV`| Android dev package name | `app.getopencode.dev` |
+| `EXPO_APP_NAME` | Name of the app, allows side-by-side test APKs | `Agent Portal` (or `Agent Portal Dev`) |
+| `EXPO_ANDROID_PACKAGE` | Android package name | `com.walladanger.agentportal` (or `com.walladanger.agentportal.fdroid`) |
+| `EXPO_ANDROID_PACKAGE_DEV`| Android dev package name | `com.walladanger.agentportal.dev` |
 | `EXPO_IOS_APP_STORE_ID` | Store listing ID for iOS updates | |
 | `EXPO_IOS_APP_STORE_COUNTRY` | Country for iOS store updates | |
 | `I18N_ALLOW_MISSING` | Set to `1` to allow missing i18n keys during tests | |
@@ -91,4 +92,4 @@ See issues and [docs/known-gaps.md](docs/known-gaps.md).
 
 ## License & credits
 
-Apache-2.0, see [LICENSE](LICENSE). Based on opencode-mobile.
+Apache-2.0, see [LICENSE](LICENSE). Based on opencode-mobile; previously published as Agent Link.

@@ -1,6 +1,10 @@
 import { expect, test } from '@playwright/test';
 
-import { resetScenario } from './helpers/flows.mjs';
+import {
+  resetScenario,
+  goToTab,
+  openChatOptions,
+} from './helpers/flows.mjs';
 
 // First-run setup coverage. Unlike the flow specs, these tests intentionally do
 // NOT seed `opencode-mobile.onboarding-version`, so the assistant is exercised.
@@ -40,15 +44,16 @@ test('fresh install walks through onboarding into a working chat', async ({ page
 
   await expect(page.getByTestId('onboarding-welcome')).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText('Start a new task')).toHaveCount(0);
-  await expect(page.getByText('Step 1 of 5', { exact: true })).toBeVisible();
-  await expect(page.getByTestId('onboarding-welcome').getByRole('button')).toHaveCount(1);
+  await expect(page.getByText('Step 1 of 7', { exact: true })).toBeVisible();
+  // One primary action plus the "What's this?" help toggle.
+  await expect(page.getByTestId('onboarding-welcome').getByRole('button')).toHaveCount(2);
 
   await page.getByTestId('onboarding-welcome-start').click();
   await expect(page.getByTestId('onboarding-permissions')).toBeVisible();
-  await expect(page.getByText('Step 2 of 5', { exact: true })).toBeVisible();
+  await expect(page.getByText('Step 2 of 7', { exact: true })).toBeVisible();
   await page.getByTestId('onboarding-permissions-skip').click();
   await expect(page.getByTestId('onboarding-connect')).toBeVisible();
-  await expect(page.getByText('Step 3 of 5', { exact: true })).toBeVisible();
+  await expect(page.getByText('Step 3 of 7', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page.getByTestId('onboarding-permissions')).toBeVisible();
   await page.getByTestId('onboarding-permissions-continue').click();
@@ -65,19 +70,20 @@ test('fresh install walks through onboarding into a working chat', async ({ page
   await expect(page.getByTestId('onboarding-ai')).toBeVisible({ timeout: 20_000 });
   await page.getByTestId('onboarding-ai-continue').click();
   await expect(page.getByTestId('onboarding-project')).toBeVisible();
-  await expect(page.getByText('Step 5 of 7', { exact: true })).toBeVisible();
+  await expect(page.getByText('Step 5 of 10', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: /^Select / }).first().click();
+  await continueLookSteps(page);
 
   await expect(page.getByTestId('onboarding-general')).toBeVisible();
-  await expect(page.getByText('Step 6 of 7', { exact: true })).toBeVisible();
+  await expect(page.getByText('Step 9 of 10', { exact: true })).toBeVisible();
   await page.getByTestId('onboarding-general-continue').click();
   await expect(page.getByTestId('onboarding-ready')).toBeVisible();
-  await expect(page.getByText('Step 7 of 7', { exact: true })).toBeVisible();
+  await expect(page.getByText('Step 10 of 10', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page.getByTestId('onboarding-general')).toBeVisible();
   await page.getByRole('button', { name: 'Back', exact: true }).click();
-  await expect(page.getByTestId('onboarding-project')).toBeVisible();
-  await page.getByTestId('onboarding-project-continue').click();
+  await expect(page.getByTestId('onboarding-background')).toBeVisible();
+  await page.getByTestId('onboarding-background-continue').click();
   await page.getByTestId('onboarding-general-continue').click();
   await expect(page.getByTestId('onboarding-ready')).toBeVisible();
   await page.getByTestId('onboarding-ready-start').click();
@@ -102,18 +108,21 @@ test('every onboarding step can be skipped', async ({ page }) => {
   await expect(page.getByTestId('onboarding-connect')).toBeVisible();
   await page.getByTestId('onboarding-connect-skip').click();
 
-  // Server-dependent steps and settings are absent, including on Back.
-  await expect(page.getByTestId('onboarding-general')).toBeVisible();
-  await expect(page.getByText('Step 4 of 5', { exact: true })).toBeVisible();
+  // Server-dependent steps (AI, project, model) are absent, including on Back.
+  await expect(page.getByTestId('onboarding-transcript')).toBeVisible();
+  await expect(page.getByText('Step 4 of 7', { exact: true })).toBeVisible();
   await expect(page.getByTestId('onboarding-default-model')).toHaveCount(0);
   await expect(page.getByTestId('settings-prompt-delivery')).toHaveCount(0);
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page.getByTestId('onboarding-connect')).toBeVisible();
   await page.getByTestId('onboarding-connect-skip').click();
-  await page.getByTestId('onboarding-general-skip').click();
+  await page.getByTestId('onboarding-transcript-skip').click();
+  await page.getByTestId('onboarding-look-skip').click();
+  await page.getByTestId('onboarding-background-skip').click();
+  await expect(page.getByTestId('onboarding-general')).toHaveCount(0);
 
   await expect(page.getByTestId('onboarding-ready')).toBeVisible();
-  await expect(page.getByText('Step 5 of 5', { exact: true })).toBeVisible();
+  await expect(page.getByText('Step 7 of 7', { exact: true })).toBeVisible();
   await expect(page.getByTestId('onboarding-summary-server')).toContainText('Not connected');
   await expect(page.getByTestId('onboarding-summary-language')).toBeVisible();
   await expect(page.getByTestId('onboarding-summary-default-model')).toHaveCount(0);
@@ -178,7 +187,7 @@ test('App settings groups editor and general settings and resets onboarding with
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await waitForChat(page);
 
-  await page.getByRole('tab', { name: 'Settings' }).click();
+  await goToTab(page, 'Settings');
   await page.getByRole('button', { name: /^App settings\./ }).click();
   const editor = page.getByTestId('settings-editor-section');
   const general = page.getByTestId('settings-general-section');
@@ -192,12 +201,14 @@ test('App settings groups editor and general settings and resets onboarding with
   await general.getByRole('button', { name: 'Reset onboarding', exact: true }).click();
 
   await expect(page.getByTestId('onboarding-welcome')).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText('Review setup · Step 1 of 7')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Review setup' })).toBeVisible();
+  await expect(page.getByText('Step 1 of 10', { exact: true })).toBeVisible();
   await page.getByTestId('onboarding-welcome-start').click();
   await expect(page.getByTestId('onboarding-permissions')).toBeVisible();
   await page.getByTestId('onboarding-permissions-continue').click();
   await expect(page.getByTestId('onboarding-connect')).toBeVisible();
-  await expect(page.getByText('Review setup · Step 3 of 7')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Review setup' })).toBeVisible();
+  await expect(page.getByText('Step 3 of 10', { exact: true })).toBeVisible();
   await openManual(page);
   await expect(page.getByTestId('connection-profile-url-input')).toHaveValue(FAKE_SERVER_URL);
   await page.getByTestId('connection-profile-continue').click();
@@ -206,12 +217,13 @@ test('App settings groups editor and general settings and resets onboarding with
   await page.getByTestId('onboarding-ai-continue').click();
   await expect(page.getByTestId('onboarding-project')).toBeVisible();
   await page.getByRole('button', { name: /^Select / }).first().click();
+  await continueLookSteps(page);
   await page.getByTestId('onboarding-general-continue').click();
   await expect(page.getByTestId('onboarding-ready')).toBeVisible();
   await page.getByTestId('onboarding-ready-start').click();
 
   // Review mode returns to Settings with the app still usable.
-  await page.getByRole('tab', { name: 'Chat' }).click();
+  await goToTab(page, 'Chat');
   await waitForChat(page);
 });
 
@@ -252,12 +264,25 @@ async function enterAiStep(page, serverUrl = FAKE_SERVER_URL) {
   await page.getByTestId('connection-profile-continue').click();
   await page.getByTestId('connection-profile-save-confirm').click();
   await expect(page.getByTestId('onboarding-ai')).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByText('Step 4 of 7', { exact: true })).toBeVisible();
+  await expect(page.getByText('Step 4 of 10', { exact: true })).toBeVisible();
 }
 
-async function enterGeneralStep(page) {
+// Transcript, Look & feel and Background steps (onboarding v2) sit between Project and Model.
+async function continueLookSteps(page, { transcript, language } = {}) {
+  await expect(page.getByTestId('onboarding-transcript')).toBeVisible();
+  if (transcript) await page.getByTestId(`onboarding-transcript-${transcript}`).click();
+  await page.getByTestId('onboarding-transcript-continue').click();
+  await expect(page.getByTestId('onboarding-look')).toBeVisible();
+  if (language) await page.getByTestId(`onboarding-look-language-${language}`).click();
+  await page.getByTestId('onboarding-look-continue').click();
+  await expect(page.getByTestId('onboarding-background')).toBeVisible();
+  await page.getByTestId('onboarding-background-continue').click();
+}
+
+async function enterGeneralStep(page, options) {
   await page.getByTestId('onboarding-ai-continue').click();
   await page.getByTestId('onboarding-project-skip').click();
+  await continueLookSteps(page, options);
   await expect(page.getByTestId('onboarding-general')).toBeVisible();
 }
 
@@ -281,9 +306,7 @@ async function addOpenRouter(page) {
 test('onboarding embeds provider setup and persists the reviewed preferences and remembered model', async ({ page }) => {
   await enterAiStep(page);
   await addOpenRouter(page);
-  await enterGeneralStep(page);
-  await selectPreference(page, 'settings-language', 'English');
-  await selectPreference(page, 'settings-transcript-detail', 'Reasoning');
+  await enterGeneralStep(page, { transcript: 'reasoning', language: 'en' });
   await page.getByTestId('onboarding-default-model').click();
   await page.getByPlaceholder('Default model').fill('openrouter');
   await expect(page.getByRole('button', { name: 'GPT-4.1 mini · OpenAI', exact: true })).toHaveCount(0);
@@ -296,17 +319,21 @@ test('onboarding embeds provider setup and persists the reviewed preferences and
   await expect(page.getByTestId('onboarding-summary-transcript')).toContainText('Reasoning');
   await expect(page.getByTestId('onboarding-summary-default-model')).toContainText('Auto · OpenRouter');
   await expect(page.getByTestId('onboarding-summary-delivery')).toContainText('Append');
-  await page.getByRole('button', { name: 'Back', exact: true }).click();
-  await selectPreference(page, 'settings-transcript-detail', 'Verbose');
+  // Back through Model, Background and Look & feel to the transcript step.
+  for (let i = 0; i < 4; i += 1) await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await continueLookSteps(page, { transcript: 'verbose' });
   await page.getByTestId('onboarding-general-skip').click();
   await expect(page.getByTestId('onboarding-summary-transcript')).toContainText('Verbose');
   await page.getByTestId('onboarding-ready-start').click();
+  await openChatOptions(page);
   await expect(page.getByTestId('chat-model-picker-trigger')).toContainText('Auto');
   await page.reload({ waitUntil: 'domcontentloaded' });
+  await openChatOptions(page);
   await expect(page.getByTestId('chat-model-picker-trigger')).toContainText('Auto');
   await expect.poll(async () => JSON.parse(await page.evaluate(() => localStorage.getItem('opencode-mobile.chat-preferences')))).toMatchObject({
     language: 'en', transcriptVerbosity: 'verbose', promptDelivery: 'queue', modelId: 'openrouter/openrouter/auto', providerId: 'openrouter',
   });
+  await openChatOptions(page);
   await page.getByTestId('chat-model-picker-trigger').click();
   await page.getByTestId('chat-model-picker').getByRole('button', { name: /^GPT-4\.1 mini / }).click();
   await expect.poll(async () => JSON.parse(await page.evaluate(() => localStorage.getItem('opencode-mobile.chat-preferences'))).modelId).toBe('openai/openai/gpt-4.1-mini');
@@ -317,14 +344,16 @@ test('offline language and transcript choices apply immediately and survive inte
   await page.getByTestId('onboarding-welcome-start').click();
   await page.getByTestId('onboarding-permissions-skip').click();
   await page.getByTestId('onboarding-connect-skip').click();
-  await selectPreference(page, 'settings-transcript-detail', 'Reasoning');
-  await selectPreference(page, 'settings-language', 'Español');
-  await expect(page.getByText('Ajustes generales', { exact: true })).toBeVisible();
+  await page.getByTestId('onboarding-transcript-reasoning').click();
+  await page.getByTestId('onboarding-transcript-continue').click();
+  await page.getByTestId('onboarding-look-language-es').click();
+  await expect(page.getByText('Apariencia', { exact: true }).first()).toBeVisible();
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await expect(page.getByTestId('onboarding-general')).toBeVisible();
-  await expect(page.getByTestId('settings-language')).toContainText('Español');
+  await expect(page.getByTestId('onboarding-look')).toBeVisible();
+  await expect.poll(async () => JSON.parse(await page.evaluate(() => localStorage.getItem('opencode-mobile.chat-preferences'))).language).toBe('es');
   await expect.poll(async () => JSON.parse(await page.evaluate(() => localStorage.getItem('opencode-mobile.chat-preferences'))).transcriptVerbosity).toBe('reasoning');
-  await page.getByTestId('onboarding-general-continue').click();
+  await page.getByTestId('onboarding-look-continue').click();
+  await page.getByTestId('onboarding-background-continue').click();
   await expect(page.getByTestId('onboarding-summary-language')).toContainText('Español');
   await expect(page.getByTestId('onboarding-summary-transcript')).not.toContainText('Basic');
   await expect(page.getByTestId('onboarding-summary-delivery')).toHaveCount(0);
@@ -334,6 +363,7 @@ test('v1 compatibility onboarding hides message delivery and retains the default
   await enterAiStep(page, 'http://127.0.0.1:44097');
   await page.getByTestId('onboarding-ai-skip').click();
   await page.getByTestId('onboarding-project-skip').click();
+  await continueLookSteps(page);
   await expect(page.getByTestId('onboarding-default-model')).toBeEnabled();
   await expect(page.getByTestId('settings-prompt-delivery')).toHaveCount(0);
   await page.getByTestId('onboarding-general-continue').click();
@@ -355,7 +385,7 @@ test('onboarding can continue when a connected server has no models', async ({ p
   await page.getByTestId('onboarding-general-continue').click();
   await expect(page.getByTestId('onboarding-summary-models')).toContainText('None');
   await page.getByTestId('onboarding-ready-start').click();
-  await expect(page.getByRole('tab', { name: 'Chat' })).toBeVisible();
+  await expect(page.getByTestId('nav-home-button').filter({ visible: true }).first()).toBeVisible();
 });
 
 test('provider removal reconciles the remembered model before review', async ({ page }) => {
@@ -377,8 +407,9 @@ test('provider removal reconciles the remembered model before review', async ({ 
   await addOpenRouter(page);
   await enterGeneralStep(page);
   await selectPreference(page, 'onboarding-default-model', 'Auto · OpenRouter');
-  await page.getByRole('button', { name: 'Back', exact: true }).click();
-  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  // Back through Background, Look & feel, Transcript and Project to the AI step.
+  for (let i = 0; i < 5; i += 1) await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(page.getByTestId('onboarding-ai')).toBeVisible();
   page.once('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: 'Remove OpenRouter credentials', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Remove OpenRouter credentials', exact: true })).toHaveCount(0);
@@ -399,8 +430,7 @@ for (const appearance of [
     test('onboarding settings and review fit the viewport and keep navigation usable', async ({ page }, info) => {
       await enterAiStep(page);
       await page.screenshot({ path: info.outputPath('providers.png') });
-      await enterGeneralStep(page);
-      await selectPreference(page, 'settings-language', 'English');
+      await enterGeneralStep(page, { language: 'en' });
       const footer = page.getByTestId('onboarding-general-continue');
       const bounds = await footer.boundingBox();
       expect(bounds.y).toBeGreaterThanOrEqual(0);

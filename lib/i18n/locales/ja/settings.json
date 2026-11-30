@@ -50,13 +50,13 @@
       "step": "ステップ {{step}} / 2",
       "addressTitle": "サーバーアドレス",
       "detailsTitle": "接続の詳細",
-      "addressHint": "OpenCode サーバーに接続します。",
+      "addressHint": "OpenCode サーバーのアドレスを入力してください。",
       "continue": "続ける",
       "change": "変更",
       "detected": "OpenCode {{version}} を検出",
       "identify": "サーバーを識別するために認証情報を入力してください。",
       "customUsername": "カスタムユーザー名",
-      "passwordHint": "サーバーのパスワードを入力してください。",
+      "passwordHint": "OpenCode サーバーに設定したパスワードです。",
       "optionalName": "名前（任意）",
       "nameHint": "空欄の場合はサーバーの IP またはドメインを使用します。",
       "showPassword": "パスワードを表示",
@@ -73,8 +73,23 @@
         "invalid": "OpenCode のペアリングコードではありません。opencode pair を実行して再スキャンしてください。",
         "expired": "このコードは期限切れか使用済みです。opencode pair を再実行してください。",
         "unreachable": "サーバーに接続できません。両方のデバイスが同じネットワークにあるか確認するか、アドレスを手動で入力してください。",
-        "loopback": "このコードには localhost のアドレスしかありません。コンピューターで opencode service set hostname 0.0.0.0 を実行し、続けて opencode service start と opencode pair を実行してください。"
-      }
+        "loopback": "このコードには localhost のアドレスしかありません。コンピューターで opencode service set hostname 0.0.0.0 を実行し、続けて opencode service start と opencode pair を実行してください。",
+        "access": "Cloudflare Access トークンがないか、間違っています."
+      },
+      "serverUrlFieldHint": "Cloudflare トンネルのアドレス（例：https://opencode.example.com）、またはローカルネットワーク上のコンピューターのアドレス（例：http://192.168.1.10:4096）。",
+      "usernameHint": "サーバー設定で変更していなければ、通常は opencode です。",
+      "passwordPlaceholder": "サーバーのパスワード",
+      "cfAccess": {
+        "title": "詳細：Cloudflare Access",
+        "hint": "サーバーが Cloudflare Access の背後にある場合のみ必要です。",
+        "clientId": "Access Client ID",
+        "clientIdHint": "Cloudflare Zero Trust › Access › Service credentials で確認できます。末尾は .access です。",
+        "clientSecret": "Access Client Secret",
+        "clientSecretHint": "サービストークン作成時に一度だけ表示されます。",
+        "showSecret": "シークレットを表示",
+        "hideSecret": "シークレットを隠す"
+      },
+      "accessBlocked": "Cloudflare Access トークンがないか、間違っています"
     }
   },
   "providers": {
@@ -343,6 +358,69 @@
         "label": "詳細",
         "description": "ツール呼び出しも折りたたみ行として表示します。"
       }
+    },
+    "info": "About {{value}}",
+    "footer": "Everything here applies instantly and is saved on this device.",
+    "background": {
+      "title": "Background",
+      "info": "アプリ全体の背景レイヤーです。静止グラデーションから始めるか、アニメーションのスタイルを選びます。"
+    },
+    "presets": {
+      "info": "Ready-made looks.",
+      "hint": "A preset sets the style, all colors and all sliders together. Adjust anything afterwards."
+    },
+    "style": {
+      "info": "The kind of animation. Switching style loads that style's defaults with your theme's colors."
+    },
+    "colors": {
+      "title": "Colors",
+      "info": "The base color plus one color per light ball, particle layer or band.",
+      "none": "Video backgrounds use the video's own colors."
+    },
+    "sliders": {
+      "title": "Sliders",
+      "info": "Every style has the same sliders; 0 is the style's default, Reset returns there.",
+      "noEffect": "no effect on this style"
+    },
+    "saved": {
+      "info": "Save the current background and appearance under a name, and load it later."
+    },
+    "icons": {
+      "info": "The icon set used across the app."
+    },
+    "layers": {
+      "ball": "Ball {{value}}",
+      "blob": "Blob {{value}}",
+      "layer": "Layer {{value}}",
+      "band": "Band {{value}}",
+      "fan": "Fan {{value}}",
+      "arm": "Arm {{value}}",
+      "ribbon": "Ribbon {{value}}",
+      "stop": "Color {{value}}"
+    },
+    "color": {
+      "edit": "Edit {{value}}",
+      "more": "More colors",
+      "close": "Close color picker",
+      "hex": "Hex",
+      "eyedropper": "Eyedropper",
+      "eyedropperHint": "Tap the live background to pick a color from it.",
+      "done": "Done"
+    },
+    "text": {
+      "title": "Text & fonts",
+      "info": "Font, size, color and effects for app and chat text, with a live chat preview.",
+      "color": "Text color",
+      "shadow": "Shadow",
+      "shadowBlack": "Black shadow",
+      "shadowSurface": "Darker surface shade",
+      "outlineColor": "Outline color",
+      "outline": "Outline thickness",
+      "glow": "Glow",
+      "gradient": "Gradient text",
+      "emboss": "Soft emboss",
+      "effectsHint": "Shadow, outline, glow and emboss need Android 12 or later.",
+      "previewQuestion": "Can you check the settings sheet?"
     }
   },
   "connect": {
@@ -354,9 +432,11 @@
     },
     "scanHint": "コンピューターのQRコードをスキャンして接続します。",
     "scanLocal": "QRコードをスキャン",
-    "scanLocalHint": "同じネットワーク上のコンピューターに接続します。",
+    "scanLocalHint": "コンピューターにペアリング用の QR コードが表示されている場合に使います。",
     "manual": "手動",
-    "manualHint": "サーバーURLと認証情報を入力します。"
+    "manualHint": "サーバー URL、ユーザー名、パスワードを入力する場合に使います。",
+    "scanWhere": "どこで見つかる？ コードはペアリングスクリプト（opencode pair）またはデスクトップヘルパーによってコンピューターに表示されます。",
+    "manualWhere": "どこで見つかる？ URL、ユーザー名、パスワードは OpenCode サーバーのセットアップで決めたものです。"
   },
   "editor": {
     "title": "エディター"
@@ -395,5 +475,222 @@
     "removeTitle": "保存された権限を削除",
     "removeMessage": "{{resource}} の自動許可を停止しますか？",
     "refresh": "更新"
+  },
+  "backgrounds": {
+    "preview": "Live preview",
+    "style": "Background style",
+    "kinds": {
+      "gradient": "Gradient",
+      "video": "Video",
+      "paths": "Flowing paths",
+      "liquid": "Liquid glow",
+      "swirl": "Pixel swirl",
+      "cyber": "Cyber particles",
+      "mesh": "Mesh gradient",
+      "prism": "Prismatic lattice",
+      "aurora": "Aurora flow",
+      "halftone": "Halftone clouds",
+      "papermesh": "Paper mesh",
+      "hive": "Hive",
+      "gradient3": "3-ball gradient",
+      "bounce": "Bouncing balls",
+      "orbit": "Gravity orbit",
+      "repel": "Repel & shockwave",
+      "waves": "Silk waves",
+      "starfield": "Star field",
+      "plasma": "Plasma"
+    },
+    "descriptions": {
+      "gradient": "静止したやわらかいグラデーション。深い暗い基調に、角や下端からの光。バッテリーへの負担が最も少ないスタイルです。",
+      "video": "Your own looping video from assets/backgrounds/motion.mp4. Falls back to the gradient if none is set.",
+      "paths": "Thin animated lines flowing across the screen (Kokonut UI Background Paths).",
+      "liquid": "Soft glowing liquid blobs in blue and violet.",
+      "swirl": "A dithered pixel swirl, cyan on dark plum.",
+      "cyber": "A flowing field of tiny particles driven by Perlin noise.",
+      "mesh": "Slowly drifting, blurred color blobs.",
+      "prism": "A kaleidoscopic lattice of rounded, slowly morphing cells with iridescent edges.",
+      "aurora": "2つの柔らかな光の玉が漂い、ぶつかり、重なる部分で色が混ざり合います。",
+      "halftone": "Flowing noise clouds drawn as a monochrome pixel halftone.",
+      "papermesh": "Mesh gradient from Paper Shaders with blended color blobs and grain.",
+      "hive": "A dark field with a glowing shape and rainbow edges.",
+      "gradient3": "Three large light balls wander slowly and blend into one smooth gradient.",
+      "bounce": "Glowing balls bounce elastically off the edges and each other, flashing on impact.",
+      "orbit": "Balls pulled by gravity orbit a center well and merge on close passes.",
+      "repel": "Balls push each other away; hard near-misses send out a shockwave ring.",
+      "waves": "Layered glowing sine ribbons that flare where they cross.",
+      "starfield": "Stars rushing toward you in three depth layers.",
+      "plasma": "Classic flowing sine plasma through a three-color palette."
+    },
+    "controls": {
+      "colorA": "Primary color",
+      "colorB": "Secondary color",
+      "colorBack": "Base color",
+      "speed": "Speed",
+      "density": "Density",
+      "intensity": "Intensity",
+      "blur": "Blur",
+      "opacity": "Opacity",
+      "particleCount": "Particle count",
+      "noiseIntensity": "Noise frequency",
+      "particleSizeMin": "Smallest particle",
+      "particleSizeMax": "Largest particle",
+      "positionBoth": "Both sides",
+      "positionRight": "Right",
+      "positionLeft": "Left",
+      "stop": "Color {{value}}",
+      "scale": "Scale",
+      "distortion": "Distortion",
+      "swirl": "Swirl",
+      "reset": "Reset",
+      "resetAll": "Reset all",
+      "chaos": "Chaos",
+      "glow": "Edge & impact glow",
+      "invert": "Invert"
+    },
+    "presets": {
+      "title": "Saved presets",
+      "name": "Preset name",
+      "newName": "New name",
+      "save": "Save",
+      "load": "Load",
+      "rename": "Rename",
+      "delete": "Delete",
+      "empty": "No saved presets yet."
+    },
+    "summary": "Background: {{value}}",
+    "theme": {
+      "title": "Color theme",
+      "hint": "Applies instantly and suggests matching background colors, which you can still change below.",
+      "names": {
+        "deepIndigo": "Deep Indigo",
+        "midnightViolet": "Midnight Violet",
+        "royalPurple": "Royal Purple",
+        "abyssBlue": "Abyss Blue",
+        "nebulaMagenta": "Nebula Magenta",
+        "cosmicTeal": "Cosmic Teal",
+        "emberNight": "Ember Night",
+        "portal": "ポータル"
+      }
+    },
+    "skin": {
+      "title": "Style",
+      "names": {
+        "glass": "Glass",
+        "solid": "Solid",
+        "crisp": "Crisp",
+        "compact": "Compact"
+      }
+    },
+    "fonts": {
+      "ui": "Interface font",
+      "code": "Code font",
+      "system": "System",
+      "textSize": "Text size",
+      "textSizeHint": "Stacks with your system font size."
+    },
+    "icons": {
+      "title": "Icons",
+      "packs": {
+        "material": "Material",
+        "lucide": "Lucide",
+        "phosphor": "Phosphor",
+        "tabler": "Tabler"
+      }
+    },
+    "builtin": "Presets",
+    "gradients": {
+      "title": "グラデーション",
+      "hint": "深い暗い基調に、角や下端からやわらかく光がにじむ背景です。色の組み合わせを選び、ハイライトは下で調整できます。",
+      "combos": {
+        "indigo": "インディゴ",
+        "portal": "ポータル オレンジ",
+        "portalEmber": "ポータル エンバー",
+        "portalCream": "ポータル クリーム",
+        "violetRose": "バイオレット / ローズ",
+        "tealOcean": "ティール / オーシャン",
+        "emerald": "エメラルド",
+        "emberAmber": "アンバー",
+        "crimson": "クリムゾン",
+        "midnightBlue": "ミッドナイトブルー",
+        "monoGraphite": "グラファイト"
+      }
+    },
+    "highlight": {
+      "title": "ハイライト",
+      "hint": "光の色、位置、強さです。",
+      "color": "光の色",
+      "custom": "カスタムの光",
+      "position": "光の位置",
+      "positions": {
+        "bottomRight": "右下",
+        "bottom": "下",
+        "topLeft": "左上"
+      },
+      "intensity": "光の強さ",
+      "motion": "さりげない動き",
+      "motionHint": "光が20〜40秒かけてごくわずかに漂います。バックグラウンド時や「視差効果を減らす」設定では停止します。",
+      "motionAmount": "動きの量"
+    },
+    "animated": {
+      "title": "アニメーション",
+      "hint": "パス、リキッド、シェーダーなど動くスタイルです。静止グラデーションより電力を使います。"
+    },
+    "bubbles": {
+      "title": "チャットの吹き出し",
+      "hint": "自分のメッセージと返信の見た目です。色はテーマに合わせます（ポータルは #ff5a1f）。",
+      "names": {
+        "theme": "テーマ",
+        "solid": "ソリッド",
+        "outline": "アウトライン",
+        "gradient": "グラデーション",
+        "soft": "テラコッタ",
+        "charcoal": "チャコールガラス"
+      }
+    },
+    "surfaces": {
+      "title": "チャットの面",
+      "hint": "吹き出し、ボタン、入力欄の色です。ニュートラルグレーはテーマの色味を使いません。自動はポータルでグレーになります。",
+      "names": {
+        "auto": "自動",
+        "tinted": "テーマ色",
+        "grey": "グレー #1f1f1f",
+        "darker": "ダーク #191919",
+        "darkest": "ダーケスト #141414",
+        "glass": "グレーガラス"
+      }
+    }
+  },
+  "universalPairing": {
+    "title": "Connect",
+    "confirm": "Pair this app with the server above? Only continue if you just ran the pairing command yourself.",
+    "pair": "Pair",
+    "comingSoon": "{{type}} connections are coming soon. This link was recognized but can't be used yet.",
+    "errors": {
+      "invalid": "This link is not a valid pairing link.",
+      "unsupportedVersion": "This pairing link needs a newer version of the app.",
+      "unknownType": "This pairing link uses a connection type this app doesn't know."
+    }
+  },
+  "schemes": {
+    "title": "カラースキーム",
+    "hint": "どのスキームも画面下からの同じ光で、アイコンの色と揃えています。",
+    "summary": "{{value}}",
+    "brightness": "明るさ",
+    "motion": "ゆるやかな動き",
+    "motionHint": "光がゆっくり漂います。システムの「視覚効果を減らす」がオンなら停止します。",
+    "matchIcon": "アプリアイコンを色に合わせる",
+    "matchIconHint": "ホーム画面で、選んだ色に合ったアイコンを使います。ランチャーによっては反映まで数秒かかったり、初回だけアプリが一度閉じることがあります。",
+    "names": {
+      "red": "レッド",
+      "portal": "オレンジ",
+      "yellow": "イエロー",
+      "green": "グリーン",
+      "blue": "ブルー",
+      "purple": "パープル",
+      "grey": "グレー",
+      "custom": "カスタム"
+    },
+    "customHint": "下部のグローに好きな色を選べます。中間色とベースはその色から作られます。",
+    "matchIconCustomNote": "カスタムカラーでは、端末上で専用アイコンを作れないため、いちばん近いプリセットのアイコンを使います。"
   }
 }

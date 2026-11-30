@@ -1,15 +1,15 @@
 import { useTranslation } from 'react-i18next';
 import { HelperText } from 'react-native-paper';
 
-import { PromptDeliveryField, TranscriptDetailField } from '@/components/settings/sections/chat-preference-fields';
-import { LanguageSection } from '@/components/settings/sections/language-section';
+import { PromptDeliveryField } from '@/components/settings/sections/chat-preference-fields';
 import { SettingSelectField } from '@/components/settings/sections/setting-rows';
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useCapabilities, useConnection, usePreferences } from '@/providers/opencode-contexts';
 import { getVisibleModels } from '@/providers/opencode-model-selection';
 
-export function OnboardingGeneralSettings() {
+/** Default model picker (and prompt delivery on OpenCode 2). Settings > AI reuses it with `modelOnly`. */
+export function OnboardingGeneralSettings({ modelOnly = false }: { modelOnly?: boolean } = {}) {
   const { t } = useTranslation();
   const palette = Colors[useColorScheme() ?? 'light'];
   const { chatPreferences, updateChatPreferences } = usePreferences();
@@ -21,12 +21,10 @@ export function OnboardingGeneralSettings() {
 
   return (
     <>
-      <LanguageSection showDescription={false} chatPreferences={chatPreferences} palette={palette} updateChatPreferences={updateChatPreferences} />
-      <TranscriptDetailField chatPreferences={chatPreferences} palette={palette} updateChatPreferences={updateChatPreferences} />
       {connected ? <>
         <SettingSelectField
           searchable
-          testID="onboarding-default-model"
+          testID={modelOnly ? 'settings-default-model' : 'onboarding-default-model'}
           label={t('onboarding:general.defaultModel')}
           valueLabel={selected ? `${selected.label} · ${selected.providerLabel}` : t('common:labels.systemDefault')}
           selectedValue={selected?.id}
@@ -39,7 +37,7 @@ export function OnboardingGeneralSettings() {
           palette={palette}
         />
         {models.length === 0 ? <HelperText type="info">{t('settings:providers.noModels')}</HelperText> : null}
-        {serverCapabilities.contract === 'v2' ? <PromptDeliveryField chatPreferences={chatPreferences} palette={palette} updateChatPreferences={updateChatPreferences} /> : null}
+        {!modelOnly && serverCapabilities.contract === 'v2' ? <PromptDeliveryField chatPreferences={chatPreferences} palette={palette} updateChatPreferences={updateChatPreferences} /> : null}
       </> : null}
     </>
   );

@@ -1,6 +1,20 @@
 import { expect, test } from '@playwright/test';
 
-import { connectToServer, ensureAiSection, getFreePort, goToTab, openChatLibrary, openReadyChat, resetScenario, seedOnboarding, sendPrompt, spawnV2Server, waitForServer } from './helpers/flows.mjs';
+import {
+  connectToServer,
+  ensureAiSection,
+  getFreePort,
+  goToTab,
+  openChatLibrary,
+  openReadyChat,
+  resetScenario,
+  seedOnboarding,
+  sendPrompt,
+  spawnV2Server,
+  waitForServer,
+  openChatOptions,
+  closeChatOptions,
+} from './helpers/flows.mjs';
 
 test.beforeEach(async ({ page }, info) => {
   await seedOnboarding(page, info);
@@ -22,6 +36,7 @@ test('connects to an OpenCode 2 server and completes a prompt', async ({ page, r
     // Context utilization must carry session.model/tokens through the V2
     // adapter and measure the latest model call instead of "Unavailable".
     // Fake V2 usage: 1200 in + 800 cache read + 100 cache write + 240 out.
+    await openChatOptions(page);
     await page.getByLabel('Show session usage details').click();
     const usageSheet = page.getByTestId('session-usage-overlay-sheet');
     await expect(usageSheet).toBeVisible();
@@ -43,8 +58,11 @@ test('connects to an OpenCode 2 server and completes a prompt', async ({ page, r
     await expect(page.getByRole('button', { name: 'Open progress. 2 of 2 tasks completed' })).toBeVisible();
 
     // Unsupported V2 actions are hidden rather than failing at tap time.
+    await openChatOptions(page);
     await expect(page.getByTestId('chat-approve-button')).toHaveCount(0);
+    await openChatOptions(page);
     await expect(page.getByTestId('chat-agent-button')).toBeVisible();
+    await closeChatOptions(page);
     await openChatLibrary(page);
     await expect(page.getByRole('button', { name: 'Archived', exact: true })).toHaveCount(0);
     await expect(page.getByRole('button', { name: /Rename / }).first()).toBeVisible();

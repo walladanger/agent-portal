@@ -1,89 +1,47 @@
-import { Tabs, usePathname } from 'expo-router';
-import { BottomTabBar } from 'expo-router/js-tabs';
+import { Tabs } from 'expo-router';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, Text, View, type ColorValue } from 'react-native';
+import { Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
 import { UpdateBanner } from '@/components/ui/update-notice';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useUpdates } from '@/providers/opencode-contexts';
 
+// The bottom tab bar is gone: every screen is full height and the round back
+// button (components/ui/home-button.tsx) opens the home menu (menu.tsx), which
+// lists Chat, Chats, Projects, Terminal and Settings. Tabs is kept as the
+// navigator so each screen keeps its state when you switch.
 export default function TabLayout() {
   const { t } = useTranslation();
-  const colorScheme = useColorScheme();
-  const pathname = usePathname();
-  const insets = useSafeAreaInsets();
   const updates = useUpdates();
-  const palette = Colors[colorScheme ?? 'light'];
-  const selected = (route: string) => route === '/' ? pathname === '/' || pathname.startsWith('/session/') : pathname.startsWith(route);
-  const iconColor = (route: string, color: ColorValue) => Platform.OS === 'web' ? selected(route) ? palette.tint : palette.tabIconDefault : color;
-  const label = (route: string, value: string) => function TabLabel({ color }: { color: ColorValue }) {
-    return <Text maxFontSizeMultiplier={1.3} style={{ color: Platform.OS === 'web' ? selected(route) ? palette.tint : palette.tabIconDefault : color, fontSize: 12, fontWeight: '600' }}>{value}</Text>;
-  };
+  const insets = useSafeAreaInsets();
 
   return (
     <Tabs
-      tabBar={(props) => <View>
+      tabBar={() => <View>
         <UpdateBanner notice={updates.notice} onUpdate={() => { void updates.update(); }} onLater={updates.later} />
-        <BottomTabBar {...props} />
       </View>}
+      backBehavior="history"
+      screenLayout={({ children, navigation }) => <WebFocusGate focused={navigation.isFocused()}>{children}</WebFocusGate>}
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
-        tabBarInactiveTintColor: Colors[colorScheme ?? 'light'].tabIconDefault,
-        tabBarHideOnKeyboard: false,
-        tabBarStyle: {
-          backgroundColor: Colors[colorScheme ?? 'light'].tabBackground,
-          borderTopColor: Colors[colorScheme ?? 'light'].border,
-          height: 56 + insets.bottom,
-          paddingTop: 6,
-          paddingBottom: Math.max(insets.bottom, 8),
-        },
-        tabBarLabelStyle: {
-          fontSize: 12,
-          fontWeight: '600',
-        },
         headerShown: false,
+        tabBarHideOnKeyboard: false,
+        // No tab bar to absorb the bottom inset any more, so each screen keeps clear of the gesture bar.
+        sceneStyle: { backgroundColor: 'transparent', paddingBottom: insets.bottom },
       }}>
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'OpenCode Mobile',
-          tabBarLabel: label('/', t('common:tabs.chat')),
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="message.fill" color={iconColor('/', color)} />,
-          tabBarButton: (props) => <HapticTab {...props} route="/" />,
-        }}
-      />
-      <Tabs.Screen
-        name="terminal"
-        options={{
-          title: t('common:tabs.terminal'),
-          tabBarLabel: label('/terminal', t('common:tabs.terminal')),
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="terminal.fill" color={iconColor('/terminal', color)} />,
-          tabBarButton: (props) => <HapticTab {...props} route="/terminal" />,
-        }}
-      />
-      <Tabs.Screen
-        name="projects"
-        options={{
-          title: t('common:tabs.projects'),
-          tabBarLabel: label('/projects', t('common:tabs.projects')),
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="folder.fill" color={iconColor('/projects', color)} />,
-          tabBarButton: (props) => <HapticTab {...props} route="/project" />,
-        }}
-      />
-      <Tabs.Screen
-        name="settings"
-        options={{
-          title: t('common:tabs.settings'),
-          tabBarLabel: label('/settings', t('common:tabs.settings')),
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="gearshape.fill" color={iconColor('/settings', color)} />,
-          tabBarButton: (props) => <HapticTab {...props} route="/settings" />,
-        }}
-      />
+      <Tabs.Screen name="index" options={{ title: t('common:tabs.chat') }} />
+      <Tabs.Screen name="menu" options={{ title: t('common:home.title') }} />
+      <Tabs.Screen name="terminal" options={{ title: t('common:tabs.terminal') }} />
+      <Tabs.Screen name="projects" options={{ title: t('common:tabs.projects') }} />
+      <Tabs.Screen name="settings" options={{ title: t('common:tabs.settings') }} />
     </Tabs>
   );
+}
+
+// Screens stay mounted when you switch (drafts and transcripts survive). Native detaches unfocused
+// screens; web only lowers their z-index, and with see-through glass screens they would show
+// through, so hide them there without unmounting.
+function WebFocusGate({ focused, children }: { focused: boolean; children: React.ReactNode }) {
+  if (Platform.OS !== 'web') return <>{children}</>;
+  return <View style={[{ flex: 1 }, !focused && ({ visibility: 'hidden' } as object)]} pointerEvents={focused ? 'auto' : 'none'}>{children}</View>;
 }

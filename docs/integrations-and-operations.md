@@ -230,8 +230,8 @@ Notable values:
 
 ### Production vs Development App Variant
 
-- production app name: `OpenCode Mobile`
-- development app name: `OpenCode Mobile Dev`
+- production app name: `Agent Portal`
+- development app name: `Agent Portal Dev`
 - Android package changes accordingly
 
 ### E2E Mode
@@ -412,7 +412,7 @@ iOS is supported by Expo/React Native setup, but some operational tooling in the
 
 ### Session Deep Links
 
-Session deep links (`opencodemobile://session/<id>?project=...`, web path `/session/<id>`) resolve through the configured custom scheme and Expo Router web paths. Universal/app links (HTTPS share URLs launching the app) and Android intent filters for the deep-link host are not configured; links are consumed only when the app scheme or web path is used directly.
+Session deep links (`agentportal://session/<id>?project=...`, web path `/session/<id>`) resolve through the configured custom scheme and Expo Router web paths. Universal/app links (HTTPS share URLs launching the app) and Android intent filters for the deep-link host are not configured; links are consumed only when the app scheme or web path is used directly.
 
 ## Operational Risks And Important Assumptions
 

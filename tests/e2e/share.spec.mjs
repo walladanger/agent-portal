@@ -15,5 +15,5 @@ test('share route opens empty and returns to chat without submitting', async ({ 
   await expect(page.getByText('There was nothing to share.')).toBeVisible({ timeout: 30_000 });
   await page.getByRole('button', { name: 'Back to chat' }).click();
   await expect(page.getByText('There was nothing to share.')).toHaveCount(0, { timeout: 30_000 });
-  await expect(page.getByRole('tab', { name: /Chat/ })).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
 });

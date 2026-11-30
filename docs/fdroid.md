@@ -1,6 +1,6 @@
 # F-Droid and FOSS builds
 
-OpenCode Mobile ships a de-Googled **FOSS variant** so the app can be distributed
+Agent Portal ships a de-Googled **FOSS variant** so the app can be distributed
 through F-Droid without the proprietary Android libraries F-Droid's inclusion
 policy forbids.
 
@@ -46,7 +46,7 @@ It then applies `scripts/foss-prepare.mjs` and builds with the FOSS variant:
    - removes `expo-application`'s proprietary `com.android.installreferrer`
      dependency and stubs its `getInstallReferrerAsync` to resolve empty
 2. `expo prebuild` and Gradle run with `EXPO_APP_VARIANT=foss`,
-   `EXPO_PUBLIC_FOSS=1`, and app id `app.getopencode.fdroid`
+   `EXPO_PUBLIC_FOSS=1`, and app id `com.walladanger.agentportal.fdroid`
 
 Signing uses the same `ANDROID_KEYSTORE_*` environment variables as
 `npm run build:android`. On CI the `foss-release` job builds the variant, asserts
@@ -57,7 +57,7 @@ The free stub classes keep the `com.google.firebase` package name; that namespac
 alone does not indicate that proprietary Firebase code is present. The
 preparation script fails if the supplied stub source classes are missing.
 
-The FOSS package id is `app.getopencode.fdroid`, so it can be installed
+The FOSS package id is `com.walladanger.agentportal.fdroid`, so it can be installed
 alongside a Play Store build.
 
 ## Distribution

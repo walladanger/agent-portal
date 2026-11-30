@@ -50,13 +50,13 @@
       "step": "Étape {{step}} sur 2",
       "addressTitle": "Adresse du serveur",
       "detailsTitle": "Détails de connexion",
-      "addressHint": "Connectez-vous à votre serveur OpenCode.",
+      "addressHint": "Saisissez l'adresse de votre serveur OpenCode.",
       "continue": "Continuer",
       "change": "Modifier",
       "detected": "OpenCode {{version}} détecté",
       "identify": "Saisissez les identifiants pour identifier le serveur.",
       "customUsername": "Nom d’utilisateur personnalisé",
-      "passwordHint": "Saisissez le mot de passe du serveur.",
+      "passwordHint": "Le mot de passe défini pour votre serveur OpenCode.",
       "optionalName": "Nom (facultatif)",
       "nameHint": "Laissez vide pour utiliser l’IP ou le domaine du serveur.",
       "showPassword": "Afficher le mot de passe",
@@ -73,8 +73,23 @@
         "invalid": "Ce code n’est pas un code d’appairage OpenCode. Exécutez opencode pair et scannez à nouveau.",
         "expired": "Ce code a expiré ou a déjà été utilisé. Exécutez à nouveau opencode pair.",
         "unreachable": "Serveur inaccessible. Vérifiez que les appareils sont sur le même réseau ou saisissez l’adresse manuellement.",
-        "loopback": "Ce code contient uniquement une adresse localhost. Exécutez opencode service set hostname 0.0.0.0, puis opencode service start et opencode pair sur votre ordinateur."
-      }
+        "loopback": "Ce code contient uniquement une adresse localhost. Exécutez opencode service set hostname 0.0.0.0, puis opencode service start et opencode pair sur votre ordinateur.",
+        "access": "Jeton Cloudflare Access manquant ou incorrect."
+      },
+      "serverUrlFieldHint": "L'adresse de votre tunnel Cloudflare (par exemple https://opencode.example.com) ou de votre ordinateur sur le réseau local (par exemple http://192.168.1.10:4096).",
+      "usernameHint": "Généralement opencode, sauf si vous l'avez modifié dans la configuration du serveur.",
+      "passwordPlaceholder": "Mot de passe du serveur",
+      "cfAccess": {
+        "title": "Avancé : Cloudflare Access",
+        "hint": "Nécessaire uniquement si votre serveur est derrière Cloudflare Access.",
+        "clientId": "Access Client ID",
+        "clientIdHint": "Dans Cloudflare Zero Trust › Access › Identifiants de service. Se termine par .access.",
+        "clientSecret": "Access Client Secret",
+        "clientSecretHint": "Affiché une seule fois lors de la création du jeton de service.",
+        "showSecret": "Afficher le secret",
+        "hideSecret": "Masquer le secret"
+      },
+      "accessBlocked": "Jeton Cloudflare Access manquant ou incorrect"
     }
   },
   "providers": {
@@ -343,6 +358,69 @@
         "label": "Détaillé",
         "description": "Afficher aussi les appels d’outils sous forme de lignes repliées."
       }
+    },
+    "info": "About {{value}}",
+    "footer": "Everything here applies instantly and is saved on this device.",
+    "background": {
+      "title": "Background",
+      "info": "La couche derrière toute l’application. Commencez par un dégradé statique, ou choisissez un style animé."
+    },
+    "presets": {
+      "info": "Ready-made looks.",
+      "hint": "A preset sets the style, all colors and all sliders together. Adjust anything afterwards."
+    },
+    "style": {
+      "info": "The kind of animation. Switching style loads that style's defaults with your theme's colors."
+    },
+    "colors": {
+      "title": "Colors",
+      "info": "The base color plus one color per light ball, particle layer or band.",
+      "none": "Video backgrounds use the video's own colors."
+    },
+    "sliders": {
+      "title": "Sliders",
+      "info": "Every style has the same sliders; 0 is the style's default, Reset returns there.",
+      "noEffect": "no effect on this style"
+    },
+    "saved": {
+      "info": "Save the current background and appearance under a name, and load it later."
+    },
+    "icons": {
+      "info": "The icon set used across the app."
+    },
+    "layers": {
+      "ball": "Ball {{value}}",
+      "blob": "Blob {{value}}",
+      "layer": "Layer {{value}}",
+      "band": "Band {{value}}",
+      "fan": "Fan {{value}}",
+      "arm": "Arm {{value}}",
+      "ribbon": "Ribbon {{value}}",
+      "stop": "Color {{value}}"
+    },
+    "color": {
+      "edit": "Edit {{value}}",
+      "more": "More colors",
+      "close": "Close color picker",
+      "hex": "Hex",
+      "eyedropper": "Eyedropper",
+      "eyedropperHint": "Tap the live background to pick a color from it.",
+      "done": "Done"
+    },
+    "text": {
+      "title": "Text & fonts",
+      "info": "Font, size, color and effects for app and chat text, with a live chat preview.",
+      "color": "Text color",
+      "shadow": "Shadow",
+      "shadowBlack": "Black shadow",
+      "shadowSurface": "Darker surface shade",
+      "outlineColor": "Outline color",
+      "outline": "Outline thickness",
+      "glow": "Glow",
+      "gradient": "Gradient text",
+      "emboss": "Soft emboss",
+      "effectsHint": "Shadow, outline, glow and emboss need Android 12 or later.",
+      "previewQuestion": "Can you check the settings sheet?"
     }
   },
   "connect": {
@@ -354,9 +432,11 @@
     },
     "scanHint": "Scannez le code QR de votre ordinateur pour vous connecter.",
     "scanLocal": "Scanner le code QR",
-    "scanLocalHint": "Se connecter à un ordinateur sur le même réseau.",
+    "scanLocalHint": "Utilisez ceci si votre ordinateur affiche un QR code d'appairage.",
     "manual": "Manuel",
-    "manualHint": "Saisissez l’URL de votre serveur et vos identifiants."
+    "manualHint": "Utilisez ceci pour saisir l'URL du serveur, le nom d'utilisateur et le mot de passe.",
+    "scanWhere": "Où le trouver ? Le code est affiché sur votre ordinateur par le script d'appairage (opencode pair) ou l'assistant de bureau.",
+    "manualWhere": "Où le trouver ? L'URL, le nom d'utilisateur et le mot de passe proviennent de la configuration de votre serveur OpenCode."
   },
   "editor": {
     "title": "Éditeur"
@@ -395,5 +475,222 @@
     "removeTitle": "Supprimer l’autorisation enregistrée",
     "removeMessage": "Ne plus autoriser automatiquement {{resource}} ?",
     "refresh": "Actualiser"
+  },
+  "backgrounds": {
+    "preview": "Aperçu en direct",
+    "style": "Style d'arrière-plan",
+    "kinds": {
+      "gradient": "Dégradé",
+      "video": "Vidéo",
+      "paths": "Lignes fluides",
+      "liquid": "Lueur liquide",
+      "swirl": "Tourbillon de pixels",
+      "cyber": "Cyber particles",
+      "mesh": "Mesh gradient",
+      "prism": "Prismatic lattice",
+      "aurora": "Aurora flow",
+      "halftone": "Halftone clouds",
+      "papermesh": "Paper mesh",
+      "hive": "Hive",
+      "gradient3": "3-ball gradient",
+      "bounce": "Bouncing balls",
+      "orbit": "Gravity orbit",
+      "repel": "Repel & shockwave",
+      "waves": "Silk waves",
+      "starfield": "Star field",
+      "plasma": "Plasma"
+    },
+    "descriptions": {
+      "gradient": "Un dégradé statique à lueur douce : fond très sombre et une lueur depuis un coin ou le bas. Le plus économe en batterie.",
+      "video": "Your own looping video from assets/backgrounds/motion.mp4. Falls back to the gradient if none is set.",
+      "paths": "Thin animated lines flowing across the screen (Kokonut UI Background Paths).",
+      "liquid": "Soft glowing liquid blobs in blue and violet.",
+      "swirl": "A dithered pixel swirl, cyan on dark plum.",
+      "cyber": "A flowing field of tiny particles driven by Perlin noise.",
+      "mesh": "Slowly drifting, blurred color blobs.",
+      "prism": "A kaleidoscopic lattice of rounded, slowly morphing cells with iridescent edges.",
+      "aurora": "Deux boules de lumière douces dérivent, se percutent et mélangent leurs couleurs là où elles se chevauchent.",
+      "halftone": "Flowing noise clouds drawn as a monochrome pixel halftone.",
+      "papermesh": "Mesh gradient from Paper Shaders with blended color blobs and grain.",
+      "hive": "A dark field with a glowing shape and rainbow edges.",
+      "gradient3": "Three large light balls wander slowly and blend into one smooth gradient.",
+      "bounce": "Glowing balls bounce elastically off the edges and each other, flashing on impact.",
+      "orbit": "Balls pulled by gravity orbit a center well and merge on close passes.",
+      "repel": "Balls push each other away; hard near-misses send out a shockwave ring.",
+      "waves": "Layered glowing sine ribbons that flare where they cross.",
+      "starfield": "Stars rushing toward you in three depth layers.",
+      "plasma": "Classic flowing sine plasma through a three-color palette."
+    },
+    "controls": {
+      "colorA": "Couleur principale",
+      "colorB": "Couleur secondaire",
+      "colorBack": "Couleur de fond",
+      "speed": "Vitesse",
+      "density": "Densité",
+      "intensity": "Intensité",
+      "blur": "Flou",
+      "opacity": "Opacité",
+      "particleCount": "Particle count",
+      "noiseIntensity": "Noise frequency",
+      "particleSizeMin": "Smallest particle",
+      "particleSizeMax": "Largest particle",
+      "positionBoth": "Both sides",
+      "positionRight": "Right",
+      "positionLeft": "Left",
+      "stop": "Color {{value}}",
+      "scale": "Scale",
+      "distortion": "Distortion",
+      "swirl": "Swirl",
+      "reset": "Réinitialiser",
+      "resetAll": "Tout réinitialiser",
+      "chaos": "Chaos",
+      "glow": "Edge & impact glow",
+      "invert": "Invert"
+    },
+    "presets": {
+      "title": "Préréglages enregistrés",
+      "name": "Nom du préréglage",
+      "newName": "Nouveau nom",
+      "save": "Enregistrer",
+      "load": "Charger",
+      "rename": "Renommer",
+      "delete": "Supprimer",
+      "empty": "Aucun préréglage enregistré."
+    },
+    "summary": "Arrière-plan : {{value}}",
+    "theme": {
+      "title": "Thème de couleurs",
+      "hint": "S'applique immédiatement et suggère des couleurs d'arrière-plan assorties, modifiables ci-dessous.",
+      "names": {
+        "deepIndigo": "Deep Indigo",
+        "midnightViolet": "Midnight Violet",
+        "royalPurple": "Royal Purple",
+        "abyssBlue": "Abyss Blue",
+        "nebulaMagenta": "Nebula Magenta",
+        "cosmicTeal": "Cosmic Teal",
+        "emberNight": "Ember Night",
+        "portal": "Portail"
+      }
+    },
+    "skin": {
+      "title": "Style",
+      "names": {
+        "glass": "Verre",
+        "solid": "Opaque",
+        "crisp": "Net",
+        "compact": "Compact"
+      }
+    },
+    "fonts": {
+      "ui": "Police de l'interface",
+      "code": "Police du code",
+      "system": "Système",
+      "textSize": "Taille du texte",
+      "textSizeHint": "S'ajoute à la taille de police du système."
+    },
+    "icons": {
+      "title": "Icônes",
+      "packs": {
+        "material": "Material",
+        "lucide": "Lucide",
+        "phosphor": "Phosphor",
+        "tabler": "Tabler"
+      }
+    },
+    "builtin": "Presets",
+    "gradients": {
+      "title": "Dégradé",
+      "hint": "Un fond très sombre avec une lueur douce depuis un coin ou le bas. Choisissez une combinaison de couleurs, puis ajustez la lueur ci-dessous.",
+      "combos": {
+        "indigo": "Indigo",
+        "portal": "Portail orange",
+        "portalEmber": "Portail braise",
+        "portalCream": "Portail crème",
+        "violetRose": "Violet / Rose",
+        "tealOcean": "Sarcelle / Océan",
+        "emerald": "Émeraude",
+        "emberAmber": "Braise / Ambre",
+        "crimson": "Cramoisi",
+        "midnightBlue": "Bleu minuit",
+        "monoGraphite": "Graphite"
+      }
+    },
+    "highlight": {
+      "title": "Lueur",
+      "hint": "La couleur de la lueur, sa position et son intensité.",
+      "color": "Couleur de la lueur",
+      "custom": "Lueur personnalisée",
+      "position": "Position de la lueur",
+      "positions": {
+        "bottomRight": "En bas à droite",
+        "bottom": "En bas",
+        "topLeft": "En haut à gauche"
+      },
+      "intensity": "Intensité de la lueur",
+      "motion": "Mouvement subtil",
+      "motionHint": "La lueur dérive très lentement, de quelques pour cent sur 20 à 40 s. En pause en arrière-plan et avec « réduire les animations ».",
+      "motionAmount": "Amplitude du mouvement"
+    },
+    "animated": {
+      "title": "Animés",
+      "hint": "Styles animés (trajectoires, liquide, shaders). Ils consomment plus d’énergie qu’un dégradé statique."
+    },
+    "bubbles": {
+      "title": "Bulles de discussion",
+      "hint": "L’apparence de vos messages et des réponses. Les couleurs suivent le thème (Portail utilise #ff5a1f).",
+      "names": {
+        "theme": "Thème",
+        "solid": "Plein",
+        "outline": "Contour",
+        "gradient": "Dégradé",
+        "soft": "Terre cuite douce",
+        "charcoal": "Verre anthracite"
+      }
+    },
+    "surfaces": {
+      "title": "Surfaces du chat",
+      "hint": "Bulles, boutons et zone de saisie. Les gris neutres ignorent la teinte du thème ; Auto utilise le gris avec Portail.",
+      "names": {
+        "auto": "Auto",
+        "tinted": "Teinté",
+        "grey": "Gris #1f1f1f",
+        "darker": "Plus sombre #191919",
+        "darkest": "Le plus sombre #141414",
+        "glass": "Verre gris"
+      }
+    }
+  },
+  "universalPairing": {
+    "title": "Connexion",
+    "confirm": "Pair this app with the server above? Only continue if you just ran the pairing command yourself.",
+    "pair": "Associer",
+    "comingSoon": "{{type}} connections are coming soon. This link was recognized but can't be used yet.",
+    "errors": {
+      "invalid": "This link is not a valid pairing link.",
+      "unsupportedVersion": "This pairing link needs a newer version of the app.",
+      "unknownType": "This pairing link uses a connection type this app doesn't know."
+    }
+  },
+  "schemes": {
+    "title": "Thème de couleur",
+    "hint": "Chaque thème utilise le même halo en bas de l’écran, assorti à son icône.",
+    "summary": "{{value}}",
+    "brightness": "Luminosité",
+    "motion": "Mouvement discret",
+    "motionHint": "Une lente dérive du halo. Se désactive si le système demande moins de mouvement.",
+    "matchIcon": "Adapter l’icône de l’app à la couleur",
+    "matchIconHint": "Utilise l’icône correspondante sur l’écran d’accueil. Certains lanceurs mettent quelques secondes à se mettre à jour, ou peuvent fermer l’app la première fois.",
+    "names": {
+      "red": "Rouge",
+      "portal": "Orange",
+      "yellow": "Jaune",
+      "green": "Vert",
+      "blue": "Bleu",
+      "purple": "Violet",
+      "grey": "Gris",
+      "custom": "Personnalisé"
+    },
+    "customHint": "Choisissez n’importe quelle couleur pour la lueur du bas. Les tons intermédiaires et la base en sont dérivés.",
+    "matchIconCustomNote": "Les couleurs personnalisées utilisent l’icône du thème le plus proche, car une icône unique ne peut pas être générée sur l’appareil."
   }
 }

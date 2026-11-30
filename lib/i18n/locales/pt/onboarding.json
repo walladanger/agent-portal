@@ -1,8 +1,8 @@
 {
   "welcome": {
-    "title": "OpenCode Mobile",
+    "title": "Agent Portal",
     "subtitle": "Your OpenCode projects, wherever you are.",
-    "body": "OpenCode Mobile brings your OpenCode server to your phone. Chat with coding agents, follow their work, and review changes across your projects.",
+    "body": "Agent Portal brings your OpenCode server to your phone. Chat with coding agents, follow their work, and review changes across your projects.",
     "start": "Continue",
     "points": {
       "server": {
@@ -21,13 +21,15 @@
   },
   "connect": {
     "title": "Connect to OpenCode",
-    "subtitle": "Point OpenCode Mobile at your running server. Username and password are optional.",
+    "subtitle": "Point Agent Portal at your running server. Username and password are optional.",
     "test": "Test connection",
     "connect": "Conectar e continuar",
     "skip": "Skip",
     "testSuccess": "Connection succeeded.",
     "failed": "Could not connect to the server.",
-    "hint": "Example: http://192.168.1.10:4096. If you open a web UI at this address, use its API base URL instead, usually ending in /api."
+    "hint": "Example: http://192.168.1.10:4096. If you open a web UI at this address, use its API base URL instead, usually ending in /api.",
+    "guidance": "Conecte este app ao servidor OpenCode do seu computador.",
+    "skipHint": "Ainda não está pronto? Toque em Pular. Você pode adicionar uma conexão depois em Configurações › Conexão."
   },
   "project": {
     "title": "Choose a project",
@@ -39,12 +41,12 @@
   },
   "permissions": {
     "title": "Permissions",
-    "subtitle": "Optional. OpenCode Mobile only asks when you choose to enable something.",
+    "subtitle": "Optional. Agent Portal only asks when you choose to enable something.",
     "skip": "Skip",
     "continue": "Continue",
     "notifications": {
       "title": "Notifications",
-      "body": "Allow OpenCode Mobile to notify you when a task finishes while the app is in the background.",
+      "body": "Allow Agent Portal to notify you when a task finishes while the app is in the background.",
       "unsupported": "Notifications are not available on this platform.",
       "enable": "Enable notifications",
       "battery": "Review battery / background settings"
@@ -78,7 +80,161 @@
   "stepIndicator": "Etapa {{step}} de {{totalSteps}}",
   "general": {
     "title": "Definições gerais",
-    "subtitle": "Adapte o OpenCode Mobile às suas preferências.",
+    "subtitle": "Adapte o Agent Portal às suas preferências.",
     "defaultModel": "Modelo predefinido"
+  },
+  "help": {
+    "whatsThis": "O que é isto?",
+    "hide": "Ocultar detalhes",
+    "welcome": {
+      "summary": "Este app é um controle remoto para o OpenCode no seu próprio computador.",
+      "details": [
+        "Seu computador faz o trabalho de verdade: executa o servidor OpenCode, os modelos de IA e os arquivos do projeto.",
+        "Seu celular se conecta a esse servidor para você conversar com agentes e acompanhar o progresso de qualquer lugar.",
+        "Os próximos passos levam cerca de um minuto. Tudo pode ser alterado depois em Configurações."
+      ]
+    },
+    "permissions": {
+      "summary": "Opcional: deixe o app notificar você e ouvir sua voz.",
+      "details": [
+        "As notificações avisam quando um agente termina uma tarefa com o app em segundo plano.",
+        "A entrada de voz permite ditar comandos em vez de digitar.",
+        "Nada é solicitado até você tocar em Ativar. Você pode pular e ativar depois em Configurações."
+      ]
+    },
+    "connect": {
+      "summary": "Um servidor é o servidor OpenCode rodando no seu computador. O app precisa do endereço dele para acessar seus projetos.",
+      "details": [
+        "Escanear QR code: escolha quando seu computador mostrar um código de pareamento. Tudo é preenchido para você.",
+        "Manual: escolha quando souber a URL do servidor, por exemplo seu endereço de túnel https, além do usuário (geralmente opencode) e da senha.",
+        "Pular: continue sem servidor. Você pode adicionar uma conexão depois em Configurações › Conexão."
+      ]
+    },
+    "ai": {
+      "summary": "Escolha quais provedores e modelos de IA seu servidor deve usar.",
+      "details": [
+        "Os provedores (como OpenAI ou Anthropic) são configurados no seu servidor OpenCode; aqui você escolhe quais mostrar.",
+        "Você pode pular e manter os padrões do servidor."
+      ]
+    },
+    "project": {
+      "summary": "Um projeto é uma pasta no seu computador onde o OpenCode trabalha.",
+      "details": [
+        "Escolha o projeto que abrirá primeiro. Conversas e alterações ficam guardadas por projeto.",
+        "Adicione uma pasta pelo caminho no computador servidor, não no celular."
+      ]
+    },
+    "general": {
+      "summary": "Escolha o modelo usado em chats novos e o que acontece com mensagens enviadas enquanto o agente trabalha.",
+      "details": [
+        "O modelo padrão é usado em chats novos. Você ainda pode trocar dentro de qualquer chat.",
+        "Direcionar envia sua mensagem ao agente na hora; Fila espera ele terminar.",
+        "Pule para manter os padrões do servidor."
+      ]
+    },
+    "ready": {
+      "summary": "Aqui está um resumo do que você configurou. Confira e comece.",
+      "details": [
+        "Toque em Começar a programar para abrir o app.",
+        "O que faltar ou estiver errado pode ser mudado depois em Configurações. Você também pode refazer esta configuração em Configurações › Assistente de configuração."
+      ]
+    },
+    "transcript": {
+      "summary": "Controla quanto do trabalho do agente o histórico do chat mostra.",
+      "details": [
+        "Todo chat mostra suas mensagens e as respostas do assistente. As opções abaixo adicionam linhas extras entre elas.",
+        "As linhas extras começam recolhidas. Toque para expandir.",
+        "Escolha Básico se não tiver certeza. Você pode mudar depois em Configurações › Aparência."
+      ]
+    },
+    "look": {
+      "summary": "Escolhe um esquema de cores. Todos usam o mesmo brilho na base, combinado com o ícone.",
+      "details": [
+        "Escolhe um esquema de cores. Todos usam o mesmo brilho na base, combinado com o ícone."
+      ]
+    },
+    "background": {
+      "summary": "O brilho clareia ou escurece o esquema. O movimento suave pode ser desligado, e desliga-se se o sistema pedir menos movimento.",
+      "details": [
+        "O brilho clareia ou escurece o esquema. O movimento suave pode ser desligado, e desliga-se se o sistema pedir menos movimento."
+      ]
+    }
+  },
+  "steps": {
+    "index": "Boas-vindas",
+    "permissions": "Permissões",
+    "connect": "Conexão",
+    "ai": "Provedores de IA",
+    "project": "Projeto",
+    "transcript": "Histórico do chat",
+    "look": "Aparência",
+    "background": "Fundo e painéis",
+    "general": "Modelo e envio",
+    "ready": "Pronto"
+  },
+  "stepIndicatorLabel": "Etapa {{step}} de {{totalSteps}}, {{title}}",
+  "transcript": {
+    "title": "O que o chat mostra",
+    "subtitle": "Escolha quanto detalhe aparece em cada conversa.",
+    "later": "Mude quando quiser em Configurações › Aparência › Detalhe do histórico.",
+    "options": {
+      "basic": {
+        "title": "Básico: só a conversa",
+        "body": "Mostra apenas suas mensagens e as respostas do assistente. A visualização mais limpa.",
+        "example": "Exemplo: “Corrija o bug de login” → “Pronto. Atualizei auth.ts.”"
+      },
+      "reasoning": {
+        "title": "Raciocínio: mostrar o pensamento",
+        "body": "Mostra também o raciocínio do assistente, o pensamento passo a passo antes de responder, como linhas recolhidas.",
+        "example": "Exemplo: uma linha “Pensando…” que você expande para ver por que ele escolheu uma solução."
+      },
+      "verbose": {
+        "title": "Detalhado: mostrar cada ação",
+        "body": "Mostra também cada chamada de ferramenta, como ler arquivos, executar comandos e editar código, como linhas recolhidas. Ideal para acompanhar exatamente o que aconteceu.",
+        "example": "Exemplo: “Leu auth.ts”, “Executou npm test”, “Editou 2 arquivos”."
+      }
+    }
+  },
+  "look": {
+    "title": "Aparência",
+    "subtitle": "Idioma, tamanho do texto e um esquema de cores. Podes alterar depois em Definições.",
+    "previewLabel": "Prévia ao vivo de um chat de exemplo",
+    "accent": "Cor de destaque",
+    "later": "Ajuste temas, fontes, ícones e mais depois em Configurações › Aparência.",
+    "sizes": {
+      "small": "Pequeno",
+      "medium": "Médio",
+      "large": "Grande",
+      "xlarge": "Muito grande"
+    },
+    "preview": {
+      "user1": "Pode adicionar um botão de modo escuro?",
+      "assistant1": "Claro. Vou colocar na tela de configurações.",
+      "user2": "Use a configuração do sistema por padrão.",
+      "assistant2": "Pronto. Segue o sistema, a menos que você escolha outro.",
+      "user3": "Rode os testes também.",
+      "assistant3": "Todos os 42 testes passaram."
+    }
+  },
+  "background": {
+    "title": "Brilho e movimento",
+    "subtitle": "Clareia ou escurece o esquema e escolhe se o brilho se move. Podes alterar depois em Definições.",
+    "gradient": "Gradiente",
+    "color": "Cor de realce",
+    "panel": "Estilo de painel",
+    "later": "Fundos animados, predefinições e ajustes finos ficam em Configurações › Aparência.",
+    "presets": {
+      "indigo": "Noite índigo",
+      "ocean": "Oceano",
+      "aurora": "Aurora",
+      "orchid": "Orquídea",
+      "sunset": "Pôr do sol"
+    },
+    "skinHints": {
+      "glass": "Vidro: painéis translúcidos e desfocados que deixam o fundo aparecer.",
+      "solid": "Sólido: painéis opacos para a melhor leitura.",
+      "crisp": "Nítido: cantos mais retos e bordas mais fortes.",
+      "compact": "Compacto: espaçamento menor para caber mais na tela."
+    }
   }
 }
