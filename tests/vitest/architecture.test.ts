@@ -126,7 +126,8 @@ describe('architecture ratchets', () => {
     for (const dir of ['app', 'components', 'providers', 'lib']) {
       for (const file of await collectSourceFiles(path.join(root, dir))) {
         const relative = path.relative(root, file);
-        if (relative.startsWith('lib/opencode/compat/v1/')) continue;
+        const normalizedRelative = relative.replace(/\\/g, '/');
+        if (normalizedRelative.startsWith('lib/opencode/compat/v1/')) continue;
         if (/(?:from\s*|import\s*\(|require\s*\()["']@opencode-ai\/sdk/.test(await readFile(file, 'utf8'))) legacyImports.push(relative);
       }
     }
