@@ -100,7 +100,7 @@ export function createState(scenario) {
       mcp: { servers: { filesystem: { type: 'local', command: ['fake-filesystem'], disabled: false } } },
     },
     diffsByTurn: {},
-    integrationAttempts: { __proto__: null },
+    integrationAttempts: new Map(),
     authByProvider: {},
     filesByDirectory: { __proto__: null },
     files: {

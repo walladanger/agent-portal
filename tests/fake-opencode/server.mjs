@@ -175,9 +175,10 @@ const server = http.createServer(async (req, res) => {
       sendJson(res, 200, { scenario: state.scenario, sessions: state.sessions, messagesBySession: state.messagesBySession, sessionStatuses: state.sessionStatuses, pendingPermissions: state.pendingPermissions, pendingQuestions: state.pendingQuestions, configuredProviderIds: [...state.configuredProviderIds], authByProvider: state.authByProvider, worktrees: state.worktrees, mcpStatuses: state.mcpStatuses, files: state.files, questionAnswers: state.lastQuestionAnswer }); return;
     }
     if (req.method === 'GET' && pathname === '/__control/oauth-complete') {
-      const attempt = state.integrationAttempts[requestUrl.searchParams.get('attemptID')];
+      const attemptID = requestUrl.searchParams.get('attemptID');
+      const attempt = state.integrationAttempts.get(attemptID);
       if (!attempt) return notFound(res);
-      attempt.status = 'complete';
+      state.integrationAttempts.set(attemptID, { ...attempt, status: 'complete' });
       if (attempt.integrationID.startsWith('mcp-')) {
         Object.defineProperty(state.mcpStatuses, attempt.integrationID.slice(4), {
           value: { status: 'connected' }, enumerable: true, writable: true, configurable: true,
@@ -327,14 +328,14 @@ const server = http.createServer(async (req, res) => {
       const integrationID = decodeURIComponent(oauthPath[1]);
       if (req.method === 'POST' && !oauthPath[2]) {
         const body = await readJson(req); if (body.methodID !== 'login') return sendJson(res, 400, { error: 'Unknown login method' });
-        const id = `attempt-${Object.keys(state.integrationAttempts).length + 1}`;
-        state.integrationAttempts[id] = { integrationID, status: 'pending' };
+        const id = `attempt-${state.integrationAttempts.size + 1}`;
+        state.integrationAttempts.set(id, { integrationID, status: 'pending' });
         sendJson(res, 200, { location: location(), data: { attemptID: id, mode: integrationID.includes('code') ? 'code' : 'auto', url: `http://127.0.0.1:${port}/__control/oauth-complete?attemptID=${id}`, instructions: 'Finish sign-in in the browser.', time: { created: getNow(), expires: getNow() + 300000 } } }); return;
       }
-      const attempt = state.integrationAttempts[oauthPath[2]];
+      const attempt = state.integrationAttempts.get(oauthPath[2]);
       if (!attempt || attempt.integrationID !== integrationID) return notFound(res);
-      if (req.method === 'DELETE') { delete state.integrationAttempts[oauthPath[2]]; sendJson(res, 204); return; }
-      if (req.method === 'POST' && oauthPath[3]) { const body = await readJson(req); if (!body.code?.trim()) return sendJson(res, 400, { error: 'Enter a code' }); attempt.status = 'complete'; state.mcpStatuses[integrationID.slice(4)] = { status: 'connected' }; sendJson(res, 204); return; }
+      if (req.method === 'DELETE') { state.integrationAttempts.delete(oauthPath[2]); sendJson(res, 204); return; }
+      if (req.method === 'POST' && oauthPath[3]) { const body = await readJson(req); if (!body.code?.trim()) return sendJson(res, 400, { error: 'Enter a code' }); state.integrationAttempts.set(oauthPath[2], { ...attempt, status: 'complete' }); state.mcpStatuses[integrationID.slice(4)] = { status: 'connected' }; sendJson(res, 204); return; }
       if (req.method === 'GET') { sendJson(res, 200, { location: location(), data: { status: attempt.status } }); return; }
       return notFound(res);
     }
