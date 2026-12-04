@@ -115,6 +115,7 @@ jobs:
         with:
           category: /language:${{ matrix.language }}
           upload: ${{ steps.publish.outputs.upload }}
+          upload-database: ${{ steps.publish.outputs.upload == 'always' }}
 
       - name: Save migration results
         if: steps.publish.outputs.upload == 'never'
