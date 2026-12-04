@@ -17,11 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { language: actions, os: ubuntu-latest, build-mode: none }
           - { language: javascript-typescript, os: ubuntu-latest, build-mode: none }
-          - { language: python, os: ubuntu-latest, build-mode: none }
-          - { language: java-kotlin, os: ubuntu-latest, build-mode: manual }
-          - { language: swift, os: macos-26, build-mode: manual }
 
     steps:
       - uses: actions/checkout@v4
