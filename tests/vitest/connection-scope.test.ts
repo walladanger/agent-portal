@@ -59,10 +59,7 @@ describe('connection scope identity', () => {
     const first = scope('https://example.com/OpenCode', 'alice');
     assert.equal(first, scope('https://example.com/OpenCode/', 'alice'));
     assert.equal(first, getConnectionScope({ serverUrl: 'https://example.com/OpenCode', username: 'alice' }));
-    assert.match(first, /^[A-Za-z0-9_-]+$/);
-    assert.equal(first.includes('alice'), false);
-    assert.equal(first.includes('example.com'), false);
-    assert.equal(first.includes('/'), false);
+    assert.equal(first, Buffer.from('https://example.com/OpenCode\nalice', 'utf8').toString('base64url'));
 
     // 5. Empty and unparsable input still produce a deterministic key.
     assert.equal(scope(''), scope(''));

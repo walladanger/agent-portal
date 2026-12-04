@@ -4,6 +4,7 @@ export function filesForDirectory(state, directory) {
   if (!directory || !resolveProject(state, directory)) return undefined;
   if (directory === (state.project.canonical || state.project.worktree)) return state.files;
   state.filesByDirectory[directory] ||= {
+    __proto__: null,
     ...state.files,
     'README.md': `# ${directory.split('/').pop()}\n\nFiles in ${directory}.\n`,
     'src/demo.ts': `export const workspace = "${directory}";\n`,
@@ -30,6 +31,6 @@ export function addWorktree(state, projectID, requestedName) {
   if (!project || !/^[a-zA-Z0-9._-]+$/.test(name) || state.worktrees.some((entry) => entry.name === name)) throw new Error('Worktree name is invalid or already exists');
   const entry = { name, branch: `worktree/${name}`, directory: `/worktrees/${name}`, projectID };
   state.worktrees.push(entry);
-  state.filesByDirectory[entry.directory] = { ...filesForDirectory(state, (project.canonical || project.worktree)), 'README.md': `# Worktree ${name}\n` };
+  state.filesByDirectory[entry.directory] = { __proto__: null, ...filesForDirectory(state, (project.canonical || project.worktree)), 'README.md': `# Worktree ${name}\n` };
   return entry;
 }
