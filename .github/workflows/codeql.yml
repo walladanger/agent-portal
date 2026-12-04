@@ -1,0 +1,125 @@
+name: CodeQL advanced
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '24 5 * * 2'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { language: actions, os: ubuntu-latest, build-mode: none }
+          - { language: javascript-typescript, os: ubuntu-latest, build-mode: none }
+          - { language: python, os: ubuntu-latest, build-mode: none }
+          - { language: java-kotlin, os: ubuntu-latest, build-mode: manual }
+          - { language: swift, os: macos-26, build-mode: manual }
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      # Validate the migration PR and its first push to main while default
+      # setup still publishes. GitHub rejects custom uploads during that time.
+      - name: Detect the initial migration run
+        id: publish
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ -n "$BASE_SHA" ]] && git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null &&
+            ! git cat-file -e "$BASE_SHA:.github/workflows/codeql.yml" 2>/dev/null; then
+            echo 'upload=never' >> "$GITHUB_OUTPUT"
+          else
+            echo 'upload=always' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Node.js for Expo
+        if: matrix.build-mode == 'manual'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Set up Java
+        if: matrix.language == 'java-kotlin'
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Android SDK
+        if: matrix.language == 'java-kotlin'
+        uses: android-actions/setup-android@v4
+
+      - name: Generate native project with Expo autolinking
+        if: matrix.build-mode == 'manual'
+        env:
+          CI: '1'
+          PLATFORM: ${{ matrix.language == 'swift' && 'ios' || 'android' }}
+        run: |
+          npm ci
+          npx expo prebuild --platform "$PLATFORM" --clean --no-install
+
+      - name: Install iOS pods
+        if: matrix.language == 'swift'
+        working-directory: ios
+        run: pod install
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+
+      - name: Compile the Android Expo modules
+        if: matrix.language == 'java-kotlin'
+        working-directory: android
+        run: |
+          ./gradlew --no-daemon --no-build-cache --rerun-tasks \
+            :opencode-activity:compileDebugKotlin :opencode-updates:compileDebugKotlin
+
+      - name: Compile the Swift Expo module
+        if: matrix.language == 'swift'
+        run: |
+          workspace=$(find ios -maxdepth 1 -name '*.xcworkspace' -print -quit)
+          test -n "$workspace"
+          xcodebuild -workspace "$workspace" \
+            -scheme "$(basename "$workspace" .xcworkspace)" \
+            -configuration Debug -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/codeql-derived-data" \
+            ARCHS=arm64 CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO \
+            COMPILER_INDEX_STORE_ENABLE=NO COMPILATION_CACHE_ENABLE_CACHING=NO \
+            SWIFT_ENABLE_COMPILE_CACHE=NO SWIFT_USE_INTEGRATED_DRIVER=NO build
+
+      - name: Analyze with CodeQL
+        id: codeql
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: /language:${{ matrix.language }}
+          upload: ${{ steps.publish.outputs.upload }}
+
+      - name: Save migration results
+        if: steps.publish.outputs.upload == 'never'
+        uses: actions/upload-artifact@v4
+        with:
+          name: codeql-${{ matrix.language }}
+          path: ${{ steps.codeql.outputs.sarif-output }}/*.sarif
+          if-no-files-found: error

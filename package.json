@@ -118,9 +118,19 @@
     "tailwindcss": "^3.4.19",
     "typescript": "~6.0.3",
     "vitest": "^5.0.3",
-    "ws": "^8.21.1"
+    "ws": "^8.23.1"
   },
   "overrides": {
+    "@expo/fingerprint": {
+      "glob": "^14.0.7",
+      "minimatch": "^11.0.10"
+    },
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "^11.0.10"
+    },
+    "cross-spawn": "^7.1.0",
+    "terser": "^5.51.4",
+    "ws@^7.0.0": "^7.5.14",
     "xcode": {
       "uuid": "^11.1.1"
     },

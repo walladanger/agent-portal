@@ -178,7 +178,11 @@ const server = http.createServer(async (req, res) => {
       const attempt = state.integrationAttempts[requestUrl.searchParams.get('attemptID')];
       if (!attempt) return notFound(res);
       attempt.status = 'complete';
-      if (attempt.integrationID.startsWith('mcp-')) state.mcpStatuses[attempt.integrationID.slice(4)] = { status: 'connected' };
+      if (attempt.integrationID.startsWith('mcp-')) {
+        Object.defineProperty(state.mcpStatuses, attempt.integrationID.slice(4), {
+          value: { status: 'connected' }, enumerable: true, writable: true, configurable: true,
+        });
+      }
       sendJson(res, 200, { status: 'complete' }); return;
     }
     if (req.method === 'POST' && pathname === '/__control/reset') {
@@ -761,7 +765,10 @@ const server = http.createServer(async (req, res) => {
       const path = requestUrl.searchParams.get('path'); const files = filesForDirectory(state, directory);
       if (!files || !path || path.startsWith('/') || path.split('/').includes('..')) return sendJson(res, 400, { error: 'Invalid file path' });
       const chunks = []; for await (const chunk of req) chunks.push(chunk);
-      files[path] = Buffer.concat(chunks).toString('utf8'); state.workspaceTaskCompleted = true;
+      Object.defineProperty(files, path, {
+        value: Buffer.concat(chunks).toString('utf8'), enumerable: true, writable: true, configurable: true,
+      });
+      state.workspaceTaskCompleted = true;
       emitV2Event(event('filesystem.changed', { path })); sendJson(res, 200, { location: { directory }, data: { path } }); return;
     }
     if (req.method === 'GET' && pathname.startsWith('/api/fs/read/')) {
