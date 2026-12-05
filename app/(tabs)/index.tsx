@@ -1,11 +1,12 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, Button, Surface, Text } from 'react-native-paper';
+import { ActivityIndicator, Surface, Text } from 'react-native-paper';
 import { StyleSheet, View } from 'react-native';
 
 import { ChatView } from '@/components/chat/chat-view';
 import { HomeButton } from '@/components/ui/home-button';
+import { RoundButton } from '@/components/ui/round-button';
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useChat, useConnection, useCurrentSession, useOnboarding, useProjects } from '@/providers/opencode-contexts';
@@ -39,12 +40,12 @@ export default function ChatLandingScreen() {
         <Surface style={[styles.panel, { backgroundColor: palette.surface }]} elevation={1}>
           <View style={styles.topRow}>
             <HomeButton />
+            <RoundButton icon="folder-outline" accessibilityLabel={t('common:tabs.projects')} onPress={() => router.navigate('/projects')} />
+            <RoundButton icon="cog-outline" accessibilityLabel={t('common:tabs.settings')} onPress={() => router.navigate('/settings')} />
+            <RoundButton icon="console" accessibilityLabel={t('common:tabs.terminal')} onPress={() => router.navigate('/terminal')} />
           </View>
           <Text variant="headlineSmall" style={[styles.title, { color: palette.text }]}>{t('chat:session.chooseProject')}</Text>
           <Text variant="bodyMedium" style={[styles.copy, { color: palette.muted }]}>{t('chat:session.selectProject')}</Text>
-          <Button mode="contained" onPress={() => router.navigate('/projects')} style={styles.action}>
-            {t('common:tabs.projects')}
-          </Button>
         </Surface>
       </View>
     );
@@ -55,6 +56,9 @@ export default function ChatLandingScreen() {
       <Surface style={[styles.panel, { backgroundColor: palette.surface }]} elevation={1}>
         <View style={styles.topRow}>
           <HomeButton />
+          <RoundButton icon="folder-outline" accessibilityLabel={t('common:tabs.projects')} onPress={() => router.navigate('/projects')} />
+          <RoundButton icon="cog-outline" accessibilityLabel={t('common:tabs.settings')} onPress={() => router.navigate('/settings')} />
+          <RoundButton icon="console" accessibilityLabel={t('common:tabs.terminal')} onPress={() => router.navigate('/terminal')} />
         </View>
         <ActivityIndicator size="large" color={palette.tint} />
         <Text variant="headlineSmall" style={[styles.title, { color: palette.text }]}>{t('chat:session.opening')}</Text>
@@ -82,6 +86,8 @@ const styles = StyleSheet.create({
   topRow: {
     flexDirection: 'row',
     justifyContent: 'flex-start',
+    gap: 12,
+    flexWrap: 'wrap',
   },
   action: {
     alignSelf: 'center',
