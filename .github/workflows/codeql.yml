@@ -36,16 +36,16 @@ jobs:
           fetch-depth: 2
           persist-credentials: false
 
-      # Validate the migration PR and its first push to main while default
-      # setup still publishes. GitHub rejects custom uploads during that time.
-      - name: Detect the initial migration run
+      # GitHub's default code scanning setup is force-enabled on public repos
+      # and cannot be turned off; it rejects uploads from custom advanced
+      # configurations ("advanced configurations cannot be processed when the
+      # default setup is enabled"). Defer to the default setup on PRs and keep
+      # the full five-language upload for main pushes and scheduled runs.
+      - name: Decide whether to upload results
         id: publish
         shell: bash
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          if [[ -n "$BASE_SHA" ]] && git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null &&
-            ! git cat-file -e "$BASE_SHA:.github/workflows/codeql.yml" 2>/dev/null; then
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
             echo 'upload=never' >> "$GITHUB_OUTPUT"
           else
             echo 'upload=always' >> "$GITHUB_OUTPUT"
@@ -117,10 +117,11 @@ jobs:
           upload: ${{ steps.publish.outputs.upload }}
           upload-database: ${{ steps.publish.outputs.upload == 'always' }}
 
-      - name: Save migration results
+      - name: Save analysis results
         if: steps.publish.outputs.upload == 'never'
         uses: actions/upload-artifact@v4
         with:
           name: codeql-${{ matrix.language }}
           path: ${{ steps.codeql.outputs.sarif-output }}/*.sarif
           if-no-files-found: error
+          retention-days: 14
