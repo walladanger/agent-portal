@@ -96,10 +96,6 @@ const styles = StyleSheet.create({
     gap: 12,
     flexWrap: 'wrap',
   },
-  action: {
-    alignSelf: 'center',
-    marginTop: 8,
-  },
   title: {
     textAlign: 'center',
     fontWeight: '600',
