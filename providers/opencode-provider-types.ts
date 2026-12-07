@@ -27,8 +27,6 @@ import type {
   PendingPermission,
   PendingQuestion,
   PendingQuestionAnswer,
-  PendingQuestionRequest,
-  PendingPermissionRequest,
   SavedPermissionRule,
 } from '@/lib/opencode/client';
 import type { Diagnostics } from '@/providers/services/diagnostics-service';
