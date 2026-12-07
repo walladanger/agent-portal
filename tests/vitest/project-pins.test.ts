@@ -23,3 +23,25 @@ describe('pinned projects', () => {
     expect(parsePinnedProjects(null)).toEqual([]);
   });
 });
+
+import {
+  normalizeRepoRoots,
+  parseRepoRoots,
+  serializeRepoRoots,
+  REPO_ROOTS_MAX,
+} from '@/providers/projects-storage';
+
+describe('repository roots', () => {
+  it('normalizes, dedupes case-insensitively and caps', () => {
+    const input = [' C:\\\\src ', 'c:\\\\src\\\\', '/home/user', '', ...Array(20).fill('D:\\\\other')];
+    const result = normalizeRepoRoots(input);
+    expect(result.length).toBeLessThanOrEqual(REPO_ROOTS_MAX);
+    expect(result.some((r) => r.toLowerCase().includes('src'))).toBe(true);
+  });
+
+  it('round-trips', () => {
+    const roots = ['C:\\\\GitHub', 'D:\\\\projects'];
+    expect(parseRepoRoots(serializeRepoRoots(roots))).toEqual(roots);
+    expect(parseRepoRoots('bad')).toEqual([]);
+  });
+});

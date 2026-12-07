@@ -44,6 +44,8 @@ export function ProjectPicker({ visible, onClose, activePath, onSelected, testID
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string>();
   const [pinnedPaths, setPinnedPaths] = useState<string[]>([]);
+  const [repoRoots, setRepoRoots] = useState<string[]>([]);
+  const [newRoot, setNewRoot] = useState('');
   const togglePin = (path: string) => setPinnedPaths((prev) => prev.includes(path) ? prev.filter((p) => p !== path) : [path, ...prev].slice(0, 20));
   const close = () => { setAdding(false); setDirectory(''); setError(undefined); onClose(); };
   const activate = async (target: WorkspaceTarget) => {
@@ -81,6 +83,14 @@ export function ProjectPicker({ visible, onClose, activePath, onSelected, testID
     </View>)}
     {error ? <Text style={{ color: palette.danger }}>{error}</Text> : null}
     {visible ? <WorktreePicker key={activePath} visible onSelect={(path) => { if (registry.focus) void activate({ connectionId: registry.focus.connectionId, projectPath: path }).catch((reason) => setError(String(reason))); }} /> : null}
+    <View style={{ gap: 8 }}>
+      <Text variant="titleSmall">Repository roots</Text>
+      {repoRoots.map((root) => <Text key={root} style={{ color: palette.muted }}>{root}</Text>)}
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <TextInput value={newRoot} onChangeText={setNewRoot} placeholder="C:\\src" style={{ flex: 1 }} />
+        <Button onPress={() => { const trimmed = newRoot.trim(); if (trimmed && !repoRoots.includes(trimmed)) setRepoRoots((prev) => [...prev, trimmed].slice(0, 10)); setNewRoot(''); }}>Add root</Button>
+      </View>
+    </View>
     <Button testID="project-add-button" icon="plus" onPress={() => { setAddServer(server || registry.focus?.connectionId || groups[0]?.id || ''); setAdding(true); }}>{t('project:picker.add')}</Button>
     </>}
   </OverlaySheet>;
