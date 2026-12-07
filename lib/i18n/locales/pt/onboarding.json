@@ -148,15 +148,9 @@
       ]
     },
     "look": {
-      "summary": "Escolhe um esquema de cores. Todos usam o mesmo brilho na base, combinado com o ícone.",
+      "summary": "Escolhe o idioma, o tipo de letra e o tamanho do texto. As cores e os temas estão em Definições.",
       "details": [
-        "Escolhe um esquema de cores. Todos usam o mesmo brilho na base, combinado com o ícone."
-      ]
-    },
-    "background": {
-      "summary": "O brilho clareia ou escurece o esquema. O movimento suave pode ser desligado, e desliga-se se o sistema pedir menos movimento.",
-      "details": [
-        "O brilho clareia ou escurece o esquema. O movimento suave pode ser desligado, e desliga-se se o sistema pedir menos movimento."
+        "Escolhe o idioma, o tipo de letra e o tamanho do texto. As cores e os temas estão em Definições."
       ]
     }
   },
@@ -168,7 +162,6 @@
     "project": "Projeto",
     "transcript": "Histórico do chat",
     "look": "Aparência",
-    "background": "Fundo e painéis",
     "general": "Modelo e envio",
     "ready": "Pronto"
   },
@@ -197,7 +190,7 @@
   },
   "look": {
     "title": "Aparência",
-    "subtitle": "Idioma, tamanho do texto e um esquema de cores. Podes alterar depois em Definições.",
+    "subtitle": "Idioma, tipo de letra e tamanho do texto. Podes alterar depois em Definições.",
     "previewLabel": "Prévia ao vivo de um chat de exemplo",
     "accent": "Cor de destaque",
     "later": "Ajuste temas, fontes, ícones e mais depois em Configurações › Aparência.",
@@ -214,27 +207,6 @@
       "assistant2": "Pronto. Segue o sistema, a menos que você escolha outro.",
       "user3": "Rode os testes também.",
       "assistant3": "Todos os 42 testes passaram."
-    }
-  },
-  "background": {
-    "title": "Brilho e movimento",
-    "subtitle": "Clareia ou escurece o esquema e escolhe se o brilho se move. Podes alterar depois em Definições.",
-    "gradient": "Gradiente",
-    "color": "Cor de realce",
-    "panel": "Estilo de painel",
-    "later": "Fundos animados, predefinições e ajustes finos ficam em Configurações › Aparência.",
-    "presets": {
-      "indigo": "Noite índigo",
-      "ocean": "Oceano",
-      "aurora": "Aurora",
-      "orchid": "Orquídea",
-      "sunset": "Pôr do sol"
-    },
-    "skinHints": {
-      "glass": "Vidro: painéis translúcidos e desfocados que deixam o fundo aparecer.",
-      "solid": "Sólido: painéis opacos para a melhor leitura.",
-      "crisp": "Nítido: cantos mais retos e bordas mais fortes.",
-      "compact": "Compacto: espaçamento menor para caber mais na tela."
     }
   }
 }

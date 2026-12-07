@@ -2,7 +2,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ConnectionErrorText } from '@/components/ui/connection-error-text';
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { useIsFocused } from 'expo-router';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, type ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppState, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { ActivityIndicator, Button, Card, Text, TouchableRipple } from 'react-native-paper';
@@ -57,6 +57,8 @@ type TranscriptListProps = {
   onReviewChanges: (messageId: string) => void;
   onRevertMessage: (messageId: string) => void;
   onSelectStarterPrompt: (prompt: string) => void;
+  /** Replaces the default starter card for an empty chat (files, connect and project states). */
+  startPanel?: ReactElement;
   onToggleSpeak: (entry: TranscriptEntry) => void;
   palette: Palette;
   pendingInteractions: number;
@@ -86,6 +88,7 @@ export function TranscriptList({
   onReviewChanges,
   onRevertMessage,
   onSelectStarterPrompt,
+  startPanel,
   onToggleSpeak,
   palette,
   pendingInteractions,
@@ -244,7 +247,7 @@ export function TranscriptList({
               <ActivityIndicator color={palette.tint} />
             </View>
           ) : null}
-          {connection.status === 'error' ? (
+          {connection.status === 'error' && !(startPanel && !hasMessages) ? (
             <Card mode="contained" style={[styles.noticeCard, styles.transcriptItem, { backgroundColor: palette.surface }]}>
               <Card.Content>
                 <Text variant="titleMedium" style={{ color: palette.text }}>{t('chat:content.connectionIssue')}</Text>
@@ -267,7 +270,7 @@ export function TranscriptList({
               </Button>
             </Card.Content>
           </Card>
-        ) : currentSessionId && hasMessages ? null : (
+        ) : currentSessionId && hasMessages ? null : startPanel ? startPanel : (
           <Card mode="contained" style={[styles.emptyCard, { backgroundColor: palette.surface }]}>
             <Card.Content style={styles.emptyContent}>
               <Text variant="headlineSmall" style={[styles.emptyTitle, { color: palette.text }]}>{t('chat:starter.title')}</Text>

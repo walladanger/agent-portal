@@ -148,15 +148,9 @@
       ]
     },
     "look": {
-      "summary": "Elige un esquema de color. Todos usan el mismo resplandor inferior, combinado con su icono.",
+      "summary": "Elige idioma, fuente y tamaño del texto. Los colores y temas están en Ajustes.",
       "details": [
-        "Elige un esquema de color. Todos usan el mismo resplandor inferior, combinado con su icono."
-      ]
-    },
-    "background": {
-      "summary": "El brillo aclara u oscurece el esquema. El movimiento sutil se puede apagar, y se apaga si el sistema pide reducir el movimiento.",
-      "details": [
-        "El brillo aclara u oscurece el esquema. El movimiento sutil se puede apagar, y se apaga si el sistema pide reducir el movimiento."
+        "Elige idioma, fuente y tamaño del texto. Los colores y temas están en Ajustes."
       ]
     }
   },
@@ -168,7 +162,6 @@
     "project": "Proyecto",
     "transcript": "Transcripción del chat",
     "look": "Apariencia",
-    "background": "Fondo y paneles",
     "general": "Modelo y envío",
     "ready": "Listo"
   },
@@ -197,7 +190,7 @@
   },
   "look": {
     "title": "Apariencia",
-    "subtitle": "Idioma, tamaño del texto y un esquema de color. Puedes cambiarlo luego en Ajustes.",
+    "subtitle": "Idioma, fuente y tamaño del texto. Puedes cambiarlo luego en Ajustes.",
     "previewLabel": "Vista previa en vivo de un chat de ejemplo",
     "accent": "Color de acento",
     "later": "Ajusta temas, fuentes, iconos y más después en Ajustes › Apariencia.",
@@ -214,27 +207,6 @@
       "assistant2": "Hecho. Sigue al sistema salvo que elijas otro.",
       "user3": "Ejecuta también las pruebas.",
       "assistant3": "Las 42 pruebas pasan."
-    }
-  },
-  "background": {
-    "title": "Brillo y movimiento",
-    "subtitle": "Aclara u oscurece el esquema y elige si el resplandor se mueve. Puedes cambiarlo luego en Ajustes.",
-    "gradient": "Degradado",
-    "color": "Color de realce",
-    "panel": "Estilo de panel",
-    "later": "Los fondos animados, ajustes predefinidos y controles finos están en Ajustes › Apariencia.",
-    "presets": {
-      "indigo": "Noche índigo",
-      "ocean": "Océano",
-      "aurora": "Aurora",
-      "orchid": "Orquídea",
-      "sunset": "Atardecer"
-    },
-    "skinHints": {
-      "glass": "Cristal: paneles translúcidos y difuminados que dejan ver el fondo.",
-      "solid": "Sólido: paneles opacos para la mejor legibilidad.",
-      "crisp": "Nítido: esquinas más marcadas y bordes más visibles.",
-      "compact": "Compacto: menos espacio entre elementos para que quepa más."
     }
   }
 }

@@ -148,15 +148,9 @@
       ]
     },
     "look": {
-      "summary": "Choisissez un thème. Tous utilisent le même halo en bas, assorti à l’icône.",
+      "summary": "Choisissez la langue, la police et la taille du texte. Les couleurs et thèmes sont dans Réglages.",
       "details": [
-        "Choisissez un thème. Tous utilisent le même halo en bas, assorti à l’icône."
-      ]
-    },
-    "background": {
-      "summary": "La luminosité éclaircit ou assombrit le thème. Le mouvement discret peut être coupé, et l’est si le système demande moins de mouvement.",
-      "details": [
-        "La luminosité éclaircit ou assombrit le thème. Le mouvement discret peut être coupé, et l’est si le système demande moins de mouvement."
+        "Choisissez la langue, la police et la taille du texte. Les couleurs et thèmes sont dans Réglages."
       ]
     }
   },
@@ -168,7 +162,6 @@
     "project": "Projet",
     "transcript": "Fil de discussion",
     "look": "Apparence",
-    "background": "Fond et panneaux",
     "general": "Modèle et envoi",
     "ready": "Prêt"
   },
@@ -197,7 +190,7 @@
   },
   "look": {
     "title": "Apparence",
-    "subtitle": "Langue, taille du texte et un thème de couleur. Modifiable plus tard dans Réglages.",
+    "subtitle": "Langue, police et taille du texte. Modifiable plus tard dans Réglages.",
     "previewLabel": "Aperçu en direct d'une discussion d'exemple",
     "accent": "Couleur d'accent",
     "later": "Affinez thèmes, polices, icônes et plus encore dans Réglages › Apparence.",
@@ -214,27 +207,6 @@
       "assistant2": "C'est fait. Il suit le système sauf si tu choisis autre chose.",
       "user3": "Lance aussi les tests.",
       "assistant3": "Les 42 tests passent."
-    }
-  },
-  "background": {
-    "title": "Luminosité et mouvement",
-    "subtitle": "Éclaircir ou assombrir le thème, et choisir si le halo dérive. Modifiable plus tard dans Réglages.",
-    "gradient": "Dégradé",
-    "color": "Couleur de mise en avant",
-    "panel": "Style de panneau",
-    "later": "Fonds animés, préréglages et réglages fins sont dans Réglages › Apparence.",
-    "presets": {
-      "indigo": "Nuit indigo",
-      "ocean": "Océan",
-      "aurora": "Aurore",
-      "orchid": "Orchidée",
-      "sunset": "Coucher de soleil"
-    },
-    "skinHints": {
-      "glass": "Verre : panneaux translucides et floutés qui laissent voir le fond.",
-      "solid": "Plein : panneaux opaques pour une lisibilité maximale.",
-      "crisp": "Net : coins plus francs et bordures plus marquées.",
-      "compact": "Compact : espacements réduits pour afficher plus de contenu."
     }
   }
 }

@@ -14,7 +14,7 @@ import { getConnectionUiScope } from '@/lib/connection-scope';
 import { confirmAction } from '@/lib/confirm-action';
 import type { FileContent } from '@/lib/opencode/types';
 
-export function FilePreview({ file, projectPath, branch, canSave, slim, onClose, onSave }: {
+export function FilePreview({ file, projectPath, branch, canSave, slim, onClose, onSave, onAttach }: {
   file: { path: string; content: FileContent };
   projectPath: string;
   branch?: string;
@@ -22,6 +22,8 @@ export function FilePreview({ file, projectPath, branch, canSave, slim, onClose,
   slim: boolean;
   onClose: () => void;
   onSave: (path: string, original: string, value: string) => Promise<void>;
+  /** When set, the viewer offers to attach this file to the chat composer. */
+  onAttach?: () => void;
 }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -43,6 +45,7 @@ export function FilePreview({ file, projectPath, branch, canSave, slim, onClose,
       <Appbar.Header statusBarHeight={0} style={{ backgroundColor: palette.surface, paddingTop: insets.top, height: (slim ? 52 : 64) + insets.top }}>
         <Appbar.BackAction disabled={saving} accessibilityLabel={t('project:files.close')} onPress={close} />
         <Appbar.Content title={file.path.split('/').pop() || file.path} subtitle={file.path} />
+        {onAttach && !draft ? <Button testID="project-file-attach-button" icon="paperclip" disabled={saving} onPress={onAttach}>{t('chat:starter.attach')}</Button> : null}
         {canSave && !draft ? <Button onPress={() => setDraft({ original: file.content.content, value: file.content.content })}>{t('common:actions.edit')}</Button> : null}
       </Appbar.Header>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: slim ? 10 : 16, gap: 16, paddingBottom: Math.max(insets.bottom, 16) }}>

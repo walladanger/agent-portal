@@ -227,7 +227,18 @@
       "review": "Review recent changes",
       "implement": "Help investigate a bug"
     },
-    "bugSymptoms": "Symptoms: describe what happened and what you expected."
+    "bugSymptoms": "Symptoms: describe what happened and what you expected.",
+    "browseFiles": "Browse files on your computer",
+    "browseFilesHint": "Open {{project}} and read its files",
+    "filesTitle": "Files on your computer",
+    "attach": "Attach to chat",
+    "attached": "Attached {{name}}",
+    "offlineTitle": "Not connected to your computer",
+    "offlineDescription": "Connect to your OpenCode server to chat and browse its files.",
+    "offlineFilesHint": "Connect first, then your computer's files appear here",
+    "chooseTitle": "Choose a project",
+    "chooseDescription": "Pick a project on your computer to chat about and browse its files.",
+    "chooseAction": "Choose project"
   },
   "reasoning": {
     "low": "Low",

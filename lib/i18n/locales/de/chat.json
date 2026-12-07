@@ -227,7 +227,18 @@
       "review": "Prüfe die letzten Änderungen",
       "implement": "Hilf bei der Fehlersuche"
     },
-    "bugSymptoms": "Symptome: Beschreibe, was passiert ist und was du erwartet hast."
+    "bugSymptoms": "Symptome: Beschreibe, was passiert ist und was du erwartet hast.",
+    "browseFiles": "Dateien auf deinem Computer durchsuchen",
+    "browseFilesHint": "{{project}} öffnen und Dateien lesen",
+    "filesTitle": "Dateien auf deinem Computer",
+    "attach": "An Chat anhängen",
+    "attached": "{{name}} angehängt",
+    "offlineTitle": "Nicht mit deinem Computer verbunden",
+    "offlineDescription": "Verbinde dich mit deinem OpenCode-Server, um zu chatten und Dateien zu durchsuchen.",
+    "offlineFilesHint": "Zuerst verbinden, dann erscheinen hier die Dateien deines Computers",
+    "chooseTitle": "Projekt wählen",
+    "chooseDescription": "Wähle ein Projekt auf deinem Computer, um darüber zu chatten und seine Dateien zu durchsuchen.",
+    "chooseAction": "Projekt wählen"
   },
   "reasoning": {
     "low": "Niedrig",

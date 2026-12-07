@@ -44,16 +44,16 @@ test('fresh install walks through onboarding into a working chat', async ({ page
 
   await expect(page.getByTestId('onboarding-welcome')).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText('Start a new task')).toHaveCount(0);
-  await expect(page.getByText('Step 1 of 7', { exact: true })).toBeVisible();
+  await expect(page.getByText('Step 1 of 6', { exact: true })).toBeVisible();
   // One primary action plus the "What's this?" help toggle.
   await expect(page.getByTestId('onboarding-welcome').getByRole('button')).toHaveCount(2);
 
   await page.getByTestId('onboarding-welcome-start').click();
   await expect(page.getByTestId('onboarding-permissions')).toBeVisible();
-  await expect(page.getByText('Step 2 of 7', { exact: true })).toBeVisible();
+  await expect(page.getByText('Step 2 of 6', { exact: true })).toBeVisible();
   await page.getByTestId('onboarding-permissions-skip').click();
   await expect(page.getByTestId('onboarding-connect')).toBeVisible();
-  await expect(page.getByText('Step 3 of 7', { exact: true })).toBeVisible();
+  await expect(page.getByText('Step 3 of 6', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page.getByTestId('onboarding-permissions')).toBeVisible();
   await page.getByTestId('onboarding-permissions-continue').click();
@@ -70,20 +70,20 @@ test('fresh install walks through onboarding into a working chat', async ({ page
   await expect(page.getByTestId('onboarding-ai')).toBeVisible({ timeout: 20_000 });
   await page.getByTestId('onboarding-ai-continue').click();
   await expect(page.getByTestId('onboarding-project')).toBeVisible();
-  await expect(page.getByText('Step 5 of 10', { exact: true })).toBeVisible();
+  await expect(page.getByText('Step 5 of 9', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: /^Select / }).first().click();
   await continueLookSteps(page);
 
   await expect(page.getByTestId('onboarding-general')).toBeVisible();
-  await expect(page.getByText('Step 9 of 10', { exact: true })).toBeVisible();
+  await expect(page.getByText('Step 8 of 9', { exact: true })).toBeVisible();
   await page.getByTestId('onboarding-general-continue').click();
   await expect(page.getByTestId('onboarding-ready')).toBeVisible();
-  await expect(page.getByText('Step 10 of 10', { exact: true })).toBeVisible();
+  await expect(page.getByText('Step 9 of 9', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page.getByTestId('onboarding-general')).toBeVisible();
   await page.getByRole('button', { name: 'Back', exact: true }).click();
-  await expect(page.getByTestId('onboarding-background')).toBeVisible();
-  await page.getByTestId('onboarding-background-continue').click();
+  await expect(page.getByTestId('onboarding-look')).toBeVisible();
+  await page.getByTestId('onboarding-look-continue').click();
   await page.getByTestId('onboarding-general-continue').click();
   await expect(page.getByTestId('onboarding-ready')).toBeVisible();
   await page.getByTestId('onboarding-ready-start').click();
@@ -110,7 +110,7 @@ test('every onboarding step can be skipped', async ({ page }) => {
 
   // Server-dependent steps (AI, project, model) are absent, including on Back.
   await expect(page.getByTestId('onboarding-transcript')).toBeVisible();
-  await expect(page.getByText('Step 4 of 7', { exact: true })).toBeVisible();
+  await expect(page.getByText('Step 4 of 6', { exact: true })).toBeVisible();
   await expect(page.getByTestId('onboarding-default-model')).toHaveCount(0);
   await expect(page.getByTestId('settings-prompt-delivery')).toHaveCount(0);
   await page.getByRole('button', { name: 'Back', exact: true }).click();
@@ -118,20 +118,20 @@ test('every onboarding step can be skipped', async ({ page }) => {
   await page.getByTestId('onboarding-connect-skip').click();
   await page.getByTestId('onboarding-transcript-skip').click();
   await page.getByTestId('onboarding-look-skip').click();
-  await page.getByTestId('onboarding-background-skip').click();
   await expect(page.getByTestId('onboarding-general')).toHaveCount(0);
 
   await expect(page.getByTestId('onboarding-ready')).toBeVisible();
-  await expect(page.getByText('Step 7 of 7', { exact: true })).toBeVisible();
+  await expect(page.getByText('Step 6 of 6', { exact: true })).toBeVisible();
   await expect(page.getByTestId('onboarding-summary-server')).toContainText('Not connected');
   await expect(page.getByTestId('onboarding-summary-language')).toBeVisible();
   await expect(page.getByTestId('onboarding-summary-default-model')).toHaveCount(0);
   await expect(page.getByTestId('onboarding-summary-providers')).toHaveCount(0);
   await page.getByTestId('onboarding-ready-start').click();
 
-  // Completing without a project lands on the chat project prompt instead
-  // of a crash, and onboarding does not reappear on relaunch.
-  await expect(page.getByText('Select a project in the Projects tab to open its chat context.')).toBeVisible({ timeout: 30_000 });
+  // Completing without a server lands on the chat screen with its tools and a
+  // clear connect panel instead of a crash, and onboarding does not reappear on relaunch.
+  await expect(page.getByTestId('start-panel')).toContainText('Not connected to your computer', { timeout: 30_000 });
+  await expect(page.getByPlaceholder('Ask anything...')).toBeVisible();
   await page.reload({ waitUntil: 'domcontentloaded' });
   await expect(page.getByTestId('onboarding-welcome')).toHaveCount(0);
 });
@@ -202,13 +202,13 @@ test('App settings groups editor and general settings and resets onboarding with
 
   await expect(page.getByTestId('onboarding-welcome')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('heading', { name: 'Review setup' })).toBeVisible();
-  await expect(page.getByText('Step 1 of 10', { exact: true })).toBeVisible();
+  await expect(page.getByText('Step 1 of 9', { exact: true })).toBeVisible();
   await page.getByTestId('onboarding-welcome-start').click();
   await expect(page.getByTestId('onboarding-permissions')).toBeVisible();
   await page.getByTestId('onboarding-permissions-continue').click();
   await expect(page.getByTestId('onboarding-connect')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Review setup' })).toBeVisible();
-  await expect(page.getByText('Step 3 of 10', { exact: true })).toBeVisible();
+  await expect(page.getByText('Step 3 of 9', { exact: true })).toBeVisible();
   await openManual(page);
   await expect(page.getByTestId('connection-profile-url-input')).toHaveValue(FAKE_SERVER_URL);
   await page.getByTestId('connection-profile-continue').click();
@@ -264,10 +264,10 @@ async function enterAiStep(page, serverUrl = FAKE_SERVER_URL) {
   await page.getByTestId('connection-profile-continue').click();
   await page.getByTestId('connection-profile-save-confirm').click();
   await expect(page.getByTestId('onboarding-ai')).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByText('Step 4 of 10', { exact: true })).toBeVisible();
+  await expect(page.getByText('Step 4 of 9', { exact: true })).toBeVisible();
 }
 
-// Transcript, Look & feel and Background steps (onboarding v2) sit between Project and Model.
+// Transcript and Look & feel steps (onboarding v2) sit between Project and Model.
 async function continueLookSteps(page, { transcript, language } = {}) {
   await expect(page.getByTestId('onboarding-transcript')).toBeVisible();
   if (transcript) await page.getByTestId(`onboarding-transcript-${transcript}`).click();
@@ -275,8 +275,6 @@ async function continueLookSteps(page, { transcript, language } = {}) {
   await expect(page.getByTestId('onboarding-look')).toBeVisible();
   if (language) await page.getByTestId(`onboarding-look-language-${language}`).click();
   await page.getByTestId('onboarding-look-continue').click();
-  await expect(page.getByTestId('onboarding-background')).toBeVisible();
-  await page.getByTestId('onboarding-background-continue').click();
 }
 
 async function enterGeneralStep(page, options) {
@@ -319,8 +317,8 @@ test('onboarding embeds provider setup and persists the reviewed preferences and
   await expect(page.getByTestId('onboarding-summary-transcript')).toContainText('Reasoning');
   await expect(page.getByTestId('onboarding-summary-default-model')).toContainText('Auto · OpenRouter');
   await expect(page.getByTestId('onboarding-summary-delivery')).toContainText('Append');
-  // Back through Model, Background and Look & feel to the transcript step.
-  for (let i = 0; i < 4; i += 1) await page.getByRole('button', { name: 'Back', exact: true }).click();
+  // Back through Model and Look & feel to the transcript step.
+  for (let i = 0; i < 3; i += 1) await page.getByRole('button', { name: 'Back', exact: true }).click();
   await continueLookSteps(page, { transcript: 'verbose' });
   await page.getByTestId('onboarding-general-skip').click();
   await expect(page.getByTestId('onboarding-summary-transcript')).toContainText('Verbose');
@@ -353,7 +351,6 @@ test('offline language and transcript choices apply immediately and survive inte
   await expect.poll(async () => JSON.parse(await page.evaluate(() => localStorage.getItem('opencode-mobile.chat-preferences'))).language).toBe('es');
   await expect.poll(async () => JSON.parse(await page.evaluate(() => localStorage.getItem('opencode-mobile.chat-preferences'))).transcriptVerbosity).toBe('reasoning');
   await page.getByTestId('onboarding-look-continue').click();
-  await page.getByTestId('onboarding-background-continue').click();
   await expect(page.getByTestId('onboarding-summary-language')).toContainText('Español');
   await expect(page.getByTestId('onboarding-summary-transcript')).not.toContainText('Basic');
   await expect(page.getByTestId('onboarding-summary-delivery')).toHaveCount(0);
@@ -407,8 +404,8 @@ test('provider removal reconciles the remembered model before review', async ({ 
   await addOpenRouter(page);
   await enterGeneralStep(page);
   await selectPreference(page, 'onboarding-default-model', 'Auto · OpenRouter');
-  // Back through Background, Look & feel, Transcript and Project to the AI step.
-  for (let i = 0; i < 5; i += 1) await page.getByRole('button', { name: 'Back', exact: true }).click();
+  // Back through Look & feel, Transcript and Project to the AI step.
+  for (let i = 0; i < 4; i += 1) await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page.getByTestId('onboarding-ai')).toBeVisible();
   page.once('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: 'Remove OpenRouter credentials', exact: true }).click();
