@@ -88,7 +88,7 @@ export function inspectGatewayEndpoint(rawUrl: string | undefined | null): Endpo
     const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '');
     const isHttps = parsed.protocol === 'https:';
 
-    if (host === 'localhost' || host.endsWith('.localhost') || /^127(\.\d{1,3}){3}$/.test(host) || host === '::1') {
+    if (host === 'localhost' || /^127(\.\d{1,3}){3}$/.test(host) || host === '::1') {
       return {
         redactedUrl,
         routeKind: 'loopback',

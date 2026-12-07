@@ -44,7 +44,7 @@ export async function revokeLocalAiGatewayToken(scope?: string): Promise<void> {
     if (Platform.OS === 'web') {
       setTestSecret(key, '');
     } else {
-      await SecureStore.deleteItemAsync(key).catch(() => undefined);
+      await SecureStore.deleteItemAsync(key);
     }
   }
 }

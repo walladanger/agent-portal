@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { AppState, type AppStateStatus } from 'react-native';
 
 import { getConnectionScope } from '@/lib/connection-scope';
+import { createActionGate } from '@/lib/local-ai/action-gate';
 import { LocalAiGatewayClient, resolveGatewayBaseUrl } from '@/lib/local-ai/client';
 import { inspectGatewayEndpoint, redactSecretsInText, type EndpointSecuritySummary } from '@/lib/local-ai/redact';
 import { getLocalAiGatewayToken, revokeLocalAiGatewayToken, saveLocalAiGatewayToken } from '@/lib/local-ai/secrets';
@@ -92,6 +93,7 @@ export function LocalAiProvider({ children }: PropsWithChildren) {
   const isPaired = Boolean(resolvedRoute.url && effectiveToken);
   const endpointSecurity = useMemo(() => inspectGatewayEndpoint(resolvedRoute.url), [resolvedRoute.url]);
   const inFlightPollRef = useRef(false);
+  const mutationInFlightRef = useRef(createActionGate());
   const connectionKey = `${scope}|${effectiveToken}`;
   const connectionKeyRef = useRef(connectionKey);
   useEffect(() => { connectionKeyRef.current = connectionKey; }, [connectionKey]);
@@ -227,6 +229,9 @@ export function LocalAiProvider({ children }: PropsWithChildren) {
       if (!hasCurrentScope(snapshotKey, connectionKey, lifecycle.phase, bundle.status.scopes, requiredScope)) {
         throw new LocalAiGatewayError('forbidden_scope', `Missing required gateway scope: ${requiredScope}`, 403);
       }
+      if (!mutationInFlightRef.current.acquire()) {
+        throw new LocalAiGatewayError('conflict', 'An action is already in progress.');
+      }
       setIsMutating(true);
       try {
         const client = makeClient(false);
@@ -244,6 +249,7 @@ export function LocalAiProvider({ children }: PropsWithChildren) {
         }
         throw err;
       } finally {
+        mutationInFlightRef.current.release();
         setIsMutating(false);
       }
     },
@@ -272,16 +278,11 @@ export function LocalAiProvider({ children }: PropsWithChildren) {
 
   const handleRevokeToken = useCallback(async () => {
     await revokeLocalAiGatewayToken(scope);
+    if (connectionKeyRef.current !== connectionKey) return;
     setCustomToken('');
-    if (!preferences.usePairedCredentials) {
-      setBundle(buildUnpairedFixtureBundle());
-      setLifecycle(createInitialLifecycleState(false));
-    } else {
-      await updatePreferences({ usePairedCredentials: false });
-      setBundle(buildUnpairedFixtureBundle());
-      setLifecycle(createInitialLifecycleState(false));
-    }
-  }, [preferences.usePairedCredentials, scope, updatePreferences]);
+    setBundle(buildUnpairedFixtureBundle());
+    setLifecycle(createInitialLifecycleState(false));
+  }, [scope, connectionKey]);
 
   const buildRedactedDiagnostics = useCallback(() => {
     return redactSecretsInText(

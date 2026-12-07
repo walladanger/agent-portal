@@ -1,3 +1,4 @@
+import { createActionGate } from '@/lib/local-ai/action-gate';
 import { describe, expect, it, vi } from 'vitest';
 import { LocalAiGatewayClient } from '@/lib/local-ai/client';
 import { mapHttpStatusToErrorCode, parseGatewayStatusResponse, parseProvidersResponse, parseTelemetryResponse, parseOpencodeSessionsResponse, parseOpenbotStatusResponse } from '@/lib/local-ai/parsers';
@@ -37,11 +38,16 @@ describe('local AI gateway safety', () => {
     const client = new LocalAiGatewayClient({baseUrl:'https://example.com', bearerToken:'test', fetchImpl: vi.fn(async () => new Response(JSON.stringify({message:'denied'}), {status, headers:{'content-type':'application/json'}}))});
     await expect(client.getStatus()).rejects.toMatchObject({code});
   });
-  it('rejects cleartext public routes before sending credentials', async () => {
+  it.each(['http://example.com', 'http://192.168.1.10', 'http://100.64.0.1', 'http://host.ts.net', 'http://evil.localhost'])('rejects cleartext non-loopback route %s before sending credentials', async (baseUrl) => {
     const fetchImpl = vi.fn();
-    const client = new LocalAiGatewayClient({baseUrl:'http://example.com', bearerToken:'test', fetchImpl});
+    const client = new LocalAiGatewayClient({baseUrl, bearerToken:'test', fetchImpl});
     await expect(client.getStatus()).rejects.toMatchObject({code:'tls'});
     expect(fetchImpl).not.toHaveBeenCalled();
+  });
+  it.each(['http://127.0.0.1:18866', 'http://localhost:18866', 'https://192.168.1.10', 'https://host.ts.net'])('allows secure or loopback gateway %s', async (baseUrl) => {
+    const fetchImpl = vi.fn(async () => new Response('{}', {status:200, headers:{'content-type':'application/json'}}));
+    await new LocalAiGatewayClient({baseUrl, bearerToken:'test', fetchImpl}).getStatus();
+    expect(fetchImpl).toHaveBeenCalledOnce();
   });
   it('parses the gateway a6f60a8 read contract without inventing RAM', () => {
     const status = parseGatewayStatusResponse({protocolVersion:'1', remoteState:'on', scopes:['local_ai:read','agents:run'], activeModelCount:1});
@@ -110,4 +116,12 @@ describe('local AI gateway safety', () => {
     expect(assessVramSubscription(telemetry,model).severity).toBe('critical');
     expect(selectRunningModels(parseProvidersResponse({providers:[{id:'ollama',models:[{id:'x',status:'running'},{id:'y',status:'installed'}]}]})).map(m=>m.id)).toEqual(['x']);
   });
+});
+
+it('prevents duplicate actions synchronously and allows a later retry', () => {
+  const gate = createActionGate();
+  expect(gate.acquire()).toBe(true);
+  expect(gate.acquire()).toBe(false);
+  gate.release();
+  expect(gate.acquire()).toBe(true);
 });

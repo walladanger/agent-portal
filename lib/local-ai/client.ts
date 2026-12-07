@@ -153,7 +153,7 @@ export class LocalAiGatewayClient {
     }
 
     const security = inspectGatewayEndpoint(this.baseUrl);
-    if (!security.tlsValid && !security.isPrivateRoute) {
+    if (!security.tlsValid && security.routeKind !== 'loopback') {
       throw new LocalAiGatewayError('tls', 'Remote gateway requires HTTPS.');
     }
     const url = this.buildUrl(endpointPath);

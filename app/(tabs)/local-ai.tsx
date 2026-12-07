@@ -1,5 +1,5 @@
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { Appbar, Snackbar, Text } from 'react-native-paper';
@@ -17,7 +17,8 @@ import { RemoteGatewaySettingsCard } from '@/components/local-ai/remote-gateway-
 import { HomeButton } from '@/components/ui/home-button';
 import { Colors, Fonts } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { redactEndpointUrl } from '@/lib/local-ai/redact';
+import { createActionGate } from '@/lib/local-ai/action-gate';
+import { redactEndpointUrl, redactSecretsInText } from '@/lib/local-ai/redact';
 import { useLocalAiManager } from '@/providers/local-ai-provider';
 import { useConnection } from '@/providers/opencode-contexts';
 
@@ -30,6 +31,9 @@ export default function LocalAiScreen() {
   const manager = useLocalAiManager();
   const { setActiveMonitor } = manager;
   const [pendingConfirm, setPendingConfirm] = useState<PendingConfirmAction>();
+  const confirmedActionInFlight = useRef(createActionGate());
+  const [confirmBusy, setConfirmBusy] = useState(false);
+  const [confirmationError, setConfirmationError] = useState<string>();
 
   useFocusEffect(useCallback(() => {
     setActiveMonitor(true);
@@ -45,9 +49,16 @@ export default function LocalAiScreen() {
       : `${manager.resolvedRoute.route.replace('_', ' ')} (${manager.endpointSecurity.redactedUrl || 'unconfigured'})`;
 
   function runConfirmed(action: () => Promise<unknown>) {
+    if (!confirmedActionInFlight.current.acquire()) return;
+    setConfirmBusy(true);
+    setConfirmationError(undefined);
     void action()
-      .catch(() => undefined)
-      .finally(() => setPendingConfirm(undefined));
+      .catch((error: unknown) => setConfirmationError(redactSecretsInText(error instanceof Error ? error.message : 'Action failed.')))
+      .finally(() => {
+        confirmedActionInFlight.current.release();
+        setConfirmBusy(false);
+        setPendingConfirm(undefined);
+      });
   }
 
   return (
@@ -166,13 +177,13 @@ export default function LocalAiScreen() {
 
       <LocalAiConfirmModal
         pending={pendingConfirm}
-        busy={manager.isMutating}
+        busy={manager.isMutating || confirmBusy}
         palette={palette}
         onCancel={() => setPendingConfirm(undefined)}
       />
 
-      <Snackbar visible={Boolean(manager.actionError)} onDismiss={manager.clearActionError} duration={4500}>
-        {manager.actionError}
+      <Snackbar visible={Boolean(manager.actionError || confirmationError)} onDismiss={() => { manager.clearActionError(); setConfirmationError(undefined); }} duration={4500}>
+        {manager.actionError || confirmationError}
       </Snackbar>
     </KeyboardAvoidingView>
   );

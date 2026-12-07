@@ -10,7 +10,7 @@ import type { GatewayRoutePreference, LocalAiConnectionPreferences } from '@/lib
 import { LocalAiCollapsibleCard, type LocalAiPalette, type PendingConfirmAction } from './local-ai-card';
 
 const ROUTE_OPTIONS: { id: GatewayRoutePreference; label: string; hint: string }[] = [
-  { id: 'tailscale', label: 'Tailscale (Preferred)', hint: 'Private MagicDNS / Tailnet HTTPS or WireGuard route' },
+  { id: 'tailscale', label: 'Tailscale (Preferred)', hint: 'Private MagicDNS / Tailnet HTTPS route' },
   { id: 'cloudflare', label: 'Cloudflare Access', hint: 'Authenticated tunnel with CF-Access service token' },
   { id: 'opencode_remote', label: 'OpenCode Route', hint: 'Use this URL only if it routes to the Local AI gateway' },
   { id: 'lan', label: 'Local LAN', hint: 'Home Wi-Fi fallback only (no router port forwarding)' },
@@ -53,15 +53,17 @@ export function RemoteGatewaySettingsCard({
     endpointSecurity.tlsLabel === 'https-configured'
       ? 'TLS HTTPS'
       : endpointSecurity.tlsLabel === 'tailscale-private'
-        ? 'TAILNET WG'
+        ? 'HTTPS REQUIRED'
         : endpointSecurity.tlsLabel === 'cleartext-lan'
-          ? 'LAN HTTP'
-          : 'UNCONFIGURED';
+          ? 'HTTPS REQUIRED'
+          : endpointSecurity.tlsLabel === 'loopback'
+            ? 'LOOPBACK'
+            : 'UNCONFIGURED';
 
   const tlsTone =
-    endpointSecurity.tlsLabel === 'https-configured' || endpointSecurity.tlsLabel === 'tailscale-private'
+    endpointSecurity.tlsLabel === 'https-configured' || endpointSecurity.tlsLabel === 'loopback'
       ? 'success'
-      : endpointSecurity.tlsLabel === 'cleartext-lan'
+      : (endpointSecurity.tlsLabel === 'cleartext-lan' || endpointSecurity.tlsLabel === 'tailscale-private')
         ? 'warning'
         : 'neutral';
 
@@ -210,7 +212,7 @@ export function RemoteGatewaySettingsCard({
               onRequestConfirm({
                 title: 'Remove Gateway Token from Phone?',
                 description:
-                  'Deletes the token from this phone and disables reuse. It does not revoke the token on the gateway.',
+                  'Deletes the custom token for the current gateway route on this phone. Tokens stored for other routes and existing OpenCode credentials are unchanged. This does not revoke the token on the gateway.',
                 confirmLabel: 'Remove Token',
                 destructive: true,
                 onConfirm: onRevokeToken,
