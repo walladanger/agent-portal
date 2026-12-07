@@ -241,6 +241,13 @@ Primary flags:
 
 These flags drive loading indicators and control decisions such as whether conversation mode may start.
 
+`sendingState` is active from the moment the composer submits a prompt until the
+server admits (or rejects) it. Admission is the send boundary: the composer and
+the submission lock release at admission even while the post-admission reads
+(sessions, transcript, diff, todos, title) are still running. It does not track
+turn completion — ongoing work after admission is reflected in the session
+status, not in `sendingState`.
+
 ## Persisted Data
 
 AsyncStorage keys are defined in `lib/storage-keys.ts`. Secrets use platform
@@ -684,7 +691,11 @@ A rewrite that only mirrors persisted values would still miss important runtime 
 pending permission/question lists, and selected/conversation message, diff, and
 todo snapshots on the first envelope of every subscription, including reconnects.
 Only one reconciliation runs at a time, and a reconnect pass is queued behind an
-in-flight safety poll rather than coalesced into it. SSE remains primary; a safety
+in-flight safety poll rather than coalesced into it. Each refresh inside a pass is
+awaited under a bound (30 seconds; 2 seconds in E2E builds) so one non-settling
+refresh — an unbounded native surface call, for example — cannot hold the
+in-flight guard and strand the polls, the foreground re-assert, or a queued full
+rebuild; the late read still lands when it settles. SSE remains primary; a safety
 poll runs during active work even when SSE is connected, every 10 seconds while
 connected and every 5 seconds while disconnected. A submitted prompt also
 schedules a one-off transcript refresh after 5 seconds so a missed completion

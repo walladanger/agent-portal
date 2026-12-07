@@ -37,9 +37,13 @@ export async function fetchConnection(input: RequestInfo | URL, init?: RequestIn
   const inputHeaders = typeof input === 'object' && !(input instanceof URL) ? input.headers : undefined;
   init = { ...init, headers: withAccessHeaders(init?.headers ?? inputHeaders) };
   const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
-  const method = init?.method ?? (typeof input === 'object' && 'method' in input ? input.method : 'GET');
-  const finiteRead = /^(GET|HEAD)$/i.test(method) && !/\/event\/?(?:\?|$)/.test(url);
-  const response = finiteRead ? await fetchWithReadDeadline(transport, input, init) : await transport(input, init);
+  // Every finite request gets the read deadline, reads and mutations alike:
+  // the prompt-admission and summarization POSTs must fail with an error
+  // instead of parking the send flow — and with it the composer — indefinitely
+  // on a stalled tunnel. Only the /event stream stays unbounded; it is the
+  // realtime transport itself.
+  const finiteRequest = !/\/event\/?(?:\?|$)/.test(url);
+  const response = finiteRequest ? await fetchWithReadDeadline(transport, input, init) : await transport(input, init);
   recordRequest();
   measureResponseBytes(response);
   const contentType = response.headers.get('content-type') || '';

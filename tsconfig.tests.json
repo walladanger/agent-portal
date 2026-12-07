@@ -26,6 +26,7 @@
     "tests/vitest/connection-dialog.test.ts",
     "tests/vitest/connection-profiles.test.ts",
     "tests/vitest/feed.test.ts",
+    "tests/vitest/freeze-regressions.test.ts",
     "tests/vitest/native-intent.test.ts",
     "tests/vitest/notifications-background.test.ts",
     "tests/vitest/persistence-hydration.test.ts",

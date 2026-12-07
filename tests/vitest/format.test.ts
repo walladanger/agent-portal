@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 
-import { getMessagePreview, toTranscriptEntry, deriveTodosFromMessages } from '@/lib/opencode/format';
+import { formatTimestamp, getMessagePreview, toTranscriptEntry, deriveTodosFromMessages } from '@/lib/opencode/format';
 import { getUserTurnForMessage } from '@/lib/opencode/transcript';
 
 vi.mock('@/lib/i18n', () => ({ getFormatLocale: () => 'en' }));
@@ -79,6 +79,21 @@ describe('format', () => {
     expect(deriveTodosFromMessages([
       { info, parts: [{ id: 'tool-bash', type: 'tool', tool: 'bash', state: { status: 'completed', input: { todos: [{ content: 'Nope' }] } } }] },
     ] as never)).toEqual([]);
+  });
+});
+
+describe('timestamp unit contract (issue #35)', () => {
+  it('renders wire timestamps as millisecond epochs and never as seconds', () => {
+    // V1/V2 wire shapes carry epoch milliseconds, and rendering happens in the
+    // device timezone — a phone in another zone than the host shows a shifted
+    // clock for the same correct instant (the reported "inaccurate
+    // timestamps"). The year check is timezone-independent: interpreting the
+    // same value as epoch seconds would land in 1970, so this pins the unit
+    // contract for every consumer of `time.created`/`time.updated`.
+    const instant = Date.UTC(2026, 11, 7, 13, 52, 0); // 2026-12-07T13:52:00Z
+    expect(formatTimestamp(instant, 'en')).toMatch(/2026/);
+    expect(formatTimestamp(instant, 'en')).not.toMatch(/1970/);
+    expect(formatTimestamp(Math.floor(instant / 1000), 'en')).not.toMatch(/2026/);
   });
 });
 

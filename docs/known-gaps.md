@@ -41,10 +41,14 @@ Partially closed on 2026-10-18:
   them. Test titles are unchanged.
 - **The Vitest suites are type-checked with a denylist.** `tsconfig.tests.json`
   type-checks `tests/vitest`; `npm run typecheck:tests` (part of
-  `test:ci:static`) runs it. The 23 suites that still drive the dynamic
+  `test:ci:static`) runs it. The 24 suites that still drive the dynamic
   `loadTs` / `hookRuntime` harness with untyped module shapes are listed under
   `exclude`. Shrink that list as suites are cleaned up; do not add to it without
   a note here.
+  - `tests/vitest/freeze-regressions.test.ts` (added with the issue #35 fix)
+    drives the same untyped `deferred()` / `hookRuntime` harness as
+    `audit-races.test.ts`, so it joins the denylist rather than being typed in
+    isolation.
 - **`tests/foss-prepare.test.mjs`** stays a standalone Node script
   (`npm run test:foss`, run by the `foss-release` CI job). It mutates a
   temporary `node_modules` tree and is build tooling rather than app behavior,

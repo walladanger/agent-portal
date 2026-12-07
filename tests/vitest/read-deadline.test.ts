@@ -57,14 +57,20 @@ describe('finite SDK reads', () => {
     expect(vi.getTimerCount()).toBe(0);
     controller.abort(); expect(transport.mock.calls[0][1]?.signal?.aborted).toBe(false);
   });
-  it('leaves SSE and mutation lifecycles unchanged', async () => {
+  it('leaves SSE unbounded and bounds stalled mutation lifecycles', async () => {
     const gate = deferred(), transport = vi.fn(() => gate.promise);
     vi.stubGlobal('fetch', transport);
     const stream = fetchConnection('http://server/api/event');
     const mutation = fetchConnection('http://server/api/session/s/message', { method: 'POST' });
-    await vi.advanceTimersByTimeAsync(READ_TIMEOUT_MS * 2);
-    expect(vi.getTimerCount()).toBe(0); expect(transport.mock.calls.every(([, options]) => !options?.signal)).toBe(true);
-    gate.resolve(new Response(null)); await Promise.all([stream, mutation]);
+    // The event stream stays open-ended; the admission POST must not park the
+    // send flow indefinitely on a stalled tunnel.
+    expect(transport.mock.calls[0][1]?.signal).toBeUndefined();
+    expect(transport.mock.calls[1][1]?.signal).toBeDefined();
+    const failed = expect(mutation).rejects.toThrow(/timed out/);
+    await vi.advanceTimersByTimeAsync(READ_TIMEOUT_MS); await failed;
+    expect(transport.mock.calls[1][1].signal.aborted).toBe(true);
+    // The late stream answer still lands; the late mutation answer is dropped.
+    gate.resolve(new Response(null)); await stream;
   });
 });
 
