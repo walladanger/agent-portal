@@ -1,7 +1,6 @@
-import type { ScopedOpencodeClient } from '@/lib/opencode/client';
 import { Platform } from 'react-native';
 import { withAccessHeaderRecord } from '@/lib/opencode/client/access';
-import { buildPtyWebSocketUrl, type OpencodeConnectionSettings, type ServerContract } from '@/lib/opencode/client';
+import { buildPtyWebSocketUrl, type OpencodeConnectionSettings, type ScopedOpencodeClient, type ServerContract } from '@/lib/opencode/client';
 import { toShellView } from '@/lib/opencode/v2/shared';
 import * as v1 from '@/lib/opencode/compat/v1/terminal';
 const location = (client: ScopedOpencodeClient) => ({ location: { directory: client.__opencode.directory } });
