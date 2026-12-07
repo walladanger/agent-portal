@@ -93,40 +93,74 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Decode keystore & verify
+      - name: Decode keystore (or generate a debug fallback)
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -eo pipefail
-          # Compute secret length robustly and without adding newlines
+          KEYSTORE_PATH="$RUNNER_TEMP/release.keystore"
           SECRET_LEN=$(printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '[:space:]' | wc -c)
-          echo "Secret length: $SECRET_LEN"
-          if [ "$SECRET_LEN" -lt 100 ]; then
-            echo "Keystore secret is unexpectedly short; refusing to continue."
-            exit 1
+          echo "Keystore secret length: $SECRET_LEN"
+
+          if [ "$SECRET_LEN" -ge 100 ]; then
+            if [ -z "$ANDROID_KEYSTORE_PASSWORD" ] || [ -z "$ANDROID_KEY_ALIAS" ] || [ -z "$ANDROID_KEY_PASSWORD" ]; then
+              if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+                echo "::error::Release signing secrets are incomplete for a tagged release."
+                exit 1
+              fi
+              echo "::notice::Signing secrets are incomplete; falling back to a generated debug keystore."
+              SECRET_LEN=0
+            fi
           fi
 
-          KEYSTORE_PATH="$RUNNER_TEMP/release.keystore"
-          # Decode safely using printf to avoid echo interpretation issues
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$KEYSTORE_PATH"
-          FILE_SIZE=$(stat -c%s "$KEYSTORE_PATH")
-          echo "Decoded size: $FILE_SIZE"
-          if [ "$FILE_SIZE" -lt 100 ]; then
-            echo "Decoded keystore is unexpectedly small; refusing to continue."
-            exit 1
+          if [ "$SECRET_LEN" -ge 100 ]; then
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$KEYSTORE_PATH"
+            FILE_SIZE=$(stat -c%s "$KEYSTORE_PATH")
+            echo "Decoded keystore size: $FILE_SIZE bytes"
+            if [ "$FILE_SIZE" -lt 100 ]; then
+              echo "::error::Decoded keystore is unexpectedly small."
+              exit 1
+            fi
+            PASSWORD="$ANDROID_KEYSTORE_PASSWORD"
+            ALIAS="$ANDROID_KEY_ALIAS"
+            KEYPASS="$ANDROID_KEY_PASSWORD"
+          else
+            if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+              echo "::error::ANDROID_KEYSTORE_BASE64 is required for tagged releases."
+              exit 1
+            fi
+            echo "::notice::No release keystore secret configured; generating a debug keystore for this build."
+            rm -f "$KEYSTORE_PATH"
+            keytool -genkeypair -v \
+              -keystore "$KEYSTORE_PATH" \
+              -storepass android -keypass android \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+            PASSWORD=android
+            ALIAS=androiddebugkey
+            KEYPASS=android
           fi
+
           echo "Keystore on disk:"
           sha256sum "$KEYSTORE_PATH" || true
           ls -l "$KEYSTORE_PATH" || true
+
+          echo "ANDROID_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+          echo "ANDROID_KEYSTORE_PASSWORD=$PASSWORD" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_ALIAS=$ALIAS" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_PASSWORD=$KEYPASS" >> "$GITHUB_ENV"
         shell: bash
 
       - name: Build Android release
         run: npm run build:android
         env:
-          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/release.keystore
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEYSTORE_PATH: ${{ env.ANDROID_KEYSTORE_PATH }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ env.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ env.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ env.ANDROID_KEY_PASSWORD }}
           # Version tags ship a Play-ready AAB (32-bit + 64-bit ARM); other builds
           # Manual builds include x86_64 so the same release APK runs on the emulator.
           ANDROID_RELEASE_ABIS: ${{ startsWith(github.ref, 'refs/tags/v') && 'armeabi-v7a,arm64-v8a' || 'arm64-v8a,x86_64' }}
@@ -225,16 +259,55 @@ jobs:
       - name: Validate FOSS dependency preparation
         run: npm run test:foss
 
-      - name: Decode keystore
+      - name: Decode keystore (or generate a debug fallback)
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -eo pipefail
           KEYSTORE_PATH="$RUNNER_TEMP/release.keystore"
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$KEYSTORE_PATH"
-          test "$(stat -c%s "$KEYSTORE_PATH")" -ge 100
+          SECRET_LEN=$(printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '[:space:]' | wc -c)
+
+          if [ "$SECRET_LEN" -ge 100 ] && { [ -z "$ANDROID_KEYSTORE_PASSWORD" ] || [ -z "$ANDROID_KEY_ALIAS" ] || [ -z "$ANDROID_KEY_PASSWORD" ]; }; then
+            if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+              echo "::error::Release signing secrets are incomplete for a tagged release."
+              exit 1
+            fi
+            SECRET_LEN=0
+          fi
+
+          if [ "$SECRET_LEN" -ge 100 ]; then
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$KEYSTORE_PATH"
+            test "$(stat -c%s "$KEYSTORE_PATH")" -ge 100
+            PASSWORD="$ANDROID_KEYSTORE_PASSWORD"
+            ALIAS="$ANDROID_KEY_ALIAS"
+            KEYPASS="$ANDROID_KEY_PASSWORD"
+          else
+            if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+              echo "::error::ANDROID_KEYSTORE_BASE64 is required for tagged releases."
+              exit 1
+            fi
+            echo "::notice::No release keystore secret configured; generating a debug keystore for this FOSS build."
+            rm -f "$KEYSTORE_PATH"
+            keytool -genkeypair -v \
+              -keystore "$KEYSTORE_PATH" \
+              -storepass android -keypass android \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+            PASSWORD=android
+            ALIAS=androiddebugkey
+            KEYPASS=android
+          fi
+
           echo "Keystore on disk:"
           sha256sum "$KEYSTORE_PATH" || true
+
+          echo "ANDROID_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+          echo "ANDROID_KEYSTORE_PASSWORD=$PASSWORD" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_ALIAS=$ALIAS" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_PASSWORD=$KEYPASS" >> "$GITHUB_ENV"
         shell: bash
 
       # Builds the de-Googled FOSS flavor: no ML Kit
@@ -243,10 +316,10 @@ jobs:
       - name: Build FOSS Android release
         run: npm run build:foss:android
         env:
-          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/release.keystore
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEYSTORE_PATH: ${{ env.ANDROID_KEYSTORE_PATH }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ env.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ env.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ env.ANDROID_KEY_PASSWORD }}
 
       - name: Verify APK signature
         run: |
