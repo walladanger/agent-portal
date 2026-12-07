@@ -45,3 +45,21 @@ describe('repository roots', () => {
     expect(parseRepoRoots('bad')).toEqual([]);
   });
 });
+
+import { isUnderRoots, outOfProjectWarning } from '@/lib/project-bounds';
+
+describe('project bounds', () => {
+  it('detects paths under configured roots', () => {
+    const roots = ['C:\\\\src', '/home/user/projects'];
+    expect(isUnderRoots('C:\\\\src\\\\agent-portal', roots)).toBe(true);
+    expect(isUnderRoots('/home/user/projects/app', roots)).toBe(true);
+    expect(isUnderRoots('D:\\\\other', roots)).toBe(false);
+    expect(isUnderRoots('C:\\\\src', [])).toBe(false);
+  });
+
+  it('warns when agent is outside the assigned project', () => {
+    expect(outOfProjectWarning('C:\\\\src\\\\other', 'C:\\\\src\\\\agent-portal')).toContain('outside');
+    expect(outOfProjectWarning('C:\\\\src\\\\agent-portal\\\\src', 'C:\\\\src\\\\agent-portal')).toBeNull();
+    expect(outOfProjectWarning('', 'C:\\\\src')).toBeNull();
+  });
+});
