@@ -148,15 +148,9 @@
       ]
     },
     "look": {
-      "summary": "Wähle ein Farbschema. Jedes hat denselben Glanz von unten, passend zum App-Symbol.",
+      "summary": "Wähle Sprache, Schrift und Textgröße. Farben und Designs findest du in den Einstellungen.",
       "details": [
-        "Wähle ein Farbschema. Jedes hat denselben Glanz von unten, passend zum App-Symbol."
-      ]
-    },
-    "background": {
-      "summary": "Die Helligkeit macht das Schema heller oder dunkler. Die dezente Bewegung lässt sich ausschalten und ist aus, wenn das System weniger Bewegung wünscht.",
-      "details": [
-        "Die Helligkeit macht das Schema heller oder dunkler. Die dezente Bewegung lässt sich ausschalten und ist aus, wenn das System weniger Bewegung wünscht."
+        "Wähle Sprache, Schrift und Textgröße. Farben und Designs findest du in den Einstellungen."
       ]
     }
   },
@@ -168,7 +162,6 @@
     "project": "Projekt",
     "transcript": "Chatverlauf",
     "look": "Aussehen",
-    "background": "Hintergrund & Panels",
     "general": "Modell & Zustellung",
     "ready": "Fertig"
   },
@@ -197,7 +190,7 @@
   },
   "look": {
     "title": "Aussehen",
-    "subtitle": "Sprache, Textgröße und ein Farbschema. Das kannst du später in den Einstellungen ändern.",
+    "subtitle": "Sprache, Schrift und Textgröße. Das kannst du später in den Einstellungen ändern.",
     "previewLabel": "Live-Vorschau eines Beispielchats",
     "accent": "Akzentfarbe",
     "later": "Designs, Schriften, Symbole und mehr später unter Einstellungen › Darstellung anpassen.",
@@ -214,27 +207,6 @@
       "assistant2": "Erledigt. Er folgt dem System, außer du wählst etwas anderes.",
       "user3": "Führ auch die Tests aus.",
       "assistant3": "Alle 42 Tests bestanden."
-    }
-  },
-  "background": {
-    "title": "Helligkeit und Bewegung",
-    "subtitle": "Das Schema heller oder dunkler machen und entscheiden, ob das Leuchten wandert. Später in den Einstellungen änderbar.",
-    "gradient": "Verlauf",
-    "color": "Hervorhebungsfarbe",
-    "panel": "Panel-Stil",
-    "later": "Animierte Hintergründe, Vorlagen und Feineinstellungen findest du unter Einstellungen › Darstellung.",
-    "presets": {
-      "indigo": "Indigo-Nacht",
-      "ocean": "Ozean",
-      "aurora": "Polarlicht",
-      "orchid": "Orchidee",
-      "sunset": "Sonnenuntergang"
-    },
-    "skinHints": {
-      "glass": "Glas: durchscheinende, weichgezeichnete Panels, durch die der Hintergrund sichtbar bleibt.",
-      "solid": "Solide: deckende Panels für beste Lesbarkeit.",
-      "crisp": "Klar: schärfere Ecken und deutlichere Ränder.",
-      "compact": "Kompakt: engere Abstände, damit mehr auf den Bildschirm passt."
     }
   }
 }

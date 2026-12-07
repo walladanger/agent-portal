@@ -30,6 +30,7 @@ type ChatHeaderProps = {
   onConfirmStopConversation: () => void;
   onCreateSession: () => void;
   onOpenSessionMenu: () => void;
+  onOpenSettings: () => void;
   usageVisible: boolean;
   onCloseUsage: () => void;
   palette: Palette;
@@ -51,6 +52,7 @@ export function ChatHeader({
   onConfirmStopConversation,
   onCreateSession,
   onOpenSessionMenu,
+  onOpenSettings,
   usageVisible,
   onCloseUsage,
   palette,
@@ -68,7 +70,7 @@ export function ChatHeader({
   return (
     <>
       <View style={[headerStyles.bar, { paddingTop: insetsTop + (slim ? 6 : 10), paddingBottom: slim ? 6 : 10 }]}>
-        <View style={headerStyles.side}>
+        <View style={headerStyles.sideLeft}>
           <HomeButton />
         </View>
         <View style={headerStyles.middle}>
@@ -81,7 +83,8 @@ export function ChatHeader({
             <MaterialCommunityIcons name="chevron-down" size={16} color={palette.onChromeMuted} />
           </Pressable>
         </View>
-        <View style={headerStyles.side}>
+        <View style={headerStyles.sideRight}>
+          <RoundButton testID="chat-settings-button" icon="cog-outline" accessibilityLabel={t('common:home.settings')} onPress={onOpenSettings} />
           <RoundButton testID="chat-new-button" icon="plus" accessibilityLabel={t('chat:header.newChat')} onPress={onCreateSession} disabled={isCreatingSession || connectionStatus !== 'connected'} />
         </View>
       </View>
@@ -126,9 +129,11 @@ export function ChatHeader({
 }
 
 const headerStyles = StyleSheet.create({
-  bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, gap: 10 },
-  side: { width: 44, alignItems: 'center', justifyContent: 'center' },
+  bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, gap: 8 },
+  // Both sides are two buttons wide (40 + 8 + 40) so the title pill stays centered.
+  sideLeft: { width: 88, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start' },
+  sideRight: { width: 88, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 8 },
   middle: { flex: 1, minWidth: 0, alignItems: 'center' },
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 8, maxWidth: '100%', minHeight: 40, paddingHorizontal: 14, borderRadius: 999, borderWidth: StyleSheet.hairlineWidth },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '100%', minHeight: 40, paddingHorizontal: 12, borderRadius: 999, borderWidth: StyleSheet.hairlineWidth },
   pillText: { flexShrink: 1, fontSize: 15 },
 });

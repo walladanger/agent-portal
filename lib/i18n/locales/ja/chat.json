@@ -227,7 +227,18 @@
       "review": "最近の変更を確認して",
       "implement": "バグの調査を手伝って"
     },
-    "bugSymptoms": "症状：起きたことと期待した動作を記入してください。"
+    "bugSymptoms": "症状：起きたことと期待した動作を記入してください。",
+    "browseFiles": "パソコンのファイルを見る",
+    "browseFilesHint": "{{project}} を開いてファイルを読みます",
+    "filesTitle": "パソコンのファイル",
+    "attach": "チャットに添付",
+    "attached": "{{name}} を添付しました",
+    "offlineTitle": "パソコンに接続されていません",
+    "offlineDescription": "OpenCode サーバーに接続すると、チャットとファイルの閲覧ができます。",
+    "offlineFilesHint": "先に接続すると、ここにパソコンのファイルが表示されます",
+    "chooseTitle": "プロジェクトを選択",
+    "chooseDescription": "パソコン上のプロジェクトを選ぶと、チャットとファイルの閲覧ができます。",
+    "chooseAction": "プロジェクトを選択"
   },
   "reasoning": {
     "low": "低",

@@ -1,4 +1,4 @@
-export const ONBOARDING_STEPS = ['index', 'permissions', 'connect', 'ai', 'project', 'transcript', 'look', 'background', 'general', 'ready'] as const;
+export const ONBOARDING_STEPS = ['index', 'permissions', 'connect', 'ai', 'project', 'transcript', 'look', 'general', 'ready'] as const;
 export type OnboardingStepName = typeof ONBOARDING_STEPS[number];
 
 /** Steps that need a connected server (they read providers, projects, or models). */
@@ -13,7 +13,6 @@ export const ONBOARDING_STEP_ICONS: Record<OnboardingStepName, string> = {
   project: 'folder-outline',
   transcript: 'message-text-outline',
   look: 'palette-outline',
-  background: 'image-filter-hdr',
   general: 'tune-variant',
   ready: 'flag-checkered',
 };

@@ -148,15 +148,9 @@
       ]
     },
     "look": {
-      "summary": "Pick a color scheme. Each one uses the same bottom-glow look, matched to its app icon.",
+      "summary": "Pick a language, font and text size. Colors and themes are in Settings.",
       "details": [
-        "Pick a color scheme. Each one uses the same bottom-glow look, matched to its app icon."
-      ]
-    },
-    "background": {
-      "summary": "Brightness makes the whole scheme lighter or darker. Subtle motion can be turned off, and is always off if your system asks to reduce motion.",
-      "details": [
-        "Brightness makes the whole scheme lighter or darker. Subtle motion can be turned off, and is always off if your system asks to reduce motion."
+        "Pick a language, font and text size. Colors and themes are in Settings."
       ]
     }
   },
@@ -168,7 +162,6 @@
     "project": "Project",
     "transcript": "Chat transcript",
     "look": "Look & feel",
-    "background": "Background & panels",
     "general": "Model & delivery",
     "ready": "Ready"
   },
@@ -197,7 +190,7 @@
   },
   "look": {
     "title": "Look & feel",
-    "subtitle": "Language, text size and a color scheme. You can change these later in Settings.",
+    "subtitle": "Language, font and text size. You can change these later in Settings.",
     "previewLabel": "Live preview of a sample chat",
     "accent": "Accent color",
     "later": "Fine-tune themes, fonts, icons and more later in Settings › Appearance.",
@@ -214,27 +207,6 @@
       "assistant2": "Done. It follows the system unless you pick one.",
       "user3": "Run the tests too.",
       "assistant3": "All 42 tests pass."
-    }
-  },
-  "background": {
-    "title": "Brightness & motion",
-    "subtitle": "Brighten or darken the scheme, and choose whether the glow drifts. You can change this later in Settings.",
-    "gradient": "Gradient",
-    "color": "Highlight color",
-    "panel": "Panel style",
-    "later": "Animated backgrounds, presets and fine controls are in Settings › Appearance.",
-    "presets": {
-      "indigo": "Indigo night",
-      "ocean": "Ocean",
-      "aurora": "Aurora",
-      "orchid": "Orchid",
-      "sunset": "Sunset"
-    },
-    "skinHints": {
-      "glass": "Glass: see-through, blurred panels that let the background show.",
-      "solid": "Solid: opaque panels for the best readability.",
-      "crisp": "Crisp: sharper corners and stronger borders.",
-      "compact": "Compact: tighter spacing so more fits on screen."
     }
   }
 }

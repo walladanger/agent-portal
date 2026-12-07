@@ -227,7 +227,18 @@
       "review": "Examine les modifications récentes",
       "implement": "Aide-moi à trouver un bug"
     },
-    "bugSymptoms": "Symptômes : décrivez ce qui s’est passé et ce que vous attendiez."
+    "bugSymptoms": "Symptômes : décrivez ce qui s’est passé et ce que vous attendiez.",
+    "browseFiles": "Parcourir les fichiers de votre ordinateur",
+    "browseFilesHint": "Ouvrir {{project}} et lire ses fichiers",
+    "filesTitle": "Fichiers de votre ordinateur",
+    "attach": "Joindre au chat",
+    "attached": "{{name}} joint",
+    "offlineTitle": "Non connecté à votre ordinateur",
+    "offlineDescription": "Connectez-vous à votre serveur OpenCode pour discuter et parcourir ses fichiers.",
+    "offlineFilesHint": "Connectez-vous d’abord : les fichiers de votre ordinateur apparaîtront ici",
+    "chooseTitle": "Choisir un projet",
+    "chooseDescription": "Choisissez un projet sur votre ordinateur pour en discuter et parcourir ses fichiers.",
+    "chooseAction": "Choisir un projet"
   },
   "reasoning": {
     "low": "Faible",

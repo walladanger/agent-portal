@@ -227,7 +227,18 @@
       "review": "查看最近的更改",
       "implement": "帮助调查错误"
     },
-    "bugSymptoms": "症状：请描述实际发生的情况和预期结果。"
+    "bugSymptoms": "症状：请描述实际发生的情况和预期结果。",
+    "browseFiles": "浏览电脑上的文件",
+    "browseFilesHint": "打开 {{project}} 并读取其中的文件",
+    "filesTitle": "电脑上的文件",
+    "attach": "附加到聊天",
+    "attached": "已附加 {{name}}",
+    "offlineTitle": "未连接到你的电脑",
+    "offlineDescription": "连接到你的 OpenCode 服务器后即可聊天并浏览文件。",
+    "offlineFilesHint": "请先连接，之后这里会显示你电脑上的文件",
+    "chooseTitle": "选择项目",
+    "chooseDescription": "选择电脑上的一个项目，即可围绕它聊天并浏览其中的文件。",
+    "chooseAction": "选择项目"
   },
   "reasoning": {
     "low": "低",

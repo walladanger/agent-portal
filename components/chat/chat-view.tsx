@@ -1,16 +1,22 @@
 import { useState } from 'react';
+import { useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
 import { useTranslation } from 'react-i18next';
 import { Alert, Keyboard, KeyboardAvoidingView, Linking, Platform, Pressable, View } from 'react-native';
 import { Button, Card, FAB, Snackbar, Text } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useUpdates } from '@/providers/opencode-contexts';
+import { useConnection, useProjects, useUpdates } from '@/providers/opencode-contexts';
 import { ChatComposer } from '@/components/chat/chat-composer';
 import { PendingPrompts } from '@/components/chat/pending-prompts';
 import { RevertNotice } from '@/components/chat/revert-notice';
 import { ChatHeader } from '@/components/chat/chat-header';
 import { ChatLibrary } from '@/components/chat/chat-library';
+import { ProjectFilesSheet } from '@/components/chat/project-files-sheet';
+import { StartPanel } from '@/components/chat/start-panel';
+import { ProjectPicker } from '@/components/ui/project-picker';
+import { addProjectAttachment, projectFileAttachment } from '@/lib/project-file-attachment';
+import { startPanelMode } from '@/lib/start-panel';
 import { styles } from '@/components/chat/chat-view-styles';
 import { ChangesOverlay } from '@/components/chat/content/changes-overlay';
 import { PendingInteractions } from '@/components/chat/content/pending-interactions';
@@ -30,6 +36,13 @@ export function ChatView() {
   const { presentation } = useWorkspaces();
   const { header, content, composer, overlay, actions } = useChatViewController();
   const [usageVisible, setUsageVisible] = useState(false);
+  const router = useRouter();
+  const { connect } = useConnection();
+  const { activeProject } = useProjects();
+  const [filesVisible, setFilesVisible] = useState(false);
+  const [pickerVisible, setPickerVisible] = useState(false);
+  const [attachedNotice, setAttachedNotice] = useState<string>();
+  const panelMode = startPanelMode(header.connection.status, Boolean(activeProject));
 
   const progressAction = !content.awaitingUserInput && content.currentTodos.length > 0 ? (
     <FAB
@@ -58,6 +71,7 @@ export function ChatView() {
           onConfirmStopConversation={actions.handleConfirmStopConversation}
           onCreateSession={() => void actions.handleNewSession()}
           onOpenSessionMenu={() => actions.setSessionMenuVisible(true)}
+          onOpenSettings={() => router.navigate('/settings')}
           usageVisible={usageVisible}
           onCloseUsage={() => setUsageVisible(false)}
           palette={palette}
@@ -108,6 +122,20 @@ export function ChatView() {
               ], { cancelable: true, onDismiss: release });
             }}
             onSelectStarterPrompt={(prompt) => actions.setDraft(prompt)}
+            startPanel={(
+              <StartPanel
+                mode={panelMode}
+                palette={palette}
+                projectLabel={activeProject?.label}
+                connecting={header.connection.status === 'connecting'}
+                connectionMessage={header.connection.status === 'error' ? header.connection.message : undefined}
+                onBrowseFiles={() => { if (panelMode === 'ready') setFilesVisible(true); }}
+                onReconnect={() => { void connect().catch((error) => actions.setSendFeedback(error instanceof Error ? error.message : String(error))); }}
+                onOpenSettings={() => router.navigate('/settings')}
+                onChooseProject={() => { if (panelMode === 'choose-project') setPickerVisible(true); else router.navigate('/projects'); }}
+                onSelectStarterPrompt={(prompt) => actions.setDraft(prompt)}
+              />
+            )}
             onToggleSpeak={(entry) => void actions.handleSpeakEntry(entry)}
             palette={palette}
             pendingInteractions={content.pendingInteractions}
@@ -291,6 +319,24 @@ export function ChatView() {
       </KeyboardAvoidingView>
 
       <ChatLibrary visible={overlay.sessionMenuVisible} onClose={() => actions.setSessionMenuVisible(false)} />
+      <ProjectFilesSheet
+        visible={filesVisible}
+        onClose={() => setFilesVisible(false)}
+        onAttach={(path, content) => {
+          try {
+            const attachment = projectFileAttachment(path, content);
+            actions.setSendFeedback(undefined);
+            actions.setAttachments((current) => addProjectAttachment(current, attachment));
+            setAttachedNotice(attachment.filename);
+          } catch (error) {
+            actions.setSendFeedback(error instanceof Error ? error.message : t('chat:view.couldNotAttach'));
+          }
+        }}
+      />
+      <ProjectPicker visible={pickerVisible} testID="start-project-picker" activePath={activeProject?.path} onClose={() => setPickerVisible(false)} />
+      <Snackbar visible={Boolean(attachedNotice)} onDismiss={() => setAttachedNotice(undefined)} duration={2200}>
+        {t('chat:starter.attached', { name: attachedNotice ?? '' })}
+      </Snackbar>
 
       <Snackbar visible={Boolean(content.copiedMessageId)} onDismiss={() => actions.setCopiedMessageId(undefined)} duration={1800}>
         {content.copiedMessageId === '__send-error__' ? t('chat:view.errorDetailsCopied') : t('chat:view.messageCopied')}
