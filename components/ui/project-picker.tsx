@@ -14,6 +14,8 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import type { WorkspaceTarget } from '@/providers/workspace-types';
 import { OverlaySheet } from './overlay-sheet';
 import { TextInput } from './text-input';
+import { useEffect } from 'react';
+import { loadPinnedProjects, savePinnedProjects, loadRepoRoots, saveRepoRoots } from '@/lib/project-persistence';
 
 export function ProjectPickerButton({ onPress }: { onPress: () => void }) {
   const { t } = useTranslation();
@@ -46,7 +48,25 @@ export function ProjectPicker({ visible, onClose, activePath, onSelected, testID
   const [pinnedPaths, setPinnedPaths] = useState<string[]>([]);
   const [repoRoots, setRepoRoots] = useState<string[]>([]);
   const [newRoot, setNewRoot] = useState('');
-  const togglePin = (path: string) => setPinnedPaths((prev) => prev.includes(path) ? prev.filter((p) => p !== path) : [path, ...prev].slice(0, 20));
+  useEffect(() => {
+    void loadPinnedProjects().then(setPinnedPaths);
+    void loadRepoRoots().then(setRepoRoots);
+  }, []);
+  const togglePin = (path: string) => {
+    setPinnedPaths((prev) => {
+      const next = prev.includes(path) ? prev.filter((p) => p !== path) : [path, ...prev].slice(0, 20);
+      void savePinnedProjects(next);
+      return next;
+    });
+  };
+  const addRoot = () => {
+    const trimmed = newRoot.trim();
+    if (!trimmed || repoRoots.includes(trimmed)) return;
+    const next = [...repoRoots, trimmed].slice(0, 10);
+    setRepoRoots(next);
+    void saveRepoRoots(next);
+    setNewRoot('');
+  };
   const close = () => { setAdding(false); setDirectory(''); setError(undefined); onClose(); };
   const activate = async (target: WorkspaceTarget) => {
     await registry.activate(target);
@@ -88,7 +108,7 @@ export function ProjectPicker({ visible, onClose, activePath, onSelected, testID
       {repoRoots.map((root) => <Text key={root} style={{ color: palette.muted }}>{root}</Text>)}
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <TextInput value={newRoot} onChangeText={setNewRoot} placeholder="C:\\src" style={{ flex: 1 }} />
-        <Button onPress={() => { const trimmed = newRoot.trim(); if (trimmed && !repoRoots.includes(trimmed)) setRepoRoots((prev) => [...prev, trimmed].slice(0, 10)); setNewRoot(''); }}>Add root</Button>
+        <Button onPress={addRoot}>Add root</Button>
       </View>
     </View>
     <Button testID="project-add-button" icon="plus" onPress={() => { setAddServer(server || registry.focus?.connectionId || groups[0]?.id || ''); setAdding(true); }}>{t('project:picker.add')}</Button>
