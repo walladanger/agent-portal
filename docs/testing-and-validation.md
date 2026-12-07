@@ -19,8 +19,15 @@ listed in `tsconfig.tests.json`; see [known gaps](known-gaps.md).
 recovery, bootstrap/connection/session changes, partial blocker-map updates and
 abort/resubmit races in the actual prompt hook. `read-deadline.test.ts` exercises
 both installed SDKs through the shared transport: stalled headers and bodies,
-coalescing recovery, caller signals, late-result rejection, stream/mutation
-exclusions, exact UTF-8 authentication and advertised-byte diagnostics.
+coalescing recovery, caller signals, late-result rejection, unbounded SSE versus
+bounded stalled mutations, exact UTF-8 authentication and advertised-byte
+diagnostics. `freeze-regressions.test.ts` (issue #35) pins the send-boundary
+contract: the composer and submission lock release at prompt admission even while
+the post-admission reads stay pending or fail, and the realtime reconcile guard
+releases when a single refresh stays stuck so the next safety pass still runs and
+the late stuck read still settles. `format.test.ts` pins the timestamp unit
+contract (epoch milliseconds rendered in the device timezone) that issue #35's
+"inaccurate timestamps" check verified.
 Profile tests exercise interleaved profile and preference writes.
 Hydration tests preserve unread metadata and prevent credentials from being
 applied to an unknown/default server. Prompt ownership also covers stale client
@@ -32,9 +39,12 @@ Widget tests assert directory request budgets and retention beyond displayed row
 `files-panel.test.ts` guards lazy row construction and navigation for 1,000 files;
 rendered/native acceptance must still verify scrolling, keyboard and accessibility.
 
-Finite GET/HEAD API reads have one 30-second deadline through body consumption.
-Expired operations release coalescing and reject late results; SSE retains its
-existing watchdog and mutations are neither timed out nor automatically retried.
+Finite API requests — GET/HEAD reads and mutations such as prompt admission and
+title summarization — share one 30-second deadline through body consumption, so a
+stalled tunnel fails the send with an error instead of parking the composer
+indefinitely. Expired operations release coalescing and reject late results; only
+the /event SSE stream stays unbounded, retains its existing watchdog, and nothing
+is automatically retried.
 Network diagnostics count requests and known Content-Length bytes, not exact
 transferred bytes. No response is duplicated solely for accounting.
 

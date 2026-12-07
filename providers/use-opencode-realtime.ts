@@ -1,4 +1,4 @@
-import { SSE_STALENESS_MS, SSE_FOREGROUND_CYCLE_MS, WATCHDOG_TICK_MS } from '@/providers/realtime-timing';
+import { RECONCILE_REFRESH_BOUND_MS, SSE_STALENESS_MS, SSE_FOREGROUND_CYCLE_MS, WATCHDOG_TICK_MS } from '@/providers/realtime-timing';
 import { AppState } from 'react-native';
 import { subscribeEvents } from '@/lib/opencode/events';
 import { classifyConnectionFailure, isAuthConnectionFailure } from '@/lib/opencode/client/errors';
@@ -22,6 +22,25 @@ type RealtimeActions = {
 
 export function shouldPoll(streamConnected: boolean, busy: boolean) {
   return !streamConnected || busy;
+}
+
+// Cap how long one refresh of a safety pass may be awaited. The underlying
+// work keeps running and its state update still lands when it settles; the
+// bound only stops the pass from waiting. Without it, one non-settling refresh
+// holds the in-flight guard forever and every later poll, foreground re-assert,
+// and the queued post-reconnect full rebuild waits on the stuck pass — the
+// "reply surfaces minutes late" pattern.
+export function boundRefresh(promise: Promise<unknown> | undefined, boundMs = RECONCILE_REFRESH_BOUND_MS): Promise<unknown> {
+  if (!promise) {
+    return Promise.resolve(undefined);
+  }
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const bound = new Promise<undefined>((resolve) => {
+    timer = setTimeout(() => resolve(undefined), boundMs);
+  });
+  return Promise.race([Promise.resolve(promise), bound]).finally(() => {
+    if (timer) clearTimeout(timer);
+  });
 }
 
 // A socket can die without an error (network switch, sleep). After this window
@@ -60,10 +79,14 @@ export function useOpencodeRealtime({ catalogClient, activeProjectPath, connecte
     const next = latest.current;
     const sessions = new Set([...next.pendingSessionIds, next.currentSessionId, next.conversationSessionId].filter((id): id is string => Boolean(id)));
     let result: Promise<unknown>;
+    // Each refresh is awaited under the same bound so the pass — and the
+    // in-flight guard it holds — cannot be stranded by one stuck refresh.
     result = Promise.allSettled([
-      next.refreshSessions(true), next.refreshPendingInteractions(),
-      next.refreshNativeSurfaces?.(full),
-      ...[...sessions].flatMap((id) => [next.refreshMessages(id, true), next.refreshSessionDiff(id, true), next.refreshSessionTodos(id)]),
+      boundRefresh(next.refreshSessions(true)), boundRefresh(next.refreshPendingInteractions()),
+      boundRefresh(next.refreshNativeSurfaces?.(full)),
+      ...[...sessions].flatMap((id) => [
+        boundRefresh(next.refreshMessages(id, true)), boundRefresh(next.refreshSessionDiff(id, true)), boundRefresh(next.refreshSessionTodos(id)),
+      ]),
     ]).finally(() => {
       if (inFlight.current !== result) return;
       inFlight.current = undefined;

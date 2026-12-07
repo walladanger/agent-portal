@@ -218,21 +218,46 @@ export function usePromptLifecycle({
 
         // A new user turn supersedes any earlier turn the diff surface was pinned to.
         if (owned) setSelectedDiffMessageBySession((current) => ({ ...current, [sessionId]: undefined }));
-        const nextSessions = await fetchSessions(true);
-        await Promise.all([
-          refreshMessages(sessionId, true),
-          refreshSessionDiff(sessionId, true),
-          refreshSessionTodos(sessionId),
-        ]);
 
-        const refreshedSession = nextSessions.find((session) => session.id === sessionId);
-        if (!refreshedSession?.title?.trim()) {
-          try {
-            await summarizeSessionTitle(sessionId, nextSessions);
-          } catch {
-            // Leave the session untitled if summarization is unavailable.
-          }
+        // Admission is the user-visible send boundary. Release the composer and
+        // the submission lock now; the post-admission reads (sessions,
+        // transcript, diff, todos, title) are best-effort and must not keep the
+        // UI busy. A slow or stalled one of them used to hold `sendingState`
+        // — and so the composer and further sends — until it settled, which is
+        // how an admitted prompt could look like a frozen app. Each read still
+        // lands its state when it settles, and the delayed safety refresh above
+        // covers a turn that a read misses.
+        if (owned) {
+          setSendingState((current) => (
+            current === submission
+              ? { active: false, sessionId: undefined }
+              : current
+          ));
         }
+        void (async () => {
+          try {
+            const nextSessions = await fetchSessions(true);
+            await Promise.all([
+              refreshMessages(sessionId, true),
+              refreshSessionDiff(sessionId, true),
+              refreshSessionTodos(sessionId),
+            ]);
+            const refreshedSession = nextSessions.find((session) => session.id === sessionId);
+            if (!refreshedSession?.title?.trim()) {
+              try {
+                await summarizeSessionTitle(sessionId, nextSessions);
+              } catch {
+                // Leave the session untitled if summarization is unavailable
+                // (OpenCode 2 has no endpoint; a failed V1 call is best-effort).
+              }
+            }
+          } catch {
+            // A post-admission read failure is covered by the delayed safety
+            // refresh and the polling fallback; it must not resurface as a
+            // prompt failure or re-lock the composer.
+            if (isCurrentClient(client)) scheduleSessionRefresh(sessionId, { sessions: true, messages: true, diff: true, todos: true, delayMs: 1000 });
+          }
+        })();
         return true;
       } catch (error) {
         const owned = ownsSubmission();
