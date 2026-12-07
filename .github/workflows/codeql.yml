@@ -17,6 +17,11 @@ jobs:
     name: Analyze (${{ matrix.language }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 75
+    # On pull requests the default setup already scans the interpreted
+    # languages, so only run the fast legs there: the manual-build legs
+    # (gradle, xcodebuild) cost up to 75 minutes each and their results
+    # cannot be uploaded from a PR anyway.
+    if: github.event_name != 'pull_request' || matrix.build-mode == 'none'
     permissions:
       contents: read
       security-events: write
@@ -36,11 +41,14 @@ jobs:
           fetch-depth: 2
           persist-credentials: false
 
-      # GitHub's default code scanning setup is force-enabled on public repos
-      # and cannot be turned off; it rejects uploads from custom advanced
-      # configurations ("advanced configurations cannot be processed when the
-      # default setup is enabled"). Defer to the default setup on PRs and keep
-      # the full five-language upload for main pushes and scheduled runs.
+      # GitHub's default code scanning setup is configured on this repo and
+      # rejects uploads from custom advanced configurations ("CodeQL analyses
+      # from advanced configurations cannot be processed when the default
+      # setup is enabled"). Defer to the default setup on PRs (analyse the
+      # fast languages without uploading and keep the SARIF as an artifact)
+      # and keep attempting the full five-language upload on main pushes and
+      # scheduled runs, tolerating the server-side rejection there so those
+      # runs stay green for as long as the default setup is configured.
       - name: Decide whether to upload results
         id: publish
         shell: bash
@@ -112,6 +120,11 @@ jobs:
       - name: Analyze with CodeQL
         id: codeql
         uses: github/codeql-action/analyze@v4
+        # While the default setup is configured the server rejects uploads
+        # from this advanced workflow. Do not fail main pushes or scheduled
+        # runs because of that; PRs never upload, so a failure there is a
+        # genuine analysis problem and still fails the job.
+        continue-on-error: ${{ github.event_name != 'pull_request' }}
         with:
           category: /language:${{ matrix.language }}
           upload: ${{ steps.publish.outputs.upload }}
