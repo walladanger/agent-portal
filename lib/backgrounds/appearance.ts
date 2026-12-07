@@ -8,6 +8,7 @@ import { ICON_PACKS, type IconPack } from './icon-packs';
 import { isCodeFontId, isUiFontId, TEXT_SCALE_MAX, TEXT_SCALE_MIN, type CodeFontId, type UiFontId } from './fonts';
 import { DEFAULT_SKIN, isSkinId, SKINS, type SkinId } from './skins';
 import { parseHex } from './color-math';
+import { resolveBubbleTint, tintChrome } from './bubble-tint';
 import { CHROME, clampBrightness, DEFAULT_BRIGHTNESS, DEFAULT_CUSTOM_COLOR, DEFAULT_SCHEME, isSchemeId, schemeColors, schemeFromLegacy, type SchemeId } from './schemes';
 import { DEFAULT_TEXT_EFFECTS, normalizeTextEffects, type TextEffects } from './text-effects';
 
@@ -93,6 +94,7 @@ export const BASE_SPACING = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 } as const;
 export function resolveThemeTokens(appearance: AppearanceSettings) {
   const colors = schemeColors(appearance.schemeId, appearance.brightness, appearance.customColor);
   const skin = SKINS[appearance.skinId] ?? SKINS[DEFAULT_SKIN];
+  const chrome = tintChrome(CHROME, colors.accent, resolveBubbleTint());
   const scale = (o: Record<string, number>, k: number) => Object.fromEntries(Object.entries(o).map(([key, v]) => [key, Math.round(v * k)]));
   return {
     palette: {
@@ -116,18 +118,18 @@ export function resolveThemeTokens(appearance: AppearanceSettings) {
       blurIntensity: skin.blur ? 40 : 0,
     },
     bubble: {
-      userBg: CHROME.userFill,
-      userBorder: CHROME.userBorder,
+      userBg: chrome.userFill,
+      userBorder: chrome.userBorder,
       userBorderWidth: 1,
       userText: CHROME.text,
       userGradient: null,
-      assistantBg: CHROME.fill,
-      assistantBorder: CHROME.border,
+      assistantBg: chrome.fill,
+      assistantBorder: chrome.border,
       assistantBorderWidth: 1,
       assistantText: CHROME.text,
       assistantMuted: CHROME.muted,
     },
-    chrome: { ...CHROME },
+    chrome: { ...chrome },
     overlay: { tint: rgba(hexRgb(colors.base), 0.35), gradient: [colors.base, colors.mid, colors.accent] as [string, string, string] },
     radius: scale(BASE_RADIUS, skin.radiusScale) as Record<keyof typeof BASE_RADIUS, number>,
     spacing: scale(BASE_SPACING, skin.spacingScale) as Record<keyof typeof BASE_SPACING, number>,
