@@ -182,8 +182,10 @@ test('settings explain root-vs-api mismatches and reconnect through a prefixed A
 
     await setActiveServerUrl(page, `http://127.0.0.1:${port}`);
     await reconnectActiveConnection(page);
-    await expect(page.getByText(new RegExp(`OpenCode endpoint not found at http://127.0.0.1:${port}`)).first()).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByText(new RegExp(`http://127.0.0.1:${port}/api`)).first()).toBeVisible();
+    // The chat start panel also renders the connection message (hidden while
+    // the Settings tab is focused), so assert on the visible copy.
+    await expect(page.getByText(new RegExp(`OpenCode endpoint not found at http://127.0.0.1:${port}`)).filter({ visible: true }).first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText(new RegExp(`http://127.0.0.1:${port}/api`)).filter({ visible: true }).first()).toBeVisible();
 
     await setActiveServerUrl(page, `http://127.0.0.1:${port}/api`);
     await reconnectActiveConnection(page);
@@ -204,8 +206,10 @@ test('settings do not suggest a duplicated /api base when the API prefix is alre
 
   await setActiveServerUrl(page, 'http://127.0.0.1:44097/api');
   await reconnectActiveConnection(page);
-  await expect(page.getByText(/OpenCode endpoint not found at http:\/\/127\.0\.0\.1:44097\/api\b/).first()).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText(/OpenCode 1\.x and 2\.x servers/).first()).toBeVisible();
+  // The chat start panel also renders the connection message (hidden while
+  // the Settings tab is focused), so assert on the visible copy.
+  await expect(page.getByText(/OpenCode endpoint not found at http:\/\/127\.0\.0\.1:44097\/api\b/).filter({ visible: true }).first()).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText(/OpenCode 1\.x and 2\.x servers/).filter({ visible: true }).first()).toBeVisible();
   await expect(page.getByText(/http:\/\/127\.0\.0\.1:44097\/api\/api/)).toHaveCount(0);
 });
 
