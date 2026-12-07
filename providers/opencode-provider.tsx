@@ -1,5 +1,6 @@
 import type { PropsWithChildren } from 'react';
 
+import { LocalAiProvider } from '@/providers/local-ai-provider';
 import { WorkspaceProvider } from '@/providers/workspace-provider';
 
 export type {
@@ -23,5 +24,9 @@ export type {
 } from '@/providers/opencode-provider-types';
 
 export function OpencodeProvider({ children }: PropsWithChildren) {
-  return <WorkspaceProvider>{children}</WorkspaceProvider>;
+  return (
+    <WorkspaceProvider>
+      <LocalAiProvider>{children}</LocalAiProvider>
+    </WorkspaceProvider>
+  );
 }

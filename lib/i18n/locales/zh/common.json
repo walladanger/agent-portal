@@ -3,6 +3,7 @@
     "chat": "聊天",
     "terminal": "终端",
     "projects": "项目",
+    "localAi": "本地 AI",
     "settings": "设置"
   },
   "actions": {
@@ -109,6 +110,8 @@
     "chatsHint": "Switch or start a chat",
     "projects": "Projects",
     "projectsHint": "Browse files in the active project",
+    "localAi": "Local AI Manager",
+    "localAiHint": "GPUs, Ollama, LM Studio, Unsloth & llama.cpp",
     "terminal": "Terminal",
     "terminalHint": "Run commands on your computer",
     "settings": "Settings",

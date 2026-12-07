@@ -33,6 +33,7 @@ export default function TabLayout() {
       <Tabs.Screen name="menu" options={{ title: t('common:home.title') }} />
       <Tabs.Screen name="terminal" options={{ title: t('common:tabs.terminal') }} />
       <Tabs.Screen name="projects" options={{ title: t('common:tabs.projects') }} />
+      <Tabs.Screen name="local-ai" options={{ title: t('common:tabs.localAi') }} />
       <Tabs.Screen name="settings" options={{ title: t('common:tabs.settings') }} />
     </Tabs>
   );

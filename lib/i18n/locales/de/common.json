@@ -3,6 +3,7 @@
     "chat": "Chat",
     "terminal": "Terminal",
     "projects": "Projekte",
+    "localAi": "Lokale KI",
     "settings": "Einstellungen"
   },
   "actions": {
@@ -109,6 +110,8 @@
     "chatsHint": "Switch or start a chat",
     "projects": "Projects",
     "projectsHint": "Browse files in the active project",
+    "localAi": "Local AI Manager",
+    "localAiHint": "GPUs, Ollama, LM Studio, Unsloth & llama.cpp",
     "terminal": "Terminal",
     "terminalHint": "Run commands on your computer",
     "settings": "Settings",
