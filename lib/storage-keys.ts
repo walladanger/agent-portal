@@ -25,6 +25,10 @@ export const WIDGET_SNAPSHOT_STORAGE_KEY = 'opencode-mobile.widget-snapshot';
 // Per-day network usage diagnostic (requests + bytes). See
 // lib/opencode/data-usage.ts.
 export const DATA_USAGE_STORAGE_KEY = 'opencode-mobile.data-usage';
+// Non-secret Local AI gateway route preferences (preferred route, optional
+// gateway base URL, LAN fallback toggle). Gateway bearer tokens live exclusively
+// in SecureStore (see lib/local-ai/secrets.ts).
+export const LOCAL_AI_SETTINGS_STORAGE_KEY = 'opencode-mobile.local-ai.settings';
 
 // Diagnostic file written synchronously by the global JS error handler; it
 // cannot use AsyncStorage because the process may die before a write flushes.

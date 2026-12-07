@@ -28,6 +28,7 @@ export default function HomeMenuScreen() {
     { id: 'chat', icon: 'message-outline', title: t('common:home.chat'), hint: t('common:home.chatHint'), onPress: () => router.navigate('/') },
     { id: 'chats', icon: 'forum-outline', title: t('common:home.chats'), hint: t('common:home.chatsHint'), onPress: () => setChatsVisible(true) },
     { id: 'projects', icon: 'folder-outline', title: t('common:home.projects'), hint: t('common:home.projectsHint'), onPress: () => router.navigate('/projects') },
+    { id: 'local-ai', icon: 'chip', title: t('common:home.localAi'), hint: t('common:home.localAiHint'), onPress: () => router.navigate('/local-ai') },
     { id: 'terminal', icon: 'console', title: t('common:home.terminal'), hint: t('common:home.terminalHint'), onPress: () => router.navigate('/terminal') },
     { id: 'settings', icon: 'cog-outline', title: t('common:home.settings'), hint: t('common:home.settingsHint'), onPress: () => router.navigate('/settings') },
   ];
