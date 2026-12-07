@@ -1,0 +1,25 @@
+import { describe, expect, it } from 'vitest';
+import {
+  normalizePinnedPaths,
+  parsePinnedProjects,
+  serializePinnedProjects,
+  PINNED_PROJECTS_MAX,
+} from '@/providers/projects-storage';
+
+describe('pinned projects', () => {
+  it('normalizes, dedupes and caps', () => {
+    const input = [' /a ', '/a', '', '/b', '/c', ...Array(30).fill('/x')];
+    const result = normalizePinnedPaths(input);
+    expect(result[0]).toBe('/a');
+    expect(result).toContain('/b');
+    expect(result.length).toBeLessThanOrEqual(PINNED_PROJECTS_MAX);
+  });
+
+  it('round-trips through parse/serialize', () => {
+    const paths = ['C:\\src\\agent-portal', '/home/user/project'];
+    const raw = serializePinnedProjects(paths);
+    expect(parsePinnedProjects(raw)).toEqual(paths);
+    expect(parsePinnedProjects('not-json')).toEqual([]);
+    expect(parsePinnedProjects(null)).toEqual([]);
+  });
+});

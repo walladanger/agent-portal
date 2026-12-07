@@ -43,6 +43,8 @@ export function ProjectPicker({ visible, onClose, activePath, onSelected, testID
   const [directory, setDirectory] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string>();
+  const [pinnedPaths, setPinnedPaths] = useState<string[]>([]);
+  const togglePin = (path: string) => setPinnedPaths((prev) => prev.includes(path) ? prev.filter((p) => p !== path) : [path, ...prev].slice(0, 20));
   const close = () => { setAdding(false); setDirectory(''); setError(undefined); onClose(); };
   const activate = async (target: WorkspaceTarget) => {
     await registry.activate(target);
@@ -72,7 +74,7 @@ export function ProjectPicker({ visible, onClose, activePath, onSelected, testID
         {group.status !== 'connected' ? <Button onPress={() => void registry.retry(group.id).catch((reason) => setError(String(reason)))}>{t('common:actions.reconnect')}</Button> : null}
       </View> : null}
       {group.status !== 'connected' ? <Text style={{ color: palette.muted }}>{t('common:servers.lastSynced')}</Text> : null}
-      <ProjectOptions disabled={group.status !== 'connected'} projects={group.projects.filter((project) => `${project.label} ${project.path}`.toLowerCase().includes(query.trim().toLowerCase()))}
+      <ProjectOptions disabled={group.status !== 'connected'} pinnedPaths={pinnedPaths} onTogglePin={togglePin} projects={group.projects.filter((project) => `${project.label} ${project.path}`.toLowerCase().includes(query.trim().toLowerCase()))}
         activePath={registry.focus?.connectionId === group.id ? activePath : undefined}
         onSelect={(path) => { if (group.status !== 'connected') return; void activate({ connectionId: group.id, projectPath: path }).catch((reason) => setError(String(reason))); }}
         onRemove={(path) => { void remove({ connectionId: group.id, projectPath: path }).catch((reason) => setError(String(reason))); }} />
