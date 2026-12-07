@@ -3,6 +3,7 @@ import type { NativeOpencodeApi } from '../client/types';
 import { getServerBase, type OpencodeConnectionSettings } from '../client';
 import type { ProviderAuthPrompt, Agent, Config, FileContent, PtyShellsResponse } from '../types';
 import { toModelOptionRecord } from '../v2-mappers';
+import { stringField } from './fields';
 
 export type V2Api = NativeOpencodeApi;
 
@@ -34,7 +35,6 @@ export type V2Context = {
 };
 
 export { stringField, numberField, extractErrorMessage, toError } from './fields';
-import { stringField } from './fields';
 
 // V2 routes are absolute (/api/...), so baseUrl path segments are replaced. A reverse
 // proxy prefix is preserved by rewriting the outgoing request instead.
@@ -142,9 +142,9 @@ type V2FormField = {
   title?: string;
   required?: boolean;
   hidden?: boolean;
-  when?: Array<{ key: string; op: 'eq' | 'neq'; value: unknown }>;
+  when?: { key: string; op: 'eq' | 'neq'; value: unknown }[];
   placeholder?: string;
-  options?: Array<{ value: string; label: string }>;
+  options?: { value: string; label: string }[];
   default?: unknown;
   minimum?: unknown;
   maximum?: unknown;
