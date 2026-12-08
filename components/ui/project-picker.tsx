@@ -14,6 +14,8 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import type { WorkspaceTarget } from '@/providers/workspace-types';
 import { OverlaySheet } from './overlay-sheet';
 import { TextInput } from './text-input';
+import { useEffect } from 'react';
+import { loadPinnedProjects, savePinnedProjects, loadRepoRoots, saveRepoRoots } from '@/lib/project-persistence';
 
 export function ProjectPickerButton({ onPress }: { onPress: () => void }) {
   const { t } = useTranslation();
@@ -43,6 +45,28 @@ export function ProjectPicker({ visible, onClose, activePath, onSelected, testID
   const [directory, setDirectory] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string>();
+  const [pinnedPaths, setPinnedPaths] = useState<string[]>([]);
+  const [repoRoots, setRepoRoots] = useState<string[]>([]);
+  const [newRoot, setNewRoot] = useState('');
+  useEffect(() => {
+    void loadPinnedProjects().then(setPinnedPaths);
+    void loadRepoRoots().then(setRepoRoots);
+  }, []);
+  const togglePin = (path: string) => {
+    setPinnedPaths((prev) => {
+      const next = prev.includes(path) ? prev.filter((p) => p !== path) : [path, ...prev].slice(0, 20);
+      void savePinnedProjects(next);
+      return next;
+    });
+  };
+  const addRoot = () => {
+    const trimmed = newRoot.trim();
+    if (!trimmed || repoRoots.includes(trimmed)) return;
+    const next = [...repoRoots, trimmed].slice(0, 10);
+    setRepoRoots(next);
+    void saveRepoRoots(next);
+    setNewRoot('');
+  };
   const close = () => { setAdding(false); setDirectory(''); setError(undefined); onClose(); };
   const activate = async (target: WorkspaceTarget) => {
     await registry.activate(target);
@@ -72,13 +96,21 @@ export function ProjectPicker({ visible, onClose, activePath, onSelected, testID
         {group.status !== 'connected' ? <Button onPress={() => void registry.retry(group.id).catch((reason) => setError(String(reason)))}>{t('common:actions.reconnect')}</Button> : null}
       </View> : null}
       {group.status !== 'connected' ? <Text style={{ color: palette.muted }}>{t('common:servers.lastSynced')}</Text> : null}
-      <ProjectOptions disabled={group.status !== 'connected'} projects={group.projects.filter((project) => `${project.label} ${project.path}`.toLowerCase().includes(query.trim().toLowerCase()))}
+      <ProjectOptions disabled={group.status !== 'connected'} pinnedPaths={pinnedPaths} onTogglePin={togglePin} projects={group.projects.filter((project) => `${project.label} ${project.path}`.toLowerCase().includes(query.trim().toLowerCase()))}
         activePath={registry.focus?.connectionId === group.id ? activePath : undefined}
         onSelect={(path) => { if (group.status !== 'connected') return; void activate({ connectionId: group.id, projectPath: path }).catch((reason) => setError(String(reason))); }}
         onRemove={(path) => { void remove({ connectionId: group.id, projectPath: path }).catch((reason) => setError(String(reason))); }} />
     </View>)}
     {error ? <Text style={{ color: palette.danger }}>{error}</Text> : null}
     {visible ? <WorktreePicker key={activePath} visible onSelect={(path) => { if (registry.focus) void activate({ connectionId: registry.focus.connectionId, projectPath: path }).catch((reason) => setError(String(reason))); }} /> : null}
+    <View style={{ gap: 8 }}>
+      <Text variant="titleSmall">Repository roots</Text>
+      {repoRoots.map((root) => <Text key={root} style={{ color: palette.muted }}>{root}</Text>)}
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <TextInput value={newRoot} onChangeText={setNewRoot} placeholder="C:\\src" style={{ flex: 1 }} />
+        <Button onPress={addRoot}>Add root</Button>
+      </View>
+    </View>
     <Button testID="project-add-button" icon="plus" onPress={() => { setAddServer(server || registry.focus?.connectionId || groups[0]?.id || ''); setAdding(true); }}>{t('project:picker.add')}</Button>
     </>}
   </OverlaySheet>;

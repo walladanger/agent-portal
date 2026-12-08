@@ -58,7 +58,8 @@ export default function ProjectsScreen() {
       contentStyle={[styles.content, slim && { padding: 10 }]}
       header={<>
         <Text variant="headlineMedium" style={{ fontWeight: '700', color: palette.text }}>{t('project:screen.filesTab')}</Text>
-        {vcsInfo?.branch ? <Text style={{ color: palette.muted }}>{t('project:files.branch', { branch: vcsInfo.branch })}</Text> : null}
+        {vcsInfo?.branch ? <Text style={{ color: palette.muted }}>Branch: {vcsInfo.branch}</Text> : null}
+        {activeProject ? <Text style={{ color: palette.muted, fontSize: 12 }}>Working directory: {activeProject.path}</Text> : null}
       </>}
       onOpen={(path) => { void openProjectFile(path).then(() => setFileVisible(true)).catch((reason) => setError(reason instanceof Error ? reason.message : t('project:errors.openFile'))); }} />
       : <ScrollView style={{ flex: 1, backgroundColor: palette.background }} contentContainerStyle={[styles.content, slim && { padding: 10 }]}

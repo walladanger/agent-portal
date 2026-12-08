@@ -50,3 +50,9 @@ export function sessionsCacheKey(connectionScope: string, projectPath: string) {
 export function sessionStatusesCacheKey(connectionScope: string, projectPath: string) {
   return `opencode-mobile.session-statuses.${connectionScope}.${projectPath}`;
 }
+
+/** Pinned project paths (most-recent-pin first). */
+export const PINNED_PROJECTS_STORAGE_KEY = 'opencode-mobile.pinned-projects';
+
+/** Configurable repository root directories for discovery. */
+export const REPO_ROOTS_STORAGE_KEY = 'opencode-mobile.repo-roots';

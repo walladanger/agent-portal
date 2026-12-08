@@ -62,3 +62,65 @@ export function serializeProjectPathsByConnection(projects: ProjectPathsByConnec
   }
   return JSON.stringify(result);
 }
+
+/** Local pinned project paths, most-recent-pin first, capped. */
+export const PINNED_PROJECTS_MAX = 20;
+
+export function normalizePinnedPaths(paths: unknown): string[] {
+  if (!Array.isArray(paths)) return [];
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const value of paths) {
+    if (typeof value !== 'string') continue;
+    const path = value.trim();
+    if (!path || seen.has(path)) continue;
+    seen.add(path);
+    result.push(path);
+    if (result.length >= PINNED_PROJECTS_MAX) break;
+  }
+  return result;
+}
+
+export function parsePinnedProjects(raw: string | null | undefined): string[] {
+  if (!raw) return [];
+  try {
+    return normalizePinnedPaths(JSON.parse(raw));
+  } catch {
+    return [];
+  }
+}
+
+export function serializePinnedProjects(paths: string[]): string {
+  return JSON.stringify(normalizePinnedPaths(paths));
+}
+
+/** Configurable repository root directories (Windows paths preferred). */
+export const REPO_ROOTS_MAX = 10;
+
+export function normalizeRepoRoots(roots: unknown): string[] {
+  if (!Array.isArray(roots)) return [];
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const value of roots) {
+    if (typeof value !== 'string') continue;
+    const path = value.trim().replace(/[\\/]+$/, '');
+    if (!path || seen.has(path.toLowerCase())) continue;
+    seen.add(path.toLowerCase());
+    result.push(path);
+    if (result.length >= REPO_ROOTS_MAX) break;
+  }
+  return result;
+}
+
+export function parseRepoRoots(raw: string | null | undefined): string[] {
+  if (!raw) return [];
+  try {
+    return normalizeRepoRoots(JSON.parse(raw));
+  } catch {
+    return [];
+  }
+}
+
+export function serializeRepoRoots(roots: string[]): string {
+  return JSON.stringify(normalizeRepoRoots(roots));
+}
