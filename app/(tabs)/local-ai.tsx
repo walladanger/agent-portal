@@ -134,7 +134,7 @@ export default function LocalAiScreen() {
           />
         ))}
 
-        {manager.bundle.agentDataUnavailable ? (
+        {(manager.bundle.opencodeSessionsUnavailable || manager.bundle.openbotStatusUnavailable) ? (
           <Text style={{ color: palette.warning }}>Agent session or bridge data is unavailable; check the agents:read scope and gateway connection.</Text>
         ) : null}
         <AgentTasksCard

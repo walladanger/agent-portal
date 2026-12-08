@@ -26,3 +26,5 @@ Status: local review stage; not ready to publish. Portal was aligned to gateway 
 - Added pure Dashboard derivation in `providers/local-ai-dashboard.ts` exposed via `LocalAiProvider` so `HostTelemetryCard` always reflects connection lifecycle state (`PREVIEW (NO LIVE DATA)`, `STALE`, `OFFLINE`, `REVOKED`, `AUTH ERROR`) instead of showing `HEALTHY` on stale cached telemetry, and displays actual reported active models and active OpenCode/OpenBot sessions with zero fabricated readings.
 - Added Vitest coverage in `tests/vitest/local-ai-dashboard.test.ts` and documented the Local AI Manager surfaces and state boundaries in `docs/component-inventory.md` and `docs/state-and-data.md`.
 - Remaining blockers unchanged: production APK signing, physical Android device install, gateway paired-device token revocation (WP-05), and live cellular/host-restart verification.
+
+Changing the gateway or credential clears readings from the previous host. Before the first successful poll, the dashboard shows the current connection or failure status. An unavailable agent endpoint leaves its own session or bridge summary unavailable while reported host metrics remain visible.

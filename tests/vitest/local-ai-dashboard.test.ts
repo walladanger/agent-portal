@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { deriveLocalAiDashboard } from '@/providers/local-ai-dashboard';
-import { createInitialLifecycleState, type LocalAiLifecycleState } from '@/providers/local-ai-lifecycle';
+import { deriveLocalAiDashboard, initialConnectionReadings } from '@/providers/local-ai-dashboard';
+import { createInitialLifecycleState, reducePollFailure, type LocalAiLifecycleState } from '@/providers/local-ai-lifecycle';
 import { buildUnpairedFixtureBundle, type LocalAiBundleSnapshot } from '@/providers/services/local-ai-fixtures';
 
 function makeLiveBundle(overrides: Partial<LocalAiBundleSnapshot> = {}): LocalAiBundleSnapshot {
@@ -129,6 +129,35 @@ describe('deriveLocalAiDashboard', () => {
     expect(vm.activeModelCount).toBe(0);
     expect(vm.activeModels).toEqual([]);
     expect(vm.sessions.activeItems).toEqual([]);
+  });
+
+  it.each([
+    ['unauthorized', 'AUTH ERROR'],
+    ['offline', 'OFFLINE'],
+  ] as const)('shows %s on a newly paired route without retaining previous host readings', (error, badge) => {
+    const previous = deriveLocalAiDashboard({ bundle: makeLiveBundle(), lifecycle: { phase: 'live', consecutiveFailures: 0 } });
+    expect(previous.ramRatio).toBeDefined();
+    const initial = initialConnectionReadings(true);
+    expect(deriveLocalAiDashboard(initial).healthBadge).toBe('CONNECTING');
+    const failed = deriveLocalAiDashboard({
+      bundle: initial.bundle,
+      lifecycle: reducePollFailure(initial.lifecycle, error, 'Gateway unavailable', 100),
+    });
+    expect(failed.healthBadge).toBe(badge);
+    expect(failed.lastReportedAt).toBeUndefined();
+    expect(failed.ramRatio).toBeUndefined();
+    expect(failed.activeModels).toEqual([]);
+    expect(failed.sessions.totalOpencodeSessions).toBeUndefined();
+  });
+
+  it.each([[true, true], [false, true], [true, false]])('keeps healthy host readings when agent reads fail independently', (sessionsDenied, bridgeDenied) => {
+    const vm = deriveLocalAiDashboard({
+      bundle: makeLiveBundle({ opencodeSessionsUnavailable: sessionsDenied, openbotStatusUnavailable: bridgeDenied }),
+      lifecycle: { phase: 'live', consecutiveFailures: 0 },
+    });
+    expect(vm.healthBadge).toBe('HEALTHY');
+    expect(vm.sessions.totalOpencodeSessions).toBe(sessionsDenied ? undefined : 2);
+    expect(vm.sessions.activeOpenbotTasks).toBe(bridgeDenied ? undefined : 1);
   });
 
   it('derives live healthy hardware ratios, deduplicated active models, and active agent sessions', () => {

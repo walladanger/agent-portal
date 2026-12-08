@@ -16,7 +16,7 @@ import {
   type ModelLifecycleRequest,
   type SubmitAgentTaskRequest,
 } from '@/lib/local-ai/types';
-import { deriveLocalAiDashboard, type LocalAiDashboardViewModel } from '@/providers/local-ai-dashboard';
+import { deriveLocalAiDashboard, initialConnectionReadings, type LocalAiDashboardViewModel } from '@/providers/local-ai-dashboard';
 import {
   createInitialLifecycleState,
   evaluateStaleness,
@@ -94,9 +94,19 @@ export function LocalAiProvider({ children }: PropsWithChildren) {
 
   const isPaired = Boolean(resolvedRoute.url && effectiveToken);
   const endpointSecurity = useMemo(() => inspectGatewayEndpoint(resolvedRoute.url), [resolvedRoute.url]);
-  const inFlightPollRef = useRef(false);
   const mutationInFlightRef = useRef(createActionGate());
   const connectionKey = `${scope}|${effectiveToken}`;
+  const pollOwner = useMemo(() => ({ connectionKey }), [connectionKey]);
+  const inFlightPollRef = useRef<typeof pollOwner | undefined>(undefined);
+  const [stateKey, setStateKey] = useState(connectionKey);
+  if (stateKey !== connectionKey) {
+    const initial = initialConnectionReadings(isPaired);
+    setStateKey(connectionKey);
+    setBundle(initial.bundle);
+    setSnapshotKey('');
+    setLifecycle(initial.lifecycle);
+    setIsRefreshing(false);
+  }
   const connectionKeyRef = useRef(connectionKey);
   useEffect(() => { connectionKeyRef.current = connectionKey; }, [connectionKey]);
 
@@ -144,8 +154,8 @@ export function LocalAiProvider({ children }: PropsWithChildren) {
       setLifecycle(createInitialLifecycleState(false));
       return;
     }
-    if (inFlightPollRef.current) return;
-    inFlightPollRef.current = true;
+    if (inFlightPollRef.current === pollOwner) return;
+    inFlightPollRef.current = pollOwner;
     setIsRefreshing(true);
     try {
       const client = new LocalAiGatewayClient({
@@ -154,22 +164,24 @@ export function LocalAiProvider({ children }: PropsWithChildren) {
         isOnline: true,
       });
       const snapshot = await fetchLocalAiSnapshotBundle(client);
-      if (connectionKeyRef.current !== connectionKey) return;
+      if (connectionKeyRef.current !== connectionKey || inFlightPollRef.current !== pollOwner) return;
       setBundle(snapshot);
       setSnapshotKey(connectionKey);
       setLifecycle((prev) => reducePollSuccess(prev, Date.now()));
     } catch (err) {
-      if (connectionKeyRef.current !== connectionKey) return;
+      if (connectionKeyRef.current !== connectionKey || inFlightPollRef.current !== pollOwner) return;
       const gatewayErr =
         err instanceof LocalAiGatewayError
           ? err
           : new LocalAiGatewayError('offline', redactSecretsInText(err instanceof Error ? err.message : 'Refresh failed'));
       setLifecycle((prev) => reducePollFailure(prev, gatewayErr.code, gatewayErr.message, Date.now()));
     } finally {
-      inFlightPollRef.current = false;
-      setIsRefreshing(false);
+      if (inFlightPollRef.current === pollOwner) {
+        inFlightPollRef.current = undefined;
+        setIsRefreshing(false);
+      }
     }
-  }, [connectionKey, effectiveToken, isPaired, resolvedRoute.url]);
+  }, [connectionKey, effectiveToken, isPaired, pollOwner, resolvedRoute.url]);
 
   // Bounded polling & reconnect loop only while the Local AI surface is mounted/active.
   // Closing the app or leaving the screen stops polling while host inference stays running.
@@ -315,12 +327,10 @@ export function LocalAiProvider({ children }: PropsWithChildren) {
   }, [bundle.providers, bundle.status.protocolVersion, customToken, endpointSecurity, lifecycle, preferences, resolvedRoute.route]);
 
   const value = useMemo<LocalAiManagerValue>(() => {
-    const activeBundle = snapshotKey && snapshotKey !== connectionKey ? buildUnpairedFixtureBundle() : bundle;
-    const activeLifecycle = snapshotKey && snapshotKey !== connectionKey ? createInitialLifecycleState(isPaired) : lifecycle;
     return {
-      bundle: activeBundle,
-      lifecycle: activeLifecycle,
-      dashboard: deriveLocalAiDashboard({ bundle: activeBundle, lifecycle: activeLifecycle }),
+      bundle,
+      lifecycle,
+      dashboard: deriveLocalAiDashboard({ bundle, lifecycle }),
       preferences,
       resolvedRoute,
       endpointSecurity,
@@ -363,7 +373,6 @@ export function LocalAiProvider({ children }: PropsWithChildren) {
       handleSaveToken,
       isMutating,
       isRefreshing,
-      isPaired,
       lifecycle,
       preferences,
       receipts,

@@ -178,9 +178,13 @@ export function HostTelemetryCard({
           Active Runtime Summary
         </Text>
         <Text style={{ color: palette.muted, fontSize: 12 }}>
-          Loaded models: {dashboard.activeModelCount} Â· OpenCode sessions: {dashboard.sessions.totalOpencodeSessions} (
-          {dashboard.sessions.activeOpencodeSessions} active) Â· OpenBot bridge:{' '}
-          {openbotStatus.connected ? `Connected (${openbotStatus.mode})` : 'Offline'} ({dashboard.sessions.activeOpenbotTasks} active)
+          Loaded models: {telemetry ? dashboard.activeModelCount : 'Unavailable'} · OpenCode sessions:{' '}
+          {dashboard.sessions.totalOpencodeSessions === undefined
+            ? 'Unavailable'
+            : `${dashboard.sessions.totalOpencodeSessions} (${dashboard.sessions.activeOpencodeSessions} active)`} · OpenBot bridge:{' '}
+          {dashboard.sessions.activeOpenbotTasks === undefined
+            ? 'Unavailable'
+            : `${openbotStatus.connected ? `Connected (${openbotStatus.mode})` : 'Offline'} (${dashboard.sessions.activeOpenbotTasks} active)`}
         </Text>
 
         {dashboard.activeModels.length > 0 ? (

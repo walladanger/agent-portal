@@ -19,23 +19,25 @@ export async function fetchLocalAiSnapshotBundle(
   client: LocalAiGatewayClient,
   signal?: AbortSignal,
 ): Promise<LocalAiBundleSnapshot> {
-  let agentDataUnavailable = false;
+  let opencodeSessionsUnavailable = false;
+  let openbotStatusUnavailable = false;
   const [status, telemetry, providers, unslothCatalog, opencodeSessions, openbotStatus] = await Promise.all([
     client.getStatus(signal),
     client.getTelemetry(signal),
     client.getProviders(signal),
     client.getUnslothModels(signal).catch((error) => { optionalReadFailure(error); return []; }),
-    client.getOpencodeSessions(signal).catch((error) => { optionalReadFailure(error); agentDataUnavailable = true; return []; }),
+    client.getOpencodeSessions(signal).catch((error) => { optionalReadFailure(error); opencodeSessionsUnavailable = true; return []; }),
     client.getOpenbotStatus(signal).catch((error) => {
       optionalReadFailure(error);
-      agentDataUnavailable = true;
+      openbotStatusUnavailable = true;
       return { connected: false, mode: 'offline' as const, activeTasks: [], detail: 'Status unavailable or missing agents:read scope.' };
     }),
   ]);
 
   return {
     isFixturePreview: false,
-    agentDataUnavailable,
+    opencodeSessionsUnavailable,
+    openbotStatusUnavailable,
     status,
     telemetry,
     providers,

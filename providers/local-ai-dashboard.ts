@@ -2,8 +2,12 @@ import type {
   GatewayAgentSessionSummary,
   LocalAiProviderSnapshot,
 } from '@/lib/local-ai/types';
-import type { LocalAiLifecycleState } from '@/providers/local-ai-lifecycle';
-import type { LocalAiBundleSnapshot } from '@/providers/services/local-ai-fixtures';
+import { createInitialLifecycleState, type LocalAiLifecycleState } from '@/providers/local-ai-lifecycle';
+import { buildUnpairedFixtureBundle, type LocalAiBundleSnapshot } from '@/providers/services/local-ai-fixtures';
+
+export function initialConnectionReadings(paired: boolean) {
+  return { bundle: buildUnpairedFixtureBundle(), lifecycle: createInitialLifecycleState(paired) };
+}
 
 export type LocalAiDashboardTone = 'neutral' | 'success' | 'warning' | 'danger';
 
@@ -16,9 +20,9 @@ export type LocalAiDashboardActiveModel = {
 };
 
 export type LocalAiDashboardSessionSummary = {
-  totalOpencodeSessions: number;
-  activeOpencodeSessions: number;
-  activeOpenbotTasks: number;
+  totalOpencodeSessions?: number;
+  activeOpencodeSessions?: number;
+  activeOpenbotTasks?: number;
   activeItems: GatewayAgentSessionSummary[];
 };
 
@@ -105,7 +109,7 @@ export function deriveLocalAiDashboard({
   let isStaleOrOffline = false;
   let staleOrOfflineMessage: string | undefined;
 
-  if (isFixturePreview || lifecycle.phase === 'unpaired') {
+  if (lifecycle.phase === 'unpaired') {
     healthBadge = 'PREVIEW (NO LIVE DATA)';
     healthTone = 'neutral';
   } else if (lifecycle.phase === 'revoked') {
@@ -150,6 +154,8 @@ export function deriveLocalAiDashboard({
   const activeModels = deriveActiveModels(providers, gpuModelNames, isFixturePreview);
   const activeModelCount = isFixturePreview ? 0 : Math.max(status.activeModelCount, activeModels.length);
 
+  const sessionsAvailable = !isFixturePreview && !bundle.opencodeSessionsUnavailable;
+  const bridgeAvailable = !isFixturePreview && !bundle.openbotStatusUnavailable;
   const activeOpencode = opencodeSessions.filter(isActiveSession);
   const activeOpenbot = openbotStatus.activeTasks.filter(isActiveSession);
 
@@ -165,10 +171,10 @@ export function deriveLocalAiDashboard({
     activeModelCount,
     activeModels,
     sessions: {
-      totalOpencodeSessions: opencodeSessions.length,
-      activeOpencodeSessions: activeOpencode.length,
-      activeOpenbotTasks: activeOpenbot.length,
-      activeItems: [...activeOpencode, ...activeOpenbot],
+      totalOpencodeSessions: sessionsAvailable ? opencodeSessions.length : undefined,
+      activeOpencodeSessions: sessionsAvailable ? activeOpencode.length : undefined,
+      activeOpenbotTasks: bridgeAvailable ? activeOpenbot.length : undefined,
+      activeItems: [...(sessionsAvailable ? activeOpencode : []), ...(bridgeAvailable ? activeOpenbot : [])],
     },
   };
 }
