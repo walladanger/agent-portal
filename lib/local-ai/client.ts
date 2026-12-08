@@ -121,7 +121,7 @@ export class LocalAiGatewayClient {
     this.bearerToken = config.bearerToken.trim();
     this.isOnline = config.isOnline ?? true;
     this.timeoutMs = config.timeoutMs ?? 30_000;
-    this.fetchImpl = config.fetchImpl ?? fetch;
+    this.fetchImpl = config.fetchImpl ?? globalThis.fetch.bind(globalThis);
     this.makeIdempotencyKey = config.generateIdempotencyKey ?? defaultIdempotencyKey;
   }
 

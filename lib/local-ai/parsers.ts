@@ -267,6 +267,7 @@ export function parseGatewayStatusResponse(raw: unknown): GatewayStatusSnapshot 
     const provider = normalizeProviderId(item.provider);
     const modelId = asString(item.modelId ?? item.model_id).trim();
     if (!agentId || !provider || !modelId) return [];
+    const gpu = asOptionalNumber(item.gpu);
     return [
       {
         agentId,
@@ -274,7 +275,9 @@ export function parseGatewayStatusResponse(raw: unknown): GatewayStatusSnapshot 
         provider,
         modelId,
         contextLength: asOptionalNumber(item.contextLength ?? item.context_length),
-        gpuPlacement: parsePlacement(item.gpuPlacement ?? item.gpu_placement),
+        gpuPlacement: Number.isInteger(gpu) && gpu !== undefined && gpu >= 0
+          ? { mode: 'single', gpuIndices: [gpu] }
+          : parsePlacement(item.gpuPlacement ?? item.gpu_placement),
         updatedAt: asString(item.updatedAt ?? item.updated_at) || undefined,
       },
     ];
@@ -292,6 +295,7 @@ export function parseGatewayStatusResponse(raw: unknown): GatewayStatusSnapshot 
     ),
     activeModelCount: asNumber(record.activeModelCount ?? record.active_model_count, 0),
     activeAgentSessionCount: asNumber(record.activeAgentSessionCount ?? record.active_agent_session_count, 0),
+    assignmentsSupported: Array.isArray(record.assignments),
     assignments,
     checkedAt: asString(record.checkedAt ?? record.checked_at, new Date().toISOString()),
   };

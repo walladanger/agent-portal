@@ -15,6 +15,48 @@ describe('local AI gateway safety', () => {
     expect(parseGatewayStatusResponse({}).scopes).toEqual([]);
     expect(parseProvidersResponse({})[0].capabilities.load).toBe(false);
   });
+  it('recognizes the gateway assignment contract and preserves the selected GPU', () => {
+    expect(parseGatewayStatusResponse({}).assignmentsSupported).toBe(false);
+    expect(parseGatewayStatusResponse({ assignments: [] }).assignmentsSupported).toBe(true);
+    const status = parseGatewayStatusResponse({
+      assignments: [{ agentId: 'worker', provider: 'lmstudio', modelId: 'qwen', gpu: 0 }],
+    });
+    expect(status.assignments).toMatchObject([
+      { agentId: 'worker', provider: 'lm_studio', modelId: 'qwen', gpuPlacement: { mode: 'single', gpuIndices: [0] } },
+    ]);
+  });
+
+  it('posts a confirmed, idempotent assignment and preserves the gateway VRAM error', async () => {
+    const fetchImpl = vi.fn(async (_url: string | URL | Request, _init?: RequestInit) =>
+      Response.json({ error: { code: 'vram_oversubscription', message: 'Insufficient VRAM' } }, { status: 409 }),
+    );
+    const client = new LocalAiGatewayClient({
+      baseUrl: 'https://example.com', bearerToken: 'test', isOnline: true, fetchImpl,
+    });
+    await expect(client.assignAgentModel('worker 1', {
+      provider: 'ollama', modelId: 'qwen', confirmed: true, gpuPlacement: { mode: 'auto', gpuIndices: [] },
+    }, 'assignment-key')).rejects.toMatchObject({ code: 'conflict' });
+    const [url, init] = fetchImpl.mock.calls[0];
+    expect(String(url)).toBe('https://example.com/v1/local-ai/agents/worker%201/model');
+    expect(init?.headers).toMatchObject({ 'Idempotency-Key': 'assignment-key' });
+    expect(JSON.parse(String(init?.body))).toMatchObject({ provider: 'ollama', modelId: 'qwen', confirmed: true });
+  });
+
+  it('calls the default fetch with the platform global as its receiver', async () => {
+    const fetchMock = vi.fn(function (this: unknown) {
+      expect(this).toBe(globalThis);
+      return Promise.resolve(Response.json({ scopes: ['local_ai:read'] }));
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    try {
+      const client = new LocalAiGatewayClient({ baseUrl: 'https://example.com', bearerToken: 'test' });
+      await expect(client.getStatus()).resolves.toMatchObject({ scopes: ['local_ai:read'] });
+      expect(fetchMock).toHaveBeenCalledOnce();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('maps auth, revoked and conflict errors', () => {
     expect(mapHttpStatusToErrorCode(401)).toBe('unauthorized');
     expect(mapHttpStatusToErrorCode(403)).toBe('forbidden_scope');

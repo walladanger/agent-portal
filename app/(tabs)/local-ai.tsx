@@ -116,6 +116,12 @@ export default function LocalAiScreen() {
             mutationsEnabled={mutationsEnabled}
             busy={manager.isMutating}
             palette={palette}
+            assignments={manager.bundle.status.assignments.filter((assignment) => assignment.provider === provider.id)}
+            onAssignModel={manager.bundle.status.assignmentsSupported
+              ? (agentId, provider, modelId) => runConfirmed(() => manager.assignAgentModel(agentId, {
+                provider, modelId, confirmed: true, gpuPlacement: { mode: 'auto', gpuIndices: [] },
+              }))
+              : undefined}
             onLoadModel={(prov, modelId, _contextLength, _gpuPlacement, confirmed) => {
               runConfirmed(() => manager.loadModel(prov, { modelId, confirmed }));
             }}
