@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type PropsWithChildren } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type PropsWithChildren } from 'react';
 import { AppState, type AppStateStatus } from 'react-native';
 
 import { getConnectionScope } from '@/lib/connection-scope';
@@ -19,6 +19,7 @@ import {
 import { deriveLocalAiDashboard, initialConnectionReadings, type LocalAiDashboardViewModel } from '@/providers/local-ai-dashboard';
 import {
   createInitialLifecycleState,
+  createPollGate,
   evaluateStaleness,
   isCurrentLiveSnapshot,
   hasCurrentScope,
@@ -96,8 +97,7 @@ export function LocalAiProvider({ children }: PropsWithChildren) {
   const endpointSecurity = useMemo(() => inspectGatewayEndpoint(resolvedRoute.url), [resolvedRoute.url]);
   const mutationInFlightRef = useRef(createActionGate());
   const connectionKey = `${scope}|${effectiveToken}`;
-  const pollOwner = useMemo(() => ({ connectionKey }), [connectionKey]);
-  const inFlightPollRef = useRef<typeof pollOwner | undefined>(undefined);
+  const [pollGate] = useState(createPollGate);
   const [stateKey, setStateKey] = useState(connectionKey);
   if (stateKey !== connectionKey) {
     const initial = initialConnectionReadings(isPaired);
@@ -108,7 +108,10 @@ export function LocalAiProvider({ children }: PropsWithChildren) {
     setIsRefreshing(false);
   }
   const connectionKeyRef = useRef(connectionKey);
-  useEffect(() => { connectionKeyRef.current = connectionKey; }, [connectionKey]);
+  useLayoutEffect(() => {
+    connectionKeyRef.current = connectionKey;
+    return () => pollGate.invalidate();
+  }, [connectionKey, pollGate]);
 
   useEffect(() => {
     let cancelled = false;
@@ -154,8 +157,9 @@ export function LocalAiProvider({ children }: PropsWithChildren) {
       setLifecycle(createInitialLifecycleState(false));
       return;
     }
-    if (inFlightPollRef.current === pollOwner) return;
-    inFlightPollRef.current = pollOwner;
+    if (connectionKeyRef.current !== connectionKey) return;
+    const ticket = pollGate.begin();
+    if (!ticket) return;
     setIsRefreshing(true);
     try {
       const client = new LocalAiGatewayClient({
@@ -164,24 +168,24 @@ export function LocalAiProvider({ children }: PropsWithChildren) {
         isOnline: true,
       });
       const snapshot = await fetchLocalAiSnapshotBundle(client);
-      if (connectionKeyRef.current !== connectionKey || inFlightPollRef.current !== pollOwner) return;
+      if (!pollGate.owns(ticket)) return;
       setBundle(snapshot);
       setSnapshotKey(connectionKey);
       setLifecycle((prev) => reducePollSuccess(prev, Date.now()));
     } catch (err) {
-      if (connectionKeyRef.current !== connectionKey || inFlightPollRef.current !== pollOwner) return;
+      if (!pollGate.owns(ticket)) return;
       const gatewayErr =
         err instanceof LocalAiGatewayError
           ? err
           : new LocalAiGatewayError('offline', redactSecretsInText(err instanceof Error ? err.message : 'Refresh failed'));
       setLifecycle((prev) => reducePollFailure(prev, gatewayErr.code, gatewayErr.message, Date.now()));
     } finally {
-      if (inFlightPollRef.current === pollOwner) {
-        inFlightPollRef.current = undefined;
+      if (pollGate.owns(ticket)) {
+        pollGate.release(ticket);
         setIsRefreshing(false);
       }
     }
-  }, [connectionKey, effectiveToken, isPaired, pollOwner, resolvedRoute.url]);
+  }, [connectionKey, effectiveToken, isPaired, pollGate, resolvedRoute.url]);
 
   // Bounded polling & reconnect loop only while the Local AI surface is mounted/active.
   // Closing the app or leaving the screen stops polling while host inference stays running.

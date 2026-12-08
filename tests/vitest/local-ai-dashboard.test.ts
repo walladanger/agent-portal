@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { deriveLocalAiDashboard, initialConnectionReadings } from '@/providers/local-ai-dashboard';
-import { createInitialLifecycleState, reducePollFailure, type LocalAiLifecycleState } from '@/providers/local-ai-lifecycle';
+import { createInitialLifecycleState, createPollGate, reducePollFailure, type LocalAiLifecycleState } from '@/providers/local-ai-lifecycle';
 import { buildUnpairedFixtureBundle, type LocalAiBundleSnapshot } from '@/providers/services/local-ai-fixtures';
 
 function makeLiveBundle(overrides: Partial<LocalAiBundleSnapshot> = {}): LocalAiBundleSnapshot {
@@ -129,6 +129,20 @@ describe('deriveLocalAiDashboard', () => {
     expect(vm.activeModelCount).toBe(0);
     expect(vm.activeModels).toEqual([]);
     expect(vm.sessions.activeItems).toEqual([]);
+  });
+
+  it('discards a pending read after A to B to A even when no newer poll starts', async () => {
+    const gate = createPollGate();
+    const ticket = gate.begin()!;
+    let finish!: () => void;
+    const read = new Promise<void>((resolve) => { finish = resolve; }).then(() => gate.owns(ticket));
+    gate.invalidate(); // Leave A.
+    gate.invalidate(); // Return to A without starting another read.
+    finish();
+    expect(await read).toBe(false);
+    const next = gate.begin()!;
+    gate.release(ticket);
+    expect(gate.owns(next)).toBe(true);
   });
 
   it.each([
