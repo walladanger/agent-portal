@@ -9,7 +9,8 @@ import type {
 
 export type LocalAiBundleSnapshot = {
   isFixturePreview: boolean;
-  agentDataUnavailable?: boolean;
+  opencodeSessionsUnavailable?: boolean;
+  openbotStatusUnavailable?: boolean;
   status: GatewayStatusSnapshot;
   telemetry?: HostTelemetrySnapshot;
   providers: LocalAiProviderSnapshot[];

@@ -101,10 +101,8 @@ export default function LocalAiScreen() {
         />
 
         <HostTelemetryCard
-          isFixturePreview={manager.bundle.isFixturePreview}
+          dashboard={manager.dashboard}
           telemetry={manager.bundle.telemetry}
-          status={manager.bundle.status}
-          opencodeSessions={manager.bundle.opencodeSessions}
           openbotStatus={manager.bundle.openbotStatus}
           palette={palette}
         />
@@ -136,7 +134,7 @@ export default function LocalAiScreen() {
           />
         ))}
 
-        {manager.bundle.agentDataUnavailable ? (
+        {(manager.bundle.opencodeSessionsUnavailable || manager.bundle.openbotStatusUnavailable) ? (
           <Text style={{ color: palette.warning }}>Agent session or bridge data is unavailable; check the agents:read scope and gateway connection.</Text>
         ) : null}
         <AgentTasksCard
