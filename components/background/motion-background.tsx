@@ -4,6 +4,7 @@ import * as React from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
+import { OrbBackground } from '@/components/background/orb-background';
 import { GradientLayer } from '@/components/background/gradient-layer';
 import { SKIA_BACKGROUNDS, type SkiaKind } from '@/components/background/skia-backgrounds';
 import { MOTION_BACKGROUND_SOURCE } from '@/constants/motion-background';
@@ -76,6 +77,8 @@ export function BackgroundLayer({ settings, width, height, tint = true }: { sett
       {/* Subtle gradient drift stops when the app is backgrounded / screen off and under OS reduce motion. */}
       <GradientFallback settings={animated ? undefined : settings.kind === 'gradient' ? settings : BACKGROUND_DEFAULTS.gradient} animate={settings.kind === 'gradient' && !reducedMotion && appActive} />
       {content}
+      {/* User-picked blend orbs glow over the backdrop; the readability wash still sits on top. */}
+      <OrbBackground width={width} height={height} />
       {tint && tintAlpha ? <View style={[StyleSheet.absoluteFill, { backgroundColor: tintAlpha }]} /> : null}
     </View>
   );

@@ -673,6 +673,11 @@
     }
   },
   "schemes": {
+    "orbTitle": "Blend orbs",
+  "orbHint": "Pick up to three colors. They become morphing glow clouds behind the app and mix only where they overlap.",
+  "orbAdd": "Add orb color",
+  "orbClear": "Clear orbs",
+  "orbSlot": "Orb color {{index}}",
     "title": "Color scheme",
     "hint": "Each scheme uses the same bottom-glow look, matched to its home-screen icon.",
     "summary": "{{value}}",

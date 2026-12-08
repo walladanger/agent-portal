@@ -93,6 +93,8 @@ Every default sits strictly inside its slider range, so each slider moves both w
 
 Still gradients are a separate family (`lib/backgrounds/gradient-presets.ts`): color combinations (incl. a Portal family from the app icon) in the same soft-glow style (deep dark base, mid wash, highlight from a corner or the bottom edge) plus a Highlight control for glow color, position and intensity. They render with two `LinearGradient`s, no Skia. Subtle motion (default on, `motion` / `motionAmount`) slides the oversized glow layer a few percent and crossfades to a pre-rendered hue-shifted copy over a 20-40 s loop with Reanimated on the UI thread (transform + opacity only, no per-frame React render); it stops when the app is backgrounded and under the OS reduce-motion setting.
 
+Blend orbs (`appearance.orbColors`, up to three hex colors picked in Settings > Appearance) render above the still gradient: each color becomes one morphing polar blob (three sine harmonics) drifting on a slow Lissajous path, filled with a radial gradient that fades to a transparent rim and group-blurred like the shader styles. Overlaps mix only where orbs cross (alpha overdraw) while separate regions stay pure. The layer is native-only (`orb-background.native.tsx`; the web stub renders null), freezes under OS reduce motion and draws at half resolution.
+
 Every style exposes the same sliders (`UNIFIED_PARAMS` in `lib/backgrounds/params.ts`): speed, intensity,
 scale, blur, opacity, particle density, chaos, edge & impact glow and invert (-1..1: positive inverts
 brightness, negative flips hues around grey). `PARAM_SUPPORT` lists which ones a style uses; the UI labels the

@@ -673,6 +673,11 @@
     }
   },
   "schemes": {
+    "orbTitle": "Mix-Orbs",
+  "orbHint": "Wähle bis zu drei Farben. Sie werden zu formverändernden Leuchtwolken hinter der App und mischen sich nur, wo sie sich überlappen.",
+  "orbAdd": "Orb-Farbe hinzufügen",
+  "orbClear": "Orbs löschen",
+  "orbSlot": "Orb-Farbe {{index}}",
     "title": "Farbschema",
     "hint": "Jedes Schema hat denselben Glanz von unten, abgestimmt auf sein Startbildschirm-Symbol.",
     "summary": "{{value}}",

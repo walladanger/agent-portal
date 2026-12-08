@@ -18,6 +18,7 @@ export function BackgroundSection({ palette }: { palette: Palette }) {
   const bg = useBackground();
   const { appearance, settings, selectScheme, updateAppearance } = bg;
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [orbIndex, setOrbIndex] = useState<number | null>(null);
   const customActive = appearance.schemeId === 'custom';
   const customPalette = paletteFromHighlight(appearance.customColor);
 
@@ -83,6 +84,53 @@ export function BackgroundSection({ palette }: { palette: Palette }) {
         />
       ) : null}
       <Text variant="bodySmall" style={{ color: palette.muted }}>{t('settings:schemes.customHint')}</Text>
+      <Text variant="labelLarge" style={{ color: palette.text }}>{t('settings:schemes.orbTitle')}</Text>
+      <Text variant="bodySmall" style={{ color: palette.muted }}>{t('settings:schemes.orbHint')}</Text>
+      <View style={styles.orbRow} testID="appearance-orbs">
+        {appearance.orbColors.map((hex, index) => (
+          <Pressable
+            key={index}
+            accessibilityRole="button"
+            accessibilityLabel={t('settings:schemes.orbSlot', { index: index + 1 })}
+            testID={`appearance-orb-${index}`}
+            onPress={() => setOrbIndex(index)}
+            style={[styles.orb, { backgroundColor: hex, borderColor: palette.border }]}
+          />
+        ))}
+        {appearance.orbColors.length < 3 ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('settings:schemes.orbAdd')}
+            testID="appearance-orb-add"
+            onPress={() => setOrbIndex(appearance.orbColors.length)}
+            style={[styles.orb, { borderColor: palette.border }]}>
+            <Text style={{ color: palette.muted, fontSize: 20, lineHeight: 24 }}>+</Text>
+          </Pressable>
+        ) : null}
+        {appearance.orbColors.length > 0 ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('settings:schemes.orbClear')}
+            testID="appearance-orb-clear"
+            onPress={() => { setOrbIndex(null); updateAppearance({ orbColors: [] }); }}
+            style={[styles.orbClear, { borderColor: palette.border }]}>
+            <Text style={{ color: palette.muted }}>{t('settings:schemes.orbClear')}</Text>
+          </Pressable>
+        ) : null}
+      </View>
+      {orbIndex != null ? (
+        <ColorPickerModal
+          title={t('settings:schemes.orbTitle')}
+          value={appearance.orbColors[orbIndex] ?? DEFAULT_ORB_COLOR}
+          palette={palette}
+          onChange={(hex) => {
+            const next = [...appearance.orbColors];
+            if (orbIndex < next.length) next[orbIndex] = hex; else next.push(hex);
+            updateAppearance({ orbColors: next });
+          }}
+          onClose={() => setOrbIndex(null)}
+        />
+      ) : null}
       <View testID="appearance-brightness">
         <NumericSlider
           label={t('settings:schemes.brightness')}
@@ -133,6 +181,7 @@ export function ChipRow<T extends string>({ options, value, onChange, palette }:
 
 const PREVIEW_W = 240;
 const PREVIEW_H = 130;
+const DEFAULT_ORB_COLOR = '#6d5cff';
 
 const styles = StyleSheet.create({
   section: { gap: 12, paddingBottom: 8 },
@@ -143,4 +192,7 @@ const styles = StyleSheet.create({
   schemeLabel: { color: '#ececec', fontSize: 13, fontWeight: '600', textShadowColor: 'rgba(0,0,0,0.65)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { borderRadius: 999, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 7 },
+  orbRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10 },
+  orb: { width: 44, height: 44, borderRadius: 22, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  orbClear: { borderRadius: 999, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 8 },
 });

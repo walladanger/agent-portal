@@ -673,6 +673,11 @@
     }
   },
   "schemes": {
+    "orbTitle": "Orbes misturadas",
+  "orbHint": "Escolha até três cores. Viram nuvens de luz que mudam de forma atrás do app e se misturam só onde se sobrepõem.",
+  "orbAdd": "Adicionar cor de orbe",
+  "orbClear": "Limpar orbes",
+  "orbSlot": "Cor de orbe {{index}}",
     "title": "Esquema de cores",
     "hint": "Cada esquema usa o mesmo brilho na base, combinado com o seu ícone.",
     "summary": "{{value}}",

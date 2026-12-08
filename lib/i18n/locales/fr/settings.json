@@ -673,6 +673,11 @@
     }
   },
   "schemes": {
+    "orbTitle": "Orbes mélangées",
+  "orbHint": "Choisissez jusqu'à trois couleurs. Elles deviennent des nuages lumineux changeants derrière l'app et ne se mélangent que là où elles se chevauchent.",
+  "orbAdd": "Ajouter une couleur d'orbe",
+  "orbClear": "Effacer les orbes",
+  "orbSlot": "Couleur d'orbe {{index}}",
     "title": "Thème de couleur",
     "hint": "Chaque thème utilise le même halo en bas de l’écran, assorti à son icône.",
     "summary": "{{value}}",

@@ -15,6 +15,7 @@ import { DEFAULT_TEXT_EFFECTS, normalizeTextEffects, type TextEffects } from './
 export { ICON_PACKS, type IconPack };
 
 const isIconPack = (v: unknown): v is IconPack => typeof v === 'string' && (ICON_PACKS as readonly string[]).includes(v);
+const isHexColor = (v: unknown): v is string => typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v);
 
 export type AppearanceSettings = {
   schemeId: SchemeId;
@@ -35,6 +36,8 @@ export type AppearanceSettings = {
   textScale: number;
   iconPack: IconPack;
   text: TextEffects;
+  /** Up to three user colors rendered as morphing glow orbs behind the app; empty = scheme gradient only. */
+  orbColors: string[];
 };
 
 export const DEFAULT_APPEARANCE: AppearanceSettings = {
@@ -49,6 +52,7 @@ export const DEFAULT_APPEARANCE: AppearanceSettings = {
   textScale: 1,
   iconPack: 'material',
   text: DEFAULT_TEXT_EFFECTS,
+  orbColors: [],
 };
 
 export type AppearanceSource = Partial<AppearanceSettings> & {
@@ -82,6 +86,7 @@ export function normalizeAppearance(input: unknown, background?: { colorA?: unkn
     textScale: Math.round(scale * 100) / 100,
     iconPack: isIconPack(raw.iconPack) ? raw.iconPack : 'material',
     text: normalizeTextEffects(raw.text),
+    orbColors: Array.isArray(raw.orbColors) ? raw.orbColors.filter((c): c is string => isHexColor(c)).slice(0, 3) : [],
   };
 }
 
