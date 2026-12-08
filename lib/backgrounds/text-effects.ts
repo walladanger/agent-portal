@@ -94,7 +94,7 @@ export function resolveTextEffects(fx: TextEffects, theme: { text: string; surfa
   return {
     color,
     headingColor: mixHex(color, theme.accent, g),
-    strongColor: mixHex(color, theme.accent, g * 0.7),
+    strongColor: mixHex(color, theme.accent, 1),
     colorAt: (t) => mixHex(color, theme.accent, g * Math.min(1, Math.max(0, t))),
     filter,
   };
