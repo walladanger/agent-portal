@@ -65,6 +65,8 @@
     "loadEarlierAction": "Frühere Nachrichten laden"
   },
   "cards": {
+    "jumpToMessageStart": "Zum Anfang der Nachricht",
+    "jumpToMessageEnd": "Zum Ende der Nachricht",
     "respondToContinue": "Freigabe erforderlich",
     "waitingForAnswer": "OpenCode wartet auf deine Antwort, bevor es fortfahren kann.",
     "couldNotSubmitAnswer": "Antwort konnte nicht gesendet werden.",

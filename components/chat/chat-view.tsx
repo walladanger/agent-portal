@@ -7,6 +7,7 @@ import { Button, Card, FAB, Snackbar, Text } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useConnection, useProjects, useUpdates } from '@/providers/opencode-contexts';
+import { BlurRamp } from '@/components/ui/blur-ramp';
 import { ChatComposer } from '@/components/chat/chat-composer';
 import { PendingPrompts } from '@/components/chat/pending-prompts';
 import { RevertNotice } from '@/components/chat/revert-notice';
@@ -145,6 +146,9 @@ export function ChatView() {
             slim={header.slim}
             transcriptFontSize={normalizeTranscriptFontSize(composer.chatPreferences.transcriptFontSize)}
           />
+          {/* Progressive blur where the transcript meets the header and composer. */}
+          <BlurRamp edge="top" testID="chat-blur-ramp-top" />
+          <BlurRamp edge="bottom" testID="chat-blur-ramp-bottom" />
           <ChangesOverlay
             changesVisible={content.changesVisible && !content.awaitingUserInput}
             connection={header.connection}

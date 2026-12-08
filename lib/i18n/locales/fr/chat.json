@@ -65,6 +65,8 @@
     "loadEarlierAction": "Charger les messages précédents"
   },
   "cards": {
+    "jumpToMessageStart": "Aller au début du message",
+    "jumpToMessageEnd": "Aller à la fin du message",
     "respondToContinue": "Autorisation nécessaire",
     "waitingForAnswer": "OpenCode attend ta réponse avant de pouvoir continuer.",
     "couldNotSubmitAnswer": "Impossible d'envoyer la réponse.",

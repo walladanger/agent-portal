@@ -65,6 +65,8 @@
     "loadEarlierAction": "Cargar mensajes anteriores"
   },
   "cards": {
+    "jumpToMessageStart": "Ir al inicio del mensaje",
+    "jumpToMessageEnd": "Ir al final del mensaje",
     "respondToContinue": "Se necesita aprobación",
     "waitingForAnswer": "OpenCode está esperando tu respuesta antes de poder continuar.",
     "couldNotSubmitAnswer": "No se pudo enviar la respuesta.",

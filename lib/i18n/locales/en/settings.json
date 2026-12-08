@@ -100,6 +100,7 @@
     "apiKey": "API key",
     "pasteApiKey": "Paste your API key",
     "chooseModels": "Choose which configured models appear in chat. The last model you pick in chat stays selected for new chats.",
+"modelsTitle": "Models",
     "configuredProviders": "Configured providers",
     "addProvider": "Add provider",
     "connectFirst": "Connect first to load providers.",

@@ -65,6 +65,8 @@
     "loadEarlierAction": "以前のメッセージを読み込む"
   },
   "cards": {
+    "jumpToMessageStart": "メッセージの先頭へ",
+    "jumpToMessageEnd": "メッセージの末尾へ",
     "respondToContinue": "承認が必要",
     "waitingForAnswer": "OpenCode は続行する前にあなたの回答を待っています。",
     "couldNotSubmitAnswer": "回答を送信できませんでした。",

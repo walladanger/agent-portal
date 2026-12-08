@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text as NativeText, View } from 'react-native';
 import { Checkbox, Chip, HelperText, List, Text } from 'react-native-paper';
 
+import { CollapsiblePanel } from '@/components/settings/appearance/collapsible-panel';
 import { NativeSelect } from '@/components/ui/native-select';
 import { renderProviderIcon } from '@/components/ui/provider-icon';
 import { Fonts } from '@/constants/theme';
@@ -52,57 +53,70 @@ export function AiDefaultsSection({
     }))
     .filter((entry) => entry.models.length > 0);
   const addableProviders = getAddableProviders(availableProviders, providerAuthMethodsById, contract);
+  const accountGroups = configuredProviders.filter((provider) => provider.accounts && provider.accounts.length > 0);
 
   return (
     <View style={styles.section}>
-        <Text variant="bodyMedium" style={{ color: palette.muted }}>
-          {t('settings:providers.chooseModels')}
-        </Text>
-        <View style={styles.providerHeader}>
-          <Text variant="labelLarge" style={{ color: palette.text }}>{t('settings:providers.configuredProviders')}</Text>
-          {addableProviders.length > 0 ? (
-            <NativeSelect
-              searchable
-              onValueChange={onStartProviderConfiguration}
-              options={addableProviders.map((provider) => ({
-                label: getProviderCopy(provider.id, provider.label, t).label,
-                description: provider.configured ? t('settings:providers.addAnotherAccount') : undefined,
-                leadingIcon: (props) => renderProviderIcon(provider.id, props.size, props.color),
-                value: provider.id,
-              }))}
-              title={t('settings:providers.addProvider')}
-              renderTrigger={({ disabled, open, openState }) => (
-                <Pressable
-                  accessibilityRole="button"
-                  disabled={disabled}
-                  onPress={open}
-                  testID="settings-add-provider-button"
-                  style={({ pressed }) => [
-                    styles.inlineSelectButton,
-                    {
-                      backgroundColor: palette.surface,
-                      borderColor: openState ? palette.tint : palette.border,
-                      opacity: disabled ? 0.45 : pressed ? 0.82 : 1,
-                    },
-                  ]}>
-                  <NativeText style={[styles.inlineSelectButtonLabel, { color: palette.text }]}>{t('settings:providers.addProvider')}</NativeText>
-                </Pressable>
-              )}
-            />
-          ) : null}
-        </View>
+        <CollapsiblePanel
+          title={t('settings:providers.configuredProviders')}
+          palette={palette}
+          defaultOpen
+          testID="ai-providers-configured">
+          <View style={styles.providerHeader}>
+            <Text variant="bodyMedium" style={{ color: palette.muted }}>
+              {t('settings:providers.chooseModels')}
+            </Text>
+            {addableProviders.length > 0 ? (
+              <NativeSelect
+                searchable
+                onValueChange={onStartProviderConfiguration}
+                options={addableProviders.map((provider) => ({
+                  label: getProviderCopy(provider.id, provider.label, t).label,
+                  description: provider.configured ? t('settings:providers.addAnotherAccount') : undefined,
+                  leadingIcon: (props) => renderProviderIcon(provider.id, props.size, props.color),
+                  value: provider.id,
+                }))}
+                title={t('settings:providers.addProvider')}
+                renderTrigger={({ disabled, open, openState }) => (
+                  <Pressable
+                    accessibilityRole="button"
+                    disabled={disabled}
+                    onPress={open}
+                    testID="settings-add-provider-button"
+                    style={({ pressed }) => [
+                      styles.inlineSelectButton,
+                      {
+                        backgroundColor: palette.surface,
+                        borderColor: openState ? palette.tint : palette.border,
+                        opacity: disabled ? 0.45 : pressed ? 0.82 : 1,
+                      },
+                    ]}>
+                    <NativeText style={[styles.inlineSelectButtonLabel, { color: palette.text }]}>{t('settings:providers.addProvider')}</NativeText>
+                  </Pressable>
+                )}
+              />
+            ) : null}
+          </View>
 
-        <View style={styles.chipWrap}>
-          {configuredProviders.map((provider) => (
-            <Chip key={provider.id} icon={({ size, color }) => renderProviderIcon(provider.id, size, color)} compact onPress={() => onStartProviderConfiguration(provider.id)} closeIconAccessibilityLabel={t('settings:providers.removeCredentials', { provider: getProviderCopy(provider.id, provider.label, t).label })} onClose={() => onRemoveProvider(provider.id)}>
-              {getProviderCopy(provider.id, provider.label, t).label}
-            </Chip>
-          ))}
-        </View>
-        {configuredProviders.some((provider) => provider.accounts && provider.accounts.length > 0) ? (
-          <View style={styles.accountsGroup}>
-            <Text variant="labelLarge" style={{ color: palette.text }}>{t('settings:providers.accounts')}</Text>
-            {configuredProviders.filter((provider) => provider.accounts && provider.accounts.length > 0).map((provider) => (
+          <View style={styles.chipWrap}>
+            {configuredProviders.map((provider) => (
+              <Chip key={provider.id} icon={({ size, color }) => renderProviderIcon(provider.id, size, color)} compact onPress={() => onStartProviderConfiguration(provider.id)} closeIconAccessibilityLabel={t('settings:providers.removeCredentials', { provider: getProviderCopy(provider.id, provider.label, t).label })} onClose={() => onRemoveProvider(provider.id)}>
+                {getProviderCopy(provider.id, provider.label, t).label}
+              </Chip>
+            ))}
+          </View>
+          {availableProviders.length === 0 ? <HelperText type="info">{t('settings:providers.connectFirst')}</HelperText> : null}
+          {availableProviders.length > 0 && configuredProviders.length === 0 ? (
+            <HelperText type="info">{t('settings:providers.configureAtLeastOne')}</HelperText>
+          ) : null}
+        </CollapsiblePanel>
+
+        {accountGroups.length > 0 ? (
+          <CollapsiblePanel
+            title={t('settings:providers.accounts')}
+            palette={palette}
+            testID="ai-providers-accounts">
+            {accountGroups.map((provider) => (
               <View key={provider.id} style={styles.accountProviderGroup}>
                 <Text variant="bodySmall" style={{ color: palette.muted }}>{getProviderCopy(provider.id, provider.label, t).label}</Text>
                 <View style={styles.chipWrap}>
@@ -122,13 +136,14 @@ export function AiDefaultsSection({
                 </View>
               </View>
             ))}
-          </View>
+          </CollapsiblePanel>
         ) : null}
-        {availableProviders.length === 0 ? <HelperText type="info">{t('settings:providers.connectFirst')}</HelperText> : null}
-        {availableProviders.length > 0 && configuredProviders.length === 0 ? (
-          <HelperText type="info">{t('settings:providers.configureAtLeastOne')}</HelperText>
-        ) : null}
-        <List.Section style={styles.modelListSection}>
+
+        <CollapsiblePanel
+          title={t('settings:providers.modelsTitle')}
+          palette={palette}
+          defaultOpen
+          testID="ai-providers-models">
           <List.AccordionGroup expandedId={expandedProviderId} onAccordionPress={(id) => onExpandedProviderChange(expandedProviderId === String(id) ? undefined : String(id))}>
             {configuredProviderModels.map(({ provider, models }) => {
               const selectedCount = models.filter((model) => enabledModelIds.has(model.id)).length;
@@ -167,8 +182,8 @@ export function AiDefaultsSection({
               );
             })}
           </List.AccordionGroup>
-        </List.Section>
-        {configuredModels.length === 0 ? <HelperText type="info">{t('settings:providers.noModels')}</HelperText> : null}
+          {configuredModels.length === 0 ? <HelperText type="info">{t('settings:providers.noModels')}</HelperText> : null}
+        </CollapsiblePanel>
     </View>
   );
 }

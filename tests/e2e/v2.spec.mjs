@@ -37,7 +37,7 @@ test('connects to an OpenCode 2 server and completes a prompt', async ({ page, r
     // adapter and measure the latest model call instead of "Unavailable".
     // Fake V2 usage: 1200 in + 800 cache read + 100 cache write + 240 out.
     await openChatOptions(page);
-    await page.getByLabel('Show session usage details').click();
+    await page.getByTestId('chat-options-sheet').getByLabel('Show session usage details').click();
     const usageSheet = page.getByTestId('session-usage-overlay-sheet');
     await expect(usageSheet).toBeVisible();
     expect((await usageSheet.boundingBox()).height).toBeLessThan(500);
@@ -130,6 +130,7 @@ test('OpenCode 2 lists provider accounts and switches the active one', async ({ 
     await ensureAiSection(page);
 
     await expect(page.getByText('Accounts', { exact: true })).toBeVisible();
+    await page.getByTestId('ai-providers-accounts-toggle').click();
     const work = page.getByRole('button', { name: 'Work', exact: true });
     const personal = page.getByRole('button', { name: 'Personal', exact: true });
     await expect(work).toBeVisible();

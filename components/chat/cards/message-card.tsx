@@ -1,8 +1,8 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Keyboard, StyleSheet, View } from 'react-native';
+import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
 import { Chip, IconButton, Surface, Text } from 'react-native-paper';
 
 import { AttachmentStrip } from '@/components/chat/attachment-strip';
@@ -19,6 +19,7 @@ type TranscriptMessageProps = {
   flat?: boolean;
   fontSize: number;
   onCopy: () => void;
+  onJumpToMessage?: (messageId: string, edge: 'top' | 'bottom') => void;
   onReviewChanges?: (messageId: string) => void;
   onFork?: () => void;
   onRevert?: () => void;
@@ -34,6 +35,7 @@ function TranscriptMessageImpl({
   flat = false,
   fontSize,
   onCopy,
+  onJumpToMessage,
   onReviewChanges,
   onFork,
   onRevert,
@@ -44,6 +46,7 @@ function TranscriptMessageImpl({
   const { t } = useTranslation();
   const colorScheme = useColorScheme() ?? 'light';
   const palette = Colors[colorScheme];
+  const [tall, setTall] = useState(false);
   const isUser = entry.role === 'user';
   const attachments = entry.details.filter((detail) => detail.kind === 'file').map((detail) => ({ uri: detail.uri || '', mime: detail.mime, filename: detail.filename || detail.label }));
   const summaryDetails = entry.details.filter((detail) => detail.kind === 'patch' || detail.kind === 'file' || detail.kind === 'retry');
@@ -59,6 +62,10 @@ function TranscriptMessageImpl({
       <View onTouchEnd={Keyboard.dismiss} style={styles.messageTouchable}>
         <Surface
           testID={`transcript-message-${entry.id}`}
+          onLayout={(event) => {
+            const next = event.nativeEvent.layout.height > 360;
+            setTall((current) => (current === next ? current : next));
+          }}
           style={[
             styles.messageBubble,
             flat ? styles.messageFlat : isUser ? styles.messageBubbleUser : styles.messageBubbleAssistant,
@@ -79,6 +86,28 @@ function TranscriptMessageImpl({
           <View style={[styles.messageMeta, slim && { gap: 8 }]}>
             <Text variant="labelMedium" style={{ color: metaColor }}>{isUser ? t('chat:cards.you') : t('chat:cards.opencode')}</Text>
             <View style={styles.messageMetaRight}>
+              {tall && onJumpToMessage ? (
+                <>
+                  <Pressable
+                    testID={`transcript-jump-start-${entry.id}`}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('chat:cards.jumpToMessageStart')}
+                    hitSlop={6}
+                    onPress={() => onJumpToMessage(entry.id, 'top')}
+                    style={({ pressed }) => [styles.jumpButton, { borderColor: metaColor, opacity: pressed ? 0.6 : 1 }]}>
+                    <MaterialCommunityIcons name="chevron-double-up" size={15} color={metaColor} />
+                  </Pressable>
+                  <Pressable
+                    testID={`transcript-jump-end-${entry.id}`}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('chat:cards.jumpToMessageEnd')}
+                    hitSlop={6}
+                    onPress={() => onJumpToMessage(entry.id, 'bottom')}
+                    style={({ pressed }) => [styles.jumpButton, { borderColor: metaColor, opacity: pressed ? 0.6 : 1 }]}>
+                    <MaterialCommunityIcons name="chevron-double-down" size={15} color={metaColor} />
+                  </Pressable>
+                </>
+              ) : null}
               <IconButton
                 accessibilityLabel={t('common:actions.copy')}
                 icon="content-copy"
@@ -149,7 +178,8 @@ function areTranscriptMessagePropsEqual(prev: TranscriptMessageProps, next: Tran
     prev.copied === next.copied &&
     prev.speaking === next.speaking &&
     prev.canSpeak === next.canSpeak &&
-    prev.onReviewChanges === next.onReviewChanges
+    prev.onReviewChanges === next.onReviewChanges &&
+    prev.onJumpToMessage === next.onJumpToMessage
   );
 }
 
@@ -187,6 +217,7 @@ const styles = StyleSheet.create({
   messageMeta: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
   messageMetaRight: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   messageActionButton: { margin: 0 },
+  jumpButton: { width: 26, height: 26, borderRadius: 13, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
   copiedPill: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 4 },
   summaryRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   summaryChip: { alignSelf: 'flex-start' },

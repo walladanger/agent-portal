@@ -53,6 +53,23 @@ export const overlay: ThemeOverlay = {
   gradient: ['#1a0e0a', '#5c2c19', '#ff7a45'],
 };
 
+/**
+ * Neutral slate surfaces for expanding tool panels. These stay slate whatever
+ * color scheme the user picked, so tool menus read as a separate layer.
+ */
+export const toolPanel = {
+  surface: 'rgba(30, 41, 59, 0.9)',
+  surfaceRaised: 'rgba(30, 41, 59, 0.97)',
+  surfaceAlt: 'rgba(51, 65, 85, 0.55)',
+  border: 'rgba(148, 163, 184, 0.18)',
+  borderStrong: 'rgba(148, 163, 184, 0.34)',
+  text: '#e2e8f0',
+  muted: '#94a3b8',
+  icon: '#cbd5e1',
+  scrim: 'rgba(15, 23, 42, 0.55)',
+  scrimSolid: 'rgba(15, 23, 42, 0.9)',
+};
+
 /** Chat bubble colors (see lib/backgrounds/bubble-styles.ts). */
 export const bubble: {
   userBg: string; userBorder: string; userBorderWidth: number; userText: string; userGradient: [string, string] | null;
@@ -79,7 +96,7 @@ export const typography: { sans?: string; sansBold?: string; mono?: string; scal
 /** Active icon pack used by components/ui/icon.tsx. */
 export const iconSettings: { pack: 'material' | 'lucide' | 'phosphor' | 'tabler' } = { pack: 'material' };
 
-export const tokens = { palette, glass, bubble, chrome, overlay, radius, spacing, typography, iconSettings };
+export const tokens = { palette, glass, bubble, chrome, overlay, toolPanel, radius, spacing, typography, iconSettings };
 export type Tokens = typeof tokens;
 
 let version = 0;

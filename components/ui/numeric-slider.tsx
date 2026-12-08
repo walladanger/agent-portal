@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
 import { Colors } from '@/constants/theme';
 
@@ -9,6 +9,9 @@ export function NumericSlider({
   label,
   maximum,
   minimum,
+  muted = false,
+  mutedLabel,
+  onToggleMuted,
   onValueChange,
   palette,
   step,
@@ -18,6 +21,12 @@ export function NumericSlider({
   label: string;
   maximum: number;
   minimum: number;
+  /** When true the slider is dimmed and its value contributes nothing downstream. */
+  muted?: boolean;
+  /** Accessible name for the small circle off-switch. */
+  mutedLabel?: string;
+  /** Renders the small circle off-switch left of the label when provided. */
+  onToggleMuted?: () => void;
   onValueChange: (value: number) => void;
   palette: Palette;
   step: number;
@@ -28,12 +37,13 @@ export function NumericSlider({
   const percentage = ((value - minimum) / (maximum - minimum)) * 100;
 
   function setFromPosition(position: number) {
-    if (!width) return;
+    if (muted || !width) return;
     const raw = minimum + Math.max(0, Math.min(1, position / width)) * (maximum - minimum);
     onValueChange(Number((Math.round(raw / step) * step).toFixed(2)));
   }
 
   function adjust(key: string) {
+    if (muted) return false;
     if (key === 'Home') onValueChange(minimum);
     else if (key === 'End') onValueChange(maximum);
     else if (['ArrowRight', 'ArrowUp', 'ArrowLeft', 'ArrowDown'].includes(key)) {
@@ -45,7 +55,20 @@ export function NumericSlider({
   return (
     <View style={styles.numericSlider}>
       <View style={styles.numericSliderHeader}>
-        <Text style={{ color: palette.text }}>{label}</Text>
+        <View style={styles.headerLabelRow}>
+          {onToggleMuted ? (
+            <Pressable
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityState={{ checked: !muted }}
+              accessibilityLabel={mutedLabel ?? label}
+              onPress={onToggleMuted}
+              style={({ pressed }) => [styles.offSwitch, pressed && styles.offSwitchPressed]}>
+              <View style={[styles.offSwitchDot, muted ? { borderColor: palette.muted, backgroundColor: 'transparent' } : { borderColor: palette.tint, backgroundColor: palette.tint }]} />
+            </Pressable>
+          ) : null}
+          <Text style={{ color: palette.text }}>{label}</Text>
+        </View>
         <Text style={{ color: palette.muted }}>{valueLabel}</Text>
       </View>
       <View
@@ -54,6 +77,7 @@ export function NumericSlider({
         {...(Platform.OS === 'web' ? { role: 'slider' as const, onKeyDown: (event: KeyboardEvent) => { if (adjust(event.key)) event.preventDefault(); } } : {})}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
         onAccessibilityAction={(event) => {
+          if (muted) return;
           const action = event.nativeEvent.actionName;
           if (action === 'increment' || action === 'decrement') {
             onValueChange(Math.max(minimum, Math.min(maximum, value + (action === 'increment' ? step : -step))));
@@ -70,7 +94,7 @@ export function NumericSlider({
         onResponderGrant={(event) => setFromPosition(event.nativeEvent.locationX)}
         onResponderMove={(event) => setFromPosition(event.nativeEvent.locationX)}
         onStartShouldSetResponder={() => true}
-        style={styles.sliderTouchTarget}
+        style={[styles.sliderTouchTarget, muted && styles.sliderMuted]}
       >
         <View pointerEvents="none" style={[styles.sliderTrack, { backgroundColor: palette.border }]}>
           <View style={[styles.sliderProgress, { backgroundColor: palette.tint, width: `${percentage}%` }]} />
@@ -84,6 +108,11 @@ export function NumericSlider({
 const styles = StyleSheet.create({
   numericSlider: { gap: 8 },
   numericSliderHeader: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
+  headerLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 },
+  offSwitch: { minHeight: 28, minWidth: 28, alignItems: 'center', justifyContent: 'center' },
+  offSwitchPressed: { opacity: 0.5, transform: [{ scale: 0.9 }] },
+  offSwitchDot: { width: 12, height: 12, borderRadius: 6, borderWidth: 2 },
+  sliderMuted: { opacity: 0.45 },
   sliderTouchTarget: { height: 44, justifyContent: 'center', marginHorizontal: 12 },
   sliderTrack: { borderRadius: 999, height: 6, justifyContent: 'center' },
   sliderProgress: { borderRadius: 999, height: 6 },

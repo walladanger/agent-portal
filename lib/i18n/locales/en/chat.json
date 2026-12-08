@@ -65,6 +65,8 @@
     "loadEarlierAction": "Load earlier messages"
   },
   "cards": {
+    "jumpToMessageStart": "Jump to message start",
+    "jumpToMessageEnd": "Jump to message end",
     "respondToContinue": "Approval needed",
     "waitingForAnswer": "OpenCode is waiting for your answer before it can continue.",
     "couldNotSubmitAnswer": "Could not submit answer.",

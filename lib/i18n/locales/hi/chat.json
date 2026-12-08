@@ -65,6 +65,8 @@
     "loadEarlierAction": "पुराने संदेश लोड करें"
   },
   "cards": {
+    "jumpToMessageStart": "संदेश की शुरुआत पर जाएँ",
+    "jumpToMessageEnd": "संदेश के अंत पर जाएँ",
     "respondToContinue": "अनुमोदन आवश्यक है",
     "waitingForAnswer": "जारी रखने से पहले OpenCode आपके उत्तर की प्रतीक्षा कर रहा है।",
     "couldNotSubmitAnswer": "उत्तर सबमिट नहीं किया जा सका।",

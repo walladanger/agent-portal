@@ -6,9 +6,9 @@ import { Text } from 'react-native-paper';
 import { Icon } from '@/components/ui/icon';
 import type { Palette } from '@/components/settings/sections/setting-rows';
 
-/** A collapsible settings panel with a small info button that reveals a one-line explanation. */
+/** A collapsible settings panel with an optional info button that reveals a one-line explanation. */
 export function CollapsiblePanel({ title, info, palette, children, defaultOpen = false, testID }: {
-  title: string; info: string; palette: Palette; children: ReactNode; defaultOpen?: boolean; testID?: string;
+  title: string; info?: string; palette: Palette; children: ReactNode; defaultOpen?: boolean; testID?: string;
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(defaultOpen);
@@ -20,11 +20,13 @@ export function CollapsiblePanel({ title, info, palette, children, defaultOpen =
           <View style={{ transform: [{ rotate: open ? '90deg' : '0deg' }] }}><Icon name="chevron-right" size={18} color={palette.muted} /></View>
           <Text variant="titleSmall" style={{ color: palette.text }}>{title}</Text>
         </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('settings:appearance.info', { value: title })} hitSlop={10} onPress={() => setShowInfo((v) => !v)} style={styles.info}>
-          <Icon name="help" size={16} color={showInfo ? palette.tint : palette.muted} />
-        </Pressable>
+        {info ? (
+          <Pressable accessibilityRole="button" accessibilityLabel={t('settings:appearance.info', { value: title })} hitSlop={10} onPress={() => setShowInfo((v) => !v)} style={styles.info}>
+            <Icon name="help" size={16} color={showInfo ? palette.tint : palette.muted} />
+          </Pressable>
+        ) : null}
       </View>
-      {showInfo ? <Text variant="bodySmall" style={{ color: palette.muted }}>{info}</Text> : null}
+      {info && showInfo ? <Text variant="bodySmall" style={{ color: palette.muted }}>{info}</Text> : null}
       {open ? <View style={styles.body}>{children}</View> : null}
     </View>
   );

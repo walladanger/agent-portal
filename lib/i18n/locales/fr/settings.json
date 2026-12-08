@@ -100,6 +100,7 @@
     "apiKey": "Clé API",
     "pasteApiKey": "Colle ta clé API",
     "chooseModels": "Choisis les modèles configurés à afficher dans le chat. Le dernier modèle choisi dans le chat reste sélectionné pour les nouveaux chats.",
+"modelsTitle": "Modèles",
     "configuredProviders": "Fournisseurs configurés",
     "addProvider": "Ajouter un fournisseur",
     "connectFirst": "Connecte-toi d'abord pour charger les fournisseurs.",

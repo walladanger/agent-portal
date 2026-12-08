@@ -28,7 +28,7 @@ describe('connection hints', () => {
     expect(theme).toContain('modalBackground: palette.bg');
     for (const file of ['components/ui/overlay-sheet.tsx', 'components/ui/native-select.tsx', 'components/chat/model-picker.tsx']) {
       const source = readFileSync(file, 'utf8');
-      expect(source, file).toContain('backgroundColor: palette.sheet');
+      expect(source, file).toMatch(/backgroundColor: (palette\.sheet|isTools \? palette\.toolPanelRaised : palette\.sheet)/);
       expect(source, file).toContain('palette.scrim');
     }
     const alpha = Number(/scrim: 'rgba\(0, 0, 0, ([\d.]+)\)'/.exec(theme)?.[1]);

@@ -6,6 +6,8 @@
 import { mixHex } from './color-math';
 
 export type ShadowMode = 'black' | 'surface';
+/** Effects that can be switched off with the small circle toggle without losing the stored amount. */
+export type TextEffectMuteKey = 'shadow' | 'outline' | 'glow' | 'gradient' | 'emboss';
 export type TextEffects = {
   /** Text color override; null = the theme's text color. */
   color: string | null;
@@ -20,10 +22,12 @@ export type TextEffects = {
   glow: number;
   gradient: number;
   emboss: number;
+  /** Off switches: a muted effect resolves to 0 even while its stored amount stays. */
+  muted: Record<TextEffectMuteKey, boolean>;
 };
 
 export const OUTLINE_MAX = 3;
-export const DEFAULT_TEXT_EFFECTS: TextEffects = { color: null, shadow: 0, shadowMode: 'black', outlineColor: '#000000', outline: 0, glow: 0, gradient: 0, emboss: 0 };
+export const DEFAULT_TEXT_EFFECTS: TextEffects = { color: null, shadow: 0, shadowMode: 'black', outlineColor: '#000000', outline: 0, glow: 0, gradient: 0, emboss: 0, muted: { shadow: false, outline: false, glow: false, gradient: false, emboss: false } };
 
 const isColor = (v: unknown): v is string => typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v);
 const n01 = (v: unknown, max = 1) => (typeof v === 'number' && Number.isFinite(v) ? Math.round(Math.min(max, Math.max(0, v)) * 100) / 100 : 0);
@@ -39,6 +43,13 @@ export function normalizeTextEffects(input: unknown): TextEffects {
     glow: n01(raw.glow),
     gradient: n01(raw.gradient),
     emboss: n01(raw.emboss),
+    muted: {
+      shadow: raw.muted?.shadow === true,
+      outline: raw.muted?.outline === true,
+      glow: raw.muted?.glow === true,
+      gradient: raw.muted?.gradient === true,
+      emboss: raw.muted?.emboss === true,
+    },
   };
 }
 
@@ -60,20 +71,26 @@ const rgba = (hex: string, a: number) => {
 
 export function resolveTextEffects(fx: TextEffects, theme: { text: string; surface: string; accent: string }): ResolvedText {
   const color = fx.color ?? theme.text;
+  // A muted effect contributes nothing even though its stored amount is kept.
+  const live = (key: TextEffectMuteKey, value: number) => (fx.muted?.[key] ? 0 : value);
+  const outline = live('outline', fx.outline);
+  const emboss = live('emboss', fx.emboss);
+  const shadow = live('shadow', fx.shadow);
+  const glow = live('glow', fx.glow);
+  const g = live('gradient', fx.gradient);
   const filter: DropShadow[] = [];
   const ds = (offsetX: number, offsetY: number, standardDeviation: number, c: string): DropShadow => ({ dropShadow: { offsetX, offsetY, standardDeviation, color: c } });
-  if (fx.outline > 0) {
-    const t = fx.outline;
+  if (outline > 0) {
+    const t = outline;
     filter.push(ds(t, 0, 0, fx.outlineColor), ds(-t, 0, 0, fx.outlineColor), ds(0, t, 0, fx.outlineColor), ds(0, -t, 0, fx.outlineColor));
   }
-  if (fx.emboss > 0) filter.push(ds(-1, -1, 0.3, rgba('#ffffff', 0.55 * fx.emboss)), ds(1, 1, 0.6, rgba('#000000', 0.7 * fx.emboss)));
-  if (fx.shadow > 0) {
+  if (emboss > 0) filter.push(ds(-1, -1, 0.3, rgba('#ffffff', 0.55 * emboss)), ds(1, 1, 0.6, rgba('#000000', 0.7 * emboss)));
+  if (shadow > 0) {
     const base = fx.shadowMode === 'surface' ? mixHex(theme.surface, '#000000', 0.6) : '#000000';
-    const o = 1 + 2.5 * fx.shadow;
-    filter.push(ds(o, o, 1 + 3 * fx.shadow, rgba(base, 0.35 + 0.55 * fx.shadow)));
+    const o = 1 + 2.5 * shadow;
+    filter.push(ds(o, o, 1 + 3 * shadow, rgba(base, 0.35 + 0.55 * shadow)));
   }
-  if (fx.glow > 0) filter.push(ds(0, 0, 2 + 6 * fx.glow, rgba(mixHex(color, theme.accent, 0.5), Math.min(1, 0.3 + 0.7 * fx.glow))));
-  const g = fx.gradient;
+  if (glow > 0) filter.push(ds(0, 0, 2 + 6 * glow, rgba(mixHex(color, theme.accent, 0.5), Math.min(1, 0.3 + 0.7 * glow))));
   return {
     color,
     headingColor: mixHex(color, theme.accent, g),

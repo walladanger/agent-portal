@@ -180,6 +180,16 @@ export function TranscriptList({
     positions?.set(identity, { offset: lastOffsetRef.current, follow: followTailRef.current });
   }, [identity, positions]);
 
+  // Jump to the start or end of one message without leaving the transcript.
+  // viewPosition 0 aligns the row top with the viewport top; 1 aligns the row
+  // bottom with the viewport bottom.
+  const jumpToMessage = useCallback((messageId: string, edge: 'top' | 'bottom') => {
+    const index = transcriptRowsRef.current.findIndex((row) => row.type !== 'details' && row.entry.id === messageId);
+    if (index < 0) return;
+    followTailRef.current = false;
+    void transcriptRef.current?.scrollToIndex({ index, viewPosition: edge === 'top' ? 0 : 1, animated: true });
+  }, []);
+
   const extraData = useMemo(() => ({ copiedMessageId, speakingMessageId, onReviewChanges }), [copiedMessageId, speakingMessageId, onReviewChanges]);
 
   return (
@@ -232,6 +242,7 @@ export function TranscriptList({
               slim={slim}
               onReviewChanges={onReviewChanges}
               onCopy={() => onCopyMessage(entry)}
+              onJumpToMessage={jumpToMessage}
               onFork={entry.role === 'user' ? () => onForkMessage(entry.id) : undefined}
               onRevert={entry.role === 'user' ? () => onRevertMessage(entry.id) : undefined}
               onToggleSpeak={() => onToggleSpeak(entry)}

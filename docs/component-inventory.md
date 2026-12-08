@@ -115,10 +115,11 @@ declared once, at the leaves.
 
 ### Responsibility
 
-- render a rounded text area with a bottom toolbar: attachment, direct approval toggle and agent-mode icon, model/reasoning summary, dictation, and voice/send/stop
+- render a rounded text area with a bottom toolbar: a compact icon rail for the tool panel, direct attachment, model, agent-mode, approvals, usage, dictation, and voice/send/stop
+- the small icons open the shared slate tool panel (`OverlaySheet variant="tools"`); the relevant tile is highlighted for model, mode and usage
 - expose supported Approvals only through a direct toolbar toggle (shield when asking, warning when auto-approving); hide it for unsupported V2 servers
-- open the existing agent selector from a mode icon beside Approvals
-- open the model picker from the selected model/reasoning summary, with a reasoning slider above model search
+- open the existing agent selector from the mode icon in the tool panel
+- open the model picker from the model tile, with a reasoning slider above model search
 - dismiss the keyboard when opening selectors while preserving the parent-owned draft; model picker dismisses on Back/Escape or session/tab changes
 - render optional conversation banner
 - render attachments, voice status, prompt input, and action buttons
@@ -219,9 +220,17 @@ type ChatHeaderProps = {
 ## `components/ui/overlay-sheet.tsx`
 
 - shared overlay presentation for Chats, project selection, progress, diff source selection, session usage, terminal selection, and Settings categories; short overlays fit their content
+- `variant="tools"` renders the expanding tool-panel treatment: a slate surface with slate text and borders, plus a full-screen blurred backdrop that fades with the swipe dismiss. Android uses expo-blur's Dimezis renderer on API 31+; older Android and solid skins fall back to an opaque slate scrim
 - `scrollable={false}` lets embedded virtualized lists own scrolling without a nested ScrollView
 - a full-screen `KeyboardAvoidingView` with `behavior="padding"` contains the sheet; the sheet and its scroll area shrink within the visible space so focused inputs (including the speech locale) stay reachable above the keyboard
 - dismisses on a downward header drag through the shared `useSwipeDismiss` helper, which owns the Pan gesture, threshold set, sheet-height measurement, and backdrop fade; the transparent `Modal` bottom sheets (model picker, select) reuse the same helper
+
+## `components/ui/tile-grid.tsx`
+
+- shared two- or three-column tile grid used by the home menu and the slate tool panel
+- `ToolTile` renders one pressable tile (icon chip, label, optional value/hint or custom content); `TileGrid` lays tiles out with wrap and a wide variant
+- tool tiles default to the slate `toolTileColors`; the home menu passes theme surfaces so its tiles follow the active scheme
+- the text preview in `components/settings/appearance/text-fonts-panel.tsx` has a fixed height so its streaming replies never shift the controls or sliders below it
 
 ## `components/ui/project-picker.tsx`
 
