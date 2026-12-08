@@ -21,3 +21,8 @@ Status: local review stage; not ready to publish. Portal was aligned to gateway 
 
 - Hardening build: `gradlew.bat assembleRelease -PreactNativeArchitectures=arm64-v8a` succeeded with bundled JavaScript; `android/app/build/outputs/apk/release/app-release.apk` is 88,037,617 bytes and `apksigner verify --print-certs` confirms the Android Debug certificate. `adb devices` listed no devices.
 - Hardening browser rerun: `npm run test:e2e:web` passed 109/109 in 7.9 minutes, including the previously intermittent chat-options case. One successful run does not establish that the intermittent failure is fixed.
+## Slice 1 — Dashboard & stale/offline integrity (issue #27)
+
+- Added pure Dashboard derivation in `providers/local-ai-dashboard.ts` exposed via `LocalAiProvider` so `HostTelemetryCard` always reflects connection lifecycle state (`PREVIEW (NO LIVE DATA)`, `STALE`, `OFFLINE`, `REVOKED`, `AUTH ERROR`) instead of showing `HEALTHY` on stale cached telemetry, and displays actual reported active models and active OpenCode/OpenBot sessions with zero fabricated readings.
+- Added Vitest coverage in `tests/vitest/local-ai-dashboard.test.ts` and documented the Local AI Manager surfaces and state boundaries in `docs/component-inventory.md` and `docs/state-and-data.md`.
+- Remaining blockers unchanged: production APK signing, physical Android device install, gateway paired-device token revocation (WP-05), and live cellular/host-restart verification.

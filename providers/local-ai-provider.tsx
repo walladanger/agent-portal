@@ -16,6 +16,7 @@ import {
   type ModelLifecycleRequest,
   type SubmitAgentTaskRequest,
 } from '@/lib/local-ai/types';
+import { deriveLocalAiDashboard, type LocalAiDashboardViewModel } from '@/providers/local-ai-dashboard';
 import {
   createInitialLifecycleState,
   evaluateStaleness,
@@ -38,6 +39,7 @@ import {
 export type LocalAiManagerValue = {
   bundle: LocalAiBundleSnapshot;
   lifecycle: LocalAiLifecycleState;
+  dashboard: LocalAiDashboardViewModel;
   preferences: LocalAiConnectionPreferences;
   resolvedRoute: { url: string; route: 'tailscale' | 'cloudflare' | 'opencode_remote' | 'lan' | 'none' };
   endpointSecurity: EndpointSecuritySummary;
@@ -312,10 +314,13 @@ export function LocalAiProvider({ children }: PropsWithChildren) {
     );
   }, [bundle.providers, bundle.status.protocolVersion, customToken, endpointSecurity, lifecycle, preferences, resolvedRoute.route]);
 
-  const value = useMemo<LocalAiManagerValue>(
-    () => ({
-      bundle: snapshotKey && snapshotKey !== connectionKey ? buildUnpairedFixtureBundle() : bundle,
-      lifecycle: snapshotKey && snapshotKey !== connectionKey ? createInitialLifecycleState(isPaired) : lifecycle,
+  const value = useMemo<LocalAiManagerValue>(() => {
+    const activeBundle = snapshotKey && snapshotKey !== connectionKey ? buildUnpairedFixtureBundle() : bundle;
+    const activeLifecycle = snapshotKey && snapshotKey !== connectionKey ? createInitialLifecycleState(isPaired) : lifecycle;
+    return {
+      bundle: activeBundle,
+      lifecycle: activeLifecycle,
+      dashboard: deriveLocalAiDashboard({ bundle: activeBundle, lifecycle: activeLifecycle }),
       preferences,
       resolvedRoute,
       endpointSecurity,
@@ -344,7 +349,8 @@ export function LocalAiProvider({ children }: PropsWithChildren) {
           agent === 'openbot' ? client.submitOpenbotTask(payload) : client.submitOpencodeTask(payload),
         ),
       cancelOpencodeTask: (taskId) => runMutation('agents:run', (client) => client.cancelOpencodeTask(taskId)),
-    }),
+    };
+  },
     [
       actionError,
       buildRedactedDiagnostics,

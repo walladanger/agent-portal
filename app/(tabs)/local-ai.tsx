@@ -101,10 +101,8 @@ export default function LocalAiScreen() {
         />
 
         <HostTelemetryCard
-          isFixturePreview={manager.bundle.isFixturePreview}
+          dashboard={manager.dashboard}
           telemetry={manager.bundle.telemetry}
-          status={manager.bundle.status}
-          opencodeSessions={manager.bundle.opencodeSessions}
           openbotStatus={manager.bundle.openbotStatus}
           palette={palette}
         />
