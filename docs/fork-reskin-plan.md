@@ -6,14 +6,49 @@ collapsible settings panels, blend-orb background, mute-toggle sliders) without 
 theming architecture apart.
 
 Fork facts (verified via GitHub API, default branch `dev`): monorepo with
-`packages/theme` (tokens), `packages/ui` (components), `packages/web` (web UI),
-`packages/app`, `packages/session-ui`, `packages/console`, `packages/desktop`, `packages/tui`.
+`packages/theme` (TUI ANSI themes only), `packages/ui` (Solid components + the web theme
+engine), `packages/web` (Astro marketing site), `packages/app` (the app itself: Solid+Vite,
+Playwright component/e2e specs), `packages/session-ui`, `packages/desktop`, `packages/tui`.
 Because the fork already separates tokens (`theme`) from components (`ui`) from surfaces
 (`web`/`desktop`/`tui`), the reskin is token-first: change the palette once, let surfaces inherit.
 
+## Phase 0 findings (inventory, 2026-12-08)
+
+Web theme mechanism, all in `packages/ui/src/theme`:
+
+- `color.ts`: oklch utilities; `generateScale(seed, isDark)` yields a 12-step ramp;
+  `generateNeutralScale(seed, isDark, ink?)`; `blend`/`withAlpha`/`shift`.
+- `resolve.ts`: `resolveThemeVariant(variant, isDark)` turns one `ThemeVariant`
+  (`{ palette }` compact or `{ seeds }`) into the semantic `ResolvedTheme` map
+  (`background-*`, `surface-*`, `input-*`, `text-*`, `border-*`, `icon-*`, `button-*`,
+  `syntax-*`, `markdown-*`); `themeToCss()` emits `--<token>: value` variables that every
+  component consumes via `var(--token)`.
+- `styles/theme.css` + `colors.css`: base metrics (fonts, radii, shadows, spacing) and
+  legacy hue aliases.
+
+The bridge is therefore exact, not guessed: the Agent Portal scheme maps onto a
+`ThemeVariant.palette` seed set (neutral ← scheme base, primary/accent/interactive ← scheme
+accent, ink ← chrome text when using the compact variant), and portal-specific semantics
+(scrim alpha, slate tool panel, bubble fills, orb colors) ride the variant's `overrides`
+map, which flows into the same CSS variables — new semantic tokens without schema surgery.
+
+Constraints from the fork's AGENTS.md, binding for every fork edit:
+
+- Conventional commit/PR titles `type(scope): summary`; branch names ≤ 3 words, hyphens only
+  (this reskin uses `reskin-portal-style`); base off `origin/dev`, PRs target `dev`.
+- User-visible copy in `packages/ui` goes through i18n keys (English source strings only);
+  count-sensitive copy via `plural(baseKey, count, params)`.
+- Typography uses the shared metrics variables; fonts via `var(--font-family-sans|mono)`.
+- Checks: `bun run check` at the root; `bun typecheck` from the affected package directory;
+  tests run from package directories after reading `.opencode/skills`.
+
+Open scope questions for the owner: TUI ANSI theme in or out? scheme switcher (the eight
+phone presets) or one fixed palette? desktop window chrome included?
+
 ## Phase 0 — ground truth (½ day)
 
-- Clone the fork, branch `reskin/portal-style` off `dev`.
+- Clone the fork, branch `reskin-portal-style` off `dev` (the fork forbids slashes in branch
+  names; its AGENTS.md also sets the conventions listed above).
 - Inventory the theme mechanism in `packages/theme`: CSS variables? tailwind config? styled
   tokens? Record which one drives `packages/ui` and `packages/web`.
 - Screenshot every surface (web routes, desktop shell, settings, chat, composer, session-ui)
