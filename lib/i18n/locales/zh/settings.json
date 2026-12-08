@@ -699,7 +699,11 @@
       "custom": "自定义"
     },
     "customHint": "为底部光晕选择任意颜色。中间色和底色会由此派生。",
-    "matchIconCustomNote": "自定义颜色会使用最接近的预设图标，因为无法在设备上生成专属图标。"
+    "matchIconCustomNote": "自定义颜色会使用最接近的预设图标，因为无法在设备上生成专属图标。",
+    "edgeBlur": "边缘模糊",
+    "edgeBlurHint": "转录内容与顶部栏和输入框相接处的渐进模糊。0 关闭。",
+    "bubbleTransparency": "气泡透明度",
+    "bubbleTransparencyHint": "让背景透过聊天气泡显示。0 关闭。"
   },
   "prompts": {
     "hint": "点按提示词可编辑名称和正文、添加自定义内容或恢复默认。保存后将替换内置列表。",

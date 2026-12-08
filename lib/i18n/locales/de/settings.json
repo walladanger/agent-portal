@@ -699,7 +699,11 @@
       "custom": "Benutzerdefiniert"
     },
     "customHint": "Wähle eine beliebige Farbe für das untere Leuchten. Mitteltöne und Basis werden daraus abgeleitet.",
-    "matchIconCustomNote": "Eigene Farben verwenden das nächstgelegene Schema-Symbol, weil sich auf dem Gerät kein eigenes Symbol erzeugen lässt."
+    "matchIconCustomNote": "Eigene Farben verwenden das nächstgelegene Schema-Symbol, weil sich auf dem Gerät kein eigenes Symbol erzeugen lässt.",
+    "edgeBlur": "Kantenweichzeichner",
+    "edgeBlurHint": "Progressiver Weichzeichner, wo das Transkript auf Kopf- und Eingabebereich trifft. 0 schaltet aus.",
+    "bubbleTransparency": "Blasentransparenz",
+    "bubbleTransparencyHint": "Lässt den Hintergrund durch die Chat-Blasen scheinen. 0 schaltet aus."
   },
   "prompts": {
     "hint": "Tippe einen Prompt an, um Name und Text zu bearbeiten, füge eigene hinzu oder stelle die Standardliste wieder her. Beim Speichern wird die eingebaute Liste ersetzt.",

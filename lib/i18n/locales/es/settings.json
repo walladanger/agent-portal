@@ -699,7 +699,11 @@
       "custom": "Personalizado"
     },
     "customHint": "Elige cualquier color para el brillo inferior. Los tonos medios y la base se derivan de él.",
-    "matchIconCustomNote": "Los colores personalizados usan el icono del esquema más cercano, porque no se puede generar un icono único en el dispositivo."
+    "matchIconCustomNote": "Los colores personalizados usan el icono del esquema más cercano, porque no se puede generar un icono único en el dispositivo.",
+    "edgeBlur": "Desenfoque de borde",
+    "edgeBlurHint": "Desenfoque progresivo donde el transcript se encuentra con el encabezado y el compositor. 0 lo desactiva.",
+    "bubbleTransparency": "Transparencia de burbujas",
+    "bubbleTransparencyHint": "Deja que el fondo se vea a través de las burbujas. 0 la desactiva."
   },
   "prompts": {
     "hint": "Toca un prompt para editar su nombre y texto, añade los tuyos o restaura los predeterminados. Al guardar se sustituye la lista integrada.",

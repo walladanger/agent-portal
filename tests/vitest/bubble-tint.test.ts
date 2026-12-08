@@ -30,8 +30,8 @@ describe('bubble tint', () => {
       ink: '#1f1f1f',
     });
     const tokens = resolveThemeTokens(DEFAULT_APPEARANCE);
-    expect(tokens.bubble.assistantBg).toBe('#1f1f1f');
-    expect(tokens.bubble.userBg).toBe('#262626');
+    expect(tokens.bubble.assistantBg).toBe('rgba(31, 31, 31, 0.9)');
+    expect(tokens.bubble.userBg).toBe('rgba(38, 38, 38, 0.9)');
     expect(tokens.chrome.fill).toBe('#1f1f1f');
     expect(tokens.chrome.text).toBe('#ececec');
   });
@@ -40,7 +40,7 @@ describe('bubble tint', () => {
     expect(tintNeutral('#1f1f1f', '#ff7a45', 0.04)).toBe('#282321');
     expect(tintNeutral('#454545', '#ff7a45', 0.04)).toBe('#4c4745');
     setBubbleTint(0.08);
-    const tokens = resolveThemeTokens({ ...DEFAULT_APPEARANCE, schemeId: 'portal' });
+    const tokens = resolveThemeTokens({ ...DEFAULT_APPEARANCE, schemeId: 'portal', bubbleTransparency: 0, bubbleTransparencyMuted: true });
     expect(tokens.bubble.assistantBg).toBe('#312622');
     expect(tokens.bubble.assistantBorder).toBe('#544945');
     expect(tokens.bubble.userBg).toBe('#372d28');
@@ -64,7 +64,7 @@ describe('bubble tint', () => {
       }
       for (const t of BUBBLE_TINT_OPTIONS) {
         setBubbleTint(t);
-        const tokens = resolveThemeTokens({ ...DEFAULT_APPEARANCE, schemeId: id });
+        const tokens = resolveThemeTokens({ ...DEFAULT_APPEARANCE, schemeId: id, bubbleTransparency: 0, bubbleTransparencyMuted: true });
         const fill = hexToRgb(tokens.bubble.assistantBg);
         const user = hexToRgb(tokens.bubble.userBg);
         expect(contrastRatio(hexToRgb(CHROME.text), fill), `${id}@${t} text/fill`).toBeGreaterThanOrEqual(4.5);

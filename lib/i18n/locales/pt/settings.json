@@ -699,7 +699,11 @@
       "custom": "Personalizado"
     },
     "customHint": "Escolha qualquer cor para o brilho na parte de baixo. Os tons médios e a base são derivados dela.",
-    "matchIconCustomNote": "Cores personalizadas usam o ícone do esquema mais próximo, porque um ícone exclusivo não pode ser gerado no dispositivo."
+    "matchIconCustomNote": "Cores personalizadas usam o ícone do esquema mais próximo, porque um ícone exclusivo não pode ser gerado no dispositivo.",
+    "edgeBlur": "Desfoque de borda",
+    "edgeBlurHint": "Desfoque progressivo onde o transcript encontra o cabeçalho e o compositor. 0 desativa.",
+    "bubbleTransparency": "Transparência das bolhas",
+    "bubbleTransparencyHint": "Deixa o fundo aparecer através das bolhas de chat. 0 desativa."
   },
   "prompts": {
     "hint": "Toque em um prompt para editar nome e texto, adicione os seus ou restaure os padrão. Salvar substitui a lista integrada.",

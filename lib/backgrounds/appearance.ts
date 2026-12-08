@@ -38,6 +38,14 @@ export type AppearanceSettings = {
   text: TextEffects;
   /** Up to three user colors rendered as morphing glow orbs behind the app; empty = scheme gradient only. */
   orbColors: string[];
+  /** Edge blur ramp strength (0-100) at the transcript top/bottom; 0 = off. */
+  edgeBlur: number;
+  /** When true the edge blur ramp contributes nothing while the amount survives. */
+  edgeBlurMuted: boolean;
+  /** Bubble fill transparency (0-20 percent); 0 = opaque. */
+  bubbleTransparency: number;
+  /** When true the bubble transparency contributes nothing while the amount survives. */
+  bubbleTransparencyMuted: boolean;
 };
 
 export const DEFAULT_APPEARANCE: AppearanceSettings = {
@@ -53,6 +61,10 @@ export const DEFAULT_APPEARANCE: AppearanceSettings = {
   iconPack: 'material',
   text: DEFAULT_TEXT_EFFECTS,
   orbColors: [],
+  edgeBlur: 60,
+  edgeBlurMuted: false,
+  bubbleTransparency: 10,
+  bubbleTransparencyMuted: false,
 };
 
 export type AppearanceSource = Partial<AppearanceSettings> & {
@@ -87,6 +99,10 @@ export function normalizeAppearance(input: unknown, background?: { colorA?: unkn
     iconPack: isIconPack(raw.iconPack) ? raw.iconPack : 'material',
     text: normalizeTextEffects(raw.text),
     orbColors: Array.isArray(raw.orbColors) ? raw.orbColors.filter((c): c is string => isHexColor(c)).slice(0, 3) : [],
+    edgeBlur: typeof raw.edgeBlur === 'number' && Number.isFinite(raw.edgeBlur) ? Math.min(100, Math.max(0, Math.round(raw.edgeBlur))) : 60,
+    edgeBlurMuted: raw.edgeBlurMuted === true,
+    bubbleTransparency: typeof raw.bubbleTransparency === 'number' && Number.isFinite(raw.bubbleTransparency) ? Math.min(20, Math.max(0, Math.round(raw.bubbleTransparency))) : 10,
+    bubbleTransparencyMuted: raw.bubbleTransparencyMuted === true,
   };
 }
 
@@ -100,6 +116,9 @@ export function resolveThemeTokens(appearance: AppearanceSettings) {
   const colors = schemeColors(appearance.schemeId, appearance.brightness, appearance.customColor);
   const skin = SKINS[appearance.skinId] ?? SKINS[DEFAULT_SKIN];
   const chrome = tintChrome(CHROME, colors.accent, resolveBubbleTint());
+  const transparency = appearance.bubbleTransparencyMuted ? 0 : (appearance.bubbleTransparency ?? 0) / 100;
+  const alpha = Math.max(0, Math.min(1, 1 - transparency));
+  const toBubbleFill = (hex: string) => transparency > 0 ? `rgba(${hexRgb(hex).join(", ")}, ${alpha})` : hex;
   const scale = (o: Record<string, number>, k: number) => Object.fromEntries(Object.entries(o).map(([key, v]) => [key, Math.round(v * k)]));
   return {
     palette: {
@@ -123,12 +142,12 @@ export function resolveThemeTokens(appearance: AppearanceSettings) {
       blurIntensity: skin.blur ? 40 : 0,
     },
     bubble: {
-      userBg: chrome.userFill,
+      userBg: toBubbleFill(chrome.userFill),
       userBorder: chrome.userBorder,
       userBorderWidth: 1,
       userText: CHROME.text,
       userGradient: null,
-      assistantBg: chrome.fill,
+      assistantBg: toBubbleFill(chrome.fill),
       assistantBorder: chrome.border,
       assistantBorderWidth: 1,
       assistantText: CHROME.text,

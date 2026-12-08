@@ -699,7 +699,11 @@
       "custom": "Custom"
     },
     "customHint": "Pick any color for the bottom glow. Mid and base shades are derived from it.",
-    "matchIconCustomNote": "Custom colors use the nearest preset icon, because a unique icon can't be generated on the device."
+    "matchIconCustomNote": "Custom colors use the nearest preset icon, because a unique icon can't be generated on the device.",
+    "edgeBlur": "Edge blur",
+    "edgeBlurHint": "Progressive blur where the transcript meets the header and composer. 0 turns it off.",
+    "bubbleTransparency": "Bubble transparency",
+    "bubbleTransparencyHint": "Lets the background show through chat bubbles. 0 turns it off."
   },
   "prompts": {
     "hint": "Tap a prompt to edit its name and text, add your own, or restore the defaults. Saving replaces the built-in list.",

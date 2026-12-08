@@ -1,27 +1,30 @@
 import { Platform, StyleSheet, View } from 'react-native';
 import { BlurView } from 'expo-blur';
 
-import { tokens } from '@/theme/tokens';
+import { useOptionalBackground } from '@/providers/background-context';
 
 /** Stacked blur strips that ramp in strength toward one screen edge: faint where
  *  the transcript enters, strongest at the chrome so scrolling text dissolves
- *  instead of being sliced by a hard border. */
-export function BlurRamp({ edge, height = 72, strips = 4, max = 24, testID }: {
+ *  instead of being sliced by a hard border. The strength is driven by the
+ *  Appearance "Edge blur" setting (0 = off); the skin's blur switch no longer
+ *  gates it. */
+export function BlurRamp({ edge, height, strips = 6, testID }: {
   edge: 'top' | 'bottom';
   height?: number;
   strips?: number;
-  max?: number;
   testID?: string;
 }) {
-  // Android needs 12+ for expo-blur's dimezis renderer; the skin's blur switch
-  // also turns the ramp off entirely.
-  const canBlur = tokens.glass.blurIntensity > 0 && (Platform.OS !== 'android' || Number(Platform.Version) >= 31);
-  if (!canBlur) {
-    return null;
-  }
-  const stripHeight = Math.ceil(height / strips);
+  const bg = useOptionalBackground();
+  const amount = bg ? (bg.appearance.edgeBlurMuted ? 0 : bg.appearance.edgeBlur) : 60;
+  if (amount <= 0) return null;
+  // Android needs 12+ for expo-blur's dimezis renderer.
+  if (Platform.OS === 'android' && Number(Platform.Version) < 31) return null;
+
+  const max = Math.max(2, Math.round(amount * 0.75));
+  const rampHeight = height ?? (80 + Math.round(amount * 0.6));
+  const stripHeight = Math.ceil(rampHeight / strips);
   return (
-    <View pointerEvents="none" testID={testID} style={[styles.wrap, edge === 'top' ? styles.top : styles.bottom, { height }]}>
+    <View pointerEvents="none" testID={testID} style={[styles.wrap, edge === 'top' ? styles.top : styles.bottom, { height: rampHeight }]}>
       {Array.from({ length: strips }, (_, index) => {
         // index 0 is the outermost strip at the screen edge; ease each step
         // toward the transcript off so the ramp reads as one soft fade.
@@ -31,7 +34,7 @@ export function BlurRamp({ edge, height = 72, strips = 4, max = 24, testID }: {
           <BlurView
             key={index}
             intensity={intensity}
-            tint={tokens.glass.blurTint}
+            tint="dark"
             experimentalBlurMethod="dimezisBlurView"
             style={[StyleSheet.absoluteFill, { top: index * stripHeight, height: stripHeight + 1 }]}
           />

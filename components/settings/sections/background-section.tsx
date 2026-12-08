@@ -131,17 +131,37 @@ export function BackgroundSection({ palette }: { palette: Palette }) {
           onClose={() => setOrbIndex(null)}
         />
       ) : null}
-      <View testID="appearance-brightness">
+      <View testID="appearance-edge-blur">
         <NumericSlider
-          label={t('settings:schemes.brightness')}
+          label={t('settings:schemes.edgeBlur')}
           minimum={0}
-          maximum={1}
-          step={0.05}
-          value={appearance.brightness}
-          valueLabel={`${Math.round(appearance.brightness * 100)}%`}
+          maximum={100}
+          step={5}
+          muted={appearance.edgeBlurMuted}
+          mutedLabel={t('settings:schemes.edgeBlur')}
+          onToggleMuted={() => updateAppearance({ edgeBlurMuted: !appearance.edgeBlurMuted })}
+          value={appearance.edgeBlur}
+          valueLabel={appearance.edgeBlurMuted ? t('common:labels.off') : `${appearance.edgeBlur}%`}
           palette={palette}
-          onValueChange={(brightness) => updateAppearance({ brightness })}
+          onValueChange={(edgeBlur) => updateAppearance({ edgeBlur })}
         />
+        <Text variant="bodySmall" style={{ color: palette.muted }}>{t('settings:schemes.edgeBlurHint')}</Text>
+      </View>
+      <View testID="appearance-bubble-transparency">
+        <NumericSlider
+          label={t('settings:schemes.bubbleTransparency')}
+          minimum={0}
+          maximum={20}
+          step={1}
+          muted={appearance.bubbleTransparencyMuted}
+          mutedLabel={t('settings:schemes.bubbleTransparency')}
+          onToggleMuted={() => updateAppearance({ bubbleTransparencyMuted: !appearance.bubbleTransparencyMuted })}
+          value={appearance.bubbleTransparency}
+          valueLabel={appearance.bubbleTransparencyMuted ? t('common:labels.off') : `${appearance.bubbleTransparency}%`}
+          palette={palette}
+          onValueChange={(bubbleTransparency) => updateAppearance({ bubbleTransparency })}
+        />
+        <Text variant="bodySmall" style={{ color: palette.muted }}>{t('settings:schemes.bubbleTransparencyHint')}</Text>
       </View>
       <View testID="appearance-motion">
         <SettingSwitchRow

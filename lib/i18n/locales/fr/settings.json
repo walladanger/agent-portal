@@ -699,7 +699,11 @@
       "custom": "Personnalisé"
     },
     "customHint": "Choisissez n’importe quelle couleur pour la lueur du bas. Les tons intermédiaires et la base en sont dérivés.",
-    "matchIconCustomNote": "Les couleurs personnalisées utilisent l’icône du thème le plus proche, car une icône unique ne peut pas être générée sur l’appareil."
+    "matchIconCustomNote": "Les couleurs personnalisées utilisent l’icône du thème le plus proche, car une icône unique ne peut pas être générée sur l’appareil.",
+    "edgeBlur": "Flou de bord",
+    "edgeBlurHint": "Flou progressif là où le transcript rencontre l’en-tête et le compositeur. 0 le désactive.",
+    "bubbleTransparency": "Transparence des bulles",
+    "bubbleTransparencyHint": "Laisse l’arrière-plan transparaître à travers les bulles. 0 désactive."
   },
   "prompts": {
     "hint": "Touchez un prompt pour modifier son nom et son texte, ajoutez les vôtres ou restaurez la liste par défaut. L’enregistrement remplace la liste intégrée.",

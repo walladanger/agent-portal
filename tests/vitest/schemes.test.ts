@@ -115,8 +115,8 @@ describe('color schemes', () => {
       const tokens = resolveThemeTokens(normalizeAppearance({ schemeId: id }));
       expect(tokens.chrome.fill).toBe('#1f1f1f');
       expect(tokens.chrome.border).toBe('#454545');
-      expect(tokens.bubble.userBg).toBe('#262626');
-      expect(tokens.bubble.assistantBg).toBe('#1f1f1f');
+      expect(tokens.bubble.userBg).toBe('rgba(38, 38, 38, 0.9)');
+      expect(tokens.bubble.assistantBg).toBe('rgba(31, 31, 31, 0.9)');
       expect(tokens.bubble.userGradient).toBeNull();
       expect(tokens.bubble.userText).toBe('#ececec');
       expect(tokens.palette.brand).toBe(schemeColors(id).accent);
