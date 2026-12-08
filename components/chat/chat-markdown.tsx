@@ -43,7 +43,7 @@ function MarkdownTextImpl({ text, color: baseColor, fontSize, mutedColor }: { te
     list: { fontSize, color, lineHeight: 26 * scale, bulletColor: color, markerColor: color, gapWidth: 10, ...(uiFont ? { fontFamily: uiFont } : {}) },
     strong: { color: fx.strongColor },
     link: { color: fx.strongColor, underline: true },
-    code: { fontSize: 15 * scale, color, backgroundColor: 'rgba(0,0,0,0.08)' },
+    code: { fontSize: 15 * scale, color, backgroundColor: `${palette.tint}14`, borderColor: 'transparent' },
     codeBlock: { fontSize: 15 * scale, lineHeight: 18 * scale, color, backgroundColor: 'rgba(0,0,0,0.08)', padding: 14, borderRadius: 14 },
     blockquote: { color, fontSize: 15 * scale, borderColor: mutedColor, borderWidth: 3 },
     table: {
@@ -60,7 +60,7 @@ function MarkdownTextImpl({ text, color: baseColor, fontSize, mutedColor }: { te
       cellPaddingVertical: 6,
     },
     thematicBreak: { color: mutedColor },
-  }), [color, heading, fx.strongColor, uiFont, fontSize, mutedColor, scale]);
+  }), [color, heading, fx.strongColor, palette.tint, uiFont, fontSize, mutedColor, scale]);
 
   const content = (
     <EnrichedMarkdownText
