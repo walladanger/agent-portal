@@ -8,7 +8,8 @@
       "advanced": "Avanzado",
       "appearance": "Apariencia",
       "permissions": "Aprobaciones",
-      "services": "Servicios"
+      "services": "Servicios",
+      "prompts": "Prompts"
     },
     "summaries": {
       "configuredCount": "{{value}} configurados",
@@ -16,7 +17,8 @@
       "replyPlaybackOff": "Reproducción de respuestas desactivada",
       "advanced": "Editor, general, servidores MCP y diagnósticos",
       "permissions": "{{value}} guardados",
-      "services": "{{value}} expuestos"
+      "services": "{{value}} expuestos",
+      "prompts": "{{value}} prompts guardados"
     }
   },
   "connection": {
@@ -100,7 +102,7 @@
     "apiKey": "Clave de API",
     "pasteApiKey": "Pega tu clave de API",
     "chooseModels": "Elige qué modelos configurados aparecen en el chat. El último modelo que elijas en el chat se mantiene seleccionado para los nuevos chats.",
-"modelsTitle": "Modelos",
+    "modelsTitle": "Modelos",
     "configuredProviders": "Proveedores configurados",
     "addProvider": "Añadir proveedor",
     "connectFirst": "Conéctate primero para cargar los proveedores.",
@@ -674,10 +676,10 @@
   },
   "schemes": {
     "orbTitle": "Mezcla de orbes",
-  "orbHint": "Elige hasta tres colores. Se vuelven nubes de luz que cambian de forma detrás de la app y solo se mezclan donde se solapan.",
-  "orbAdd": "Añadir color de orbe",
-  "orbClear": "Borrar orbes",
-  "orbSlot": "Color de orbe {{index}}",
+    "orbHint": "Elige hasta tres colores. Se vuelven nubes de luz que cambian de forma detrás de la app y solo se mezclan donde se solapan.",
+    "orbAdd": "Añadir color de orbe",
+    "orbClear": "Borrar orbes",
+    "orbSlot": "Color de orbe {{index}}",
     "title": "Esquema de color",
     "hint": "Cada esquema usa el mismo resplandor inferior, combinado con su icono.",
     "summary": "{{value}}",
@@ -698,5 +700,17 @@
     },
     "customHint": "Elige cualquier color para el brillo inferior. Los tonos medios y la base se derivan de él.",
     "matchIconCustomNote": "Los colores personalizados usan el icono del esquema más cercano, porque no se puede generar un icono único en el dispositivo."
+  },
+  "prompts": {
+    "hint": "Toca un prompt para editar su nombre y texto, añade los tuyos o restaura los predeterminados. Al guardar se sustituye la lista integrada.",
+    "newPromptName": "Nuevo prompt",
+    "name": "Nombre",
+    "body": "Texto del prompt",
+    "add": "Añadir prompt",
+    "restoreDefaults": "Restaurar prompts predeterminados",
+    "editPrompt": "Editar {{name}}",
+    "deleteConfirmTitle": "¿Eliminar el prompt?",
+    "deleteConfirm": "¿Eliminar \"{{name}}\"? Esto solo cambia la biblioteca de prompts precargados.",
+    "empty": "No hay prompts. Añade uno o restaura los predeterminados."
   }
 }

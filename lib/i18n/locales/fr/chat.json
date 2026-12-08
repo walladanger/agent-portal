@@ -134,7 +134,8 @@
     "startDictation": "Démarrer la dictée",
     "stopDictation": "Arrêter la dictée",
     "sendTask": "Envoyer la tâche",
-    "stopTask": "Arrêter la tâche"
+    "stopTask": "Arrêter la tâche",
+    "preloadedPrompts": "Prompts préchargés"
   },
   "header": {
     "pricingUnavailable": "Tarification indisponible",
@@ -197,7 +198,9 @@
     "noArchivedChats": "Aucun chat archivé.",
     "newChat": "Nouveau chat",
     "running": "En cours",
-    "noMatchingChats": "Aucun chat ne correspond à votre recherche."
+    "noMatchingChats": "Aucun chat ne correspond à votre recherche.",
+    "quickMenu": "Actions rapides pour {{title}}",
+    "moveToProject": "Déplacer vers le dossier du projet"
   },
   "overlay": {
     "conversationMode": "Mode conversation",
@@ -319,5 +322,12 @@
     "approvals": "Approvals",
     "usage": "Session usage",
     "open": "More options"
+  },
+  "prompts": {
+    "title": "Prompts préchargés",
+    "empty": "Aucun prompt pour le moment",
+    "emptyHint": "Ajoutez des prompts dans Réglages → Prompts.",
+    "sendNow": "Envoyer maintenant",
+    "insertHint": "Insère le prompt dans le champ de saisie pour l'éditer"
   }
 }

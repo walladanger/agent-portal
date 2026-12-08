@@ -37,6 +37,8 @@ export function ChatLibrary({ visible, onClose, onOpened }: { visible: boolean; 
   const project = library.sessions.some((row) => workspaceKey(row) === projectFilter) ? projectFilter : '';
   const [renaming, setRenaming] = useState<LibrarySession>();
   const [title, setTitle] = useState('');
+  const [menuKey, setMenuKey] = useState<string>();
+  const [moving, setMoving] = useState<LibrarySession>();
   const [busy, setBusyId] = useState<string>();
   const operationRef = useRef<{ id: string } | undefined>(undefined);
   const queuedOpenRef = useRef<{ id: string; action: () => Promise<unknown>; onSuccess: () => void } | undefined>(undefined);
@@ -49,7 +51,7 @@ export function ChatLibrary({ visible, onClose, onOpened }: { visible: boolean; 
     const timer = setInterval(() => { void refresh(); }, 20000);
     return () => clearInterval(timer);
   }, [visible, refresh]);
-  const close = () => { operationRef.current = undefined; queuedOpenRef.current = undefined; setBusyId(undefined); setProjectVisible(false); setRenaming(undefined); setError(undefined); onClose(); };
+  const close = () => { operationRef.current = undefined; queuedOpenRef.current = undefined; setBusyId(undefined); setProjectVisible(false); setRenaming(undefined); setMenuKey(undefined); setMoving(undefined); setError(undefined); onClose(); };
   // Called after a chat was opened or created (the home menu then returns to the chat screen).
   const opened = () => { close(); onOpened?.(); };
   async function run(id: string, action: () => Promise<unknown>, onSuccess?: () => void) {
@@ -86,6 +88,13 @@ export function ChatLibrary({ visible, onClose, onOpened }: { visible: boolean; 
     const key = sessionKey(row);
     const label = row.session.title || t('chat:library.untitledChat');
     const running = row.status.type !== 'idle';
+    const menuOpen = menuKey === key;
+  const quickActions = [
+    { label: t('chat:library.rename'), icon: 'pencil-outline', onPress: () => { setMenuKey(undefined); setRenaming(row); setTitle(label); } },
+    { label: t(row.favorite ? 'chat:library.unfavorite' : 'chat:library.favorite'), icon: row.favorite ? 'star-off-outline' : 'star-outline', onPress: () => { setMenuKey(undefined); void run(key, () => library.manage(row, 'favorite', row.session.title)); } },
+    { label: t('chat:library.moveToProject'), icon: 'folder-swap-outline', onPress: () => { setMenuKey(undefined); setMoving(row); }, disabled: !row.connected },
+    { label: t('common:actions.delete'), icon: 'delete-outline', onPress: () => { setMenuKey(undefined); confirmAction(t('chat:library.deleteConfirmTitle'), t('chat:library.deleteConfirm', { title: label }), t('common:actions.delete'), t('common:actions.cancel'), () => void run(key, () => library.manage(row, 'delete'))); }, danger: true },
+  ];
     return <View style={{ paddingBottom: 8 }}>
       <SwipeRow title={label} actions={[
         { label: t('chat:library.rename'), icon: 'pencil-outline', onPress: () => { setRenaming(row); setTitle(label); } },
@@ -102,8 +111,20 @@ export function ChatLibrary({ visible, onClose, onOpened }: { visible: boolean; 
               {multipleServers ? <Text numberOfLines={1} style={[styles.chip, { color: palette.muted, borderColor: palette.border }]}>{row.serverName}</Text> : null}</View>
             <Text numberOfLines={1} style={{ color: palette.muted, fontSize: 12 }}>{friendlyProject(row.projectPath)} · {row.preview || (running ? t('chat:library.running') : formatRelativeTime(row.session.time.updated))}</Text>
           </View>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('chat:library.quickMenu', { title: label })} hitSlop={7}
+            onPress={() => setMenuKey(menuOpen ? undefined : key)}
+            style={({ pressed }) => [styles.menuButton, { opacity: pressed || menuOpen ? 0.6 : 1 }]}>
+            <MaterialCommunityIcons name="dots-vertical" size={20} color={palette.muted} />
+          </Pressable>
         </Pressable>
       </SwipeRow>
+      {menuOpen ? (
+        <View style={[styles.quickMenu, { borderColor: palette.border, backgroundColor: palette.surface }]}>
+          {quickActions.map((action) => (
+            <Button key={action.label} compact disabled={action.disabled} textColor={action.danger ? palette.danger : palette.tint} onPress={action.onPress}>{action.label}</Button>
+          ))}
+        </View>
+      ) : null}
     </View>;
   }
   if (serverCapabilities.contract === 'v1') return <LegacyChatLibrary visible={visible} onClose={onClose} onOpened={onOpened} />;
@@ -125,6 +146,7 @@ export function ChatLibrary({ visible, onClose, onOpened }: { visible: boolean; 
       <Text style={{ color: palette.muted, textAlign: 'center' }}>{multipleServers ? `${focusedServer} / ` : ''}{activeProject?.label}</Text>
     </OverlaySheet>
     <ProjectPicker visible={visible && projectVisible} testID="chat-project-picker" activePath={activeProject?.path} onClose={() => setProjectVisible(false)} onSelected={opened} />
+    <ProjectPicker visible={Boolean(moving)} testID="chat-move-project-picker" pickMode activePath={moving?.projectPath} onClose={() => setMoving(undefined)} onPick={(path) => { if (moving) void run(sessionKey(moving), () => library.moveSession(moving.sessionId, path)); }} />
   </>;
 }
 /** Last path segment of a project folder (Windows or POSIX), so rows never show a long path. */
@@ -138,4 +160,6 @@ const styles = StyleSheet.create({
   copy: { flex: 1, minWidth: 0, gap: 3 }, titleLine: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   title: { flex: 1, fontSize: 16, fontWeight: '600' },
   chip: { maxWidth: 120, fontSize: 12, borderWidth: 1, borderRadius: 12, paddingHorizontal: 8, paddingVertical: 3 },
+  menuButton: { minWidth: 40, minHeight: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 999 },
+  quickMenu: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, borderWidth: StyleSheet.hairlineWidth, borderRadius: 14, marginTop: -4, marginBottom: 4, paddingHorizontal: 6, paddingVertical: 2 },
 });

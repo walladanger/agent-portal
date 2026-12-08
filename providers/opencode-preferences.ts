@@ -3,6 +3,7 @@
 // wording are changed in one place.
 
 import type { TranscriptVerbosity } from '@/lib/opencode/transcript';
+import type { PromptItem } from '@/lib/chat-prompts';
 
 export type ReasoningLevel = 'low' | 'default' | 'high';
 export type ResponseScope = 'brief' | 'balanced' | 'detailed';
@@ -53,6 +54,9 @@ export type ChatPreferences = {
   includeNextActions: boolean;
   hideSubagentChats: boolean;
   showWidgetPreviews: boolean;
+  // Preloaded prompt library. `undefined` means "use the built-ins"; an array
+  // (possibly empty) is the user's own list managed in Settings → Prompts.
+  prompts?: PromptItem[];
 };
 
 export const defaultChatPreferences: ChatPreferences = {

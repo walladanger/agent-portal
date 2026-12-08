@@ -8,7 +8,8 @@
       "advanced": "Avancé",
       "appearance": "Apparence",
       "permissions": "Approbations",
-      "services": "Services"
+      "services": "Services",
+      "prompts": "Prompts"
     },
     "summaries": {
       "configuredCount": "{{value}} configurés",
@@ -16,7 +17,8 @@
       "replyPlaybackOff": "Lecture des réponses désactivée",
       "advanced": "Éditeur, général, serveurs MCP et diagnostics",
       "permissions": "{{value}} enregistrées",
-      "services": "{{value}} exposés"
+      "services": "{{value}} exposés",
+      "prompts": "{{value}} prompts enregistrés"
     }
   },
   "connection": {
@@ -100,7 +102,7 @@
     "apiKey": "Clé API",
     "pasteApiKey": "Colle ta clé API",
     "chooseModels": "Choisis les modèles configurés à afficher dans le chat. Le dernier modèle choisi dans le chat reste sélectionné pour les nouveaux chats.",
-"modelsTitle": "Modèles",
+    "modelsTitle": "Modèles",
     "configuredProviders": "Fournisseurs configurés",
     "addProvider": "Ajouter un fournisseur",
     "connectFirst": "Connecte-toi d'abord pour charger les fournisseurs.",
@@ -674,10 +676,10 @@
   },
   "schemes": {
     "orbTitle": "Orbes mélangées",
-  "orbHint": "Choisissez jusqu'à trois couleurs. Elles deviennent des nuages lumineux changeants derrière l'app et ne se mélangent que là où elles se chevauchent.",
-  "orbAdd": "Ajouter une couleur d'orbe",
-  "orbClear": "Effacer les orbes",
-  "orbSlot": "Couleur d'orbe {{index}}",
+    "orbHint": "Choisissez jusqu'à trois couleurs. Elles deviennent des nuages lumineux changeants derrière l'app et ne se mélangent que là où elles se chevauchent.",
+    "orbAdd": "Ajouter une couleur d'orbe",
+    "orbClear": "Effacer les orbes",
+    "orbSlot": "Couleur d'orbe {{index}}",
     "title": "Thème de couleur",
     "hint": "Chaque thème utilise le même halo en bas de l’écran, assorti à son icône.",
     "summary": "{{value}}",
@@ -698,5 +700,17 @@
     },
     "customHint": "Choisissez n’importe quelle couleur pour la lueur du bas. Les tons intermédiaires et la base en sont dérivés.",
     "matchIconCustomNote": "Les couleurs personnalisées utilisent l’icône du thème le plus proche, car une icône unique ne peut pas être générée sur l’appareil."
+  },
+  "prompts": {
+    "hint": "Touchez un prompt pour modifier son nom et son texte, ajoutez les vôtres ou restaurez la liste par défaut. L’enregistrement remplace la liste intégrée.",
+    "newPromptName": "Nouveau prompt",
+    "name": "Nom",
+    "body": "Texte du prompt",
+    "add": "Ajouter un prompt",
+    "restoreDefaults": "Restaurer les prompts par défaut",
+    "editPrompt": "Modifier {{name}}",
+    "deleteConfirmTitle": "Supprimer le prompt ?",
+    "deleteConfirm": "Supprimer « {{name}} » ? Cela modifie uniquement la bibliothèque de prompts préchargés.",
+    "empty": "Aucun prompt. Ajoutez-en un ou restaurez la liste par défaut."
   }
 }

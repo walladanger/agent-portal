@@ -297,6 +297,7 @@ export function ChatView() {
 
             void actions.handleSendPrompt();
           }}
+          onSendPrompt={(text) => { void actions.handleSendPrompt(text); }}
           onToggleAutoApprove={async () => {
             actions.setSendFeedback(undefined);
             actions.setIsUpdatingAutoApprove(true);

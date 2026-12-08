@@ -134,7 +134,8 @@
     "startDictation": "开始语音输入",
     "stopDictation": "停止语音输入",
     "sendTask": "发送任务",
-    "stopTask": "停止任务"
+    "stopTask": "停止任务",
+    "preloadedPrompts": "预设提示词"
   },
   "header": {
     "pricingUnavailable": "价格不可用",
@@ -197,7 +198,9 @@
     "noArchivedChats": "没有已归档的聊天。",
     "newChat": "新建聊天",
     "running": "运行中",
-    "noMatchingChats": "没有与搜索匹配的聊天。"
+    "noMatchingChats": "没有与搜索匹配的聊天。",
+    "quickMenu": "{{title}}的快捷操作",
+    "moveToProject": "移动到项目文件夹"
   },
   "overlay": {
     "conversationMode": "对话模式",
@@ -319,5 +322,12 @@
     "approvals": "Approvals",
     "usage": "Session usage",
     "open": "More options"
+  },
+  "prompts": {
+    "title": "预设提示词",
+    "empty": "还没有提示词",
+    "emptyHint": "在设置 → 提示词中添加。",
+    "sendNow": "立即发送",
+    "insertHint": "将提示词插入输入框以便编辑"
   }
 }

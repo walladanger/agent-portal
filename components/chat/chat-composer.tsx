@@ -13,6 +13,8 @@ import { renderProviderIcon } from '@/components/ui/provider-icon';
 import { NativeSelect } from '@/components/ui/native-select';
 import { AttachmentStrip } from '@/components/chat/attachment-strip';
 import { ModelPicker } from '@/components/chat/model-picker';
+import { PromptPicker } from '@/components/chat/prompt-picker';
+import { resolvePromptLibrary } from '@/lib/chat-prompts';
 import { styles, slimStyles } from '@/components/chat/chat-view-styles';
 import { getAutoApproveIcon, getModelVariantLabel, REASONING_OPTIONS } from '@/components/chat/chat-view-utils';
 import type { AgentOption, ChatPreferences, ModelOption } from '@/providers/opencode-provider';
@@ -41,6 +43,7 @@ type ChatComposerProps = {
   onDraftChange: (value: string) => void;
   onRemoveAttachment: (index: number) => void;
   onSend: () => void;
+  onSendPrompt?: (text: string) => void;
   onToggleAutoApprove: () => Promise<boolean>;
   onToggleRecording: () => void;
   onToggleConversationMode: () => void;
@@ -78,6 +81,7 @@ export function ChatComposer({
   onDraftChange,
   onRemoveAttachment,
   onSend,
+  onSendPrompt,
   onToggleAutoApprove,
   onToggleRecording,
   onToggleConversationMode,
@@ -111,6 +115,7 @@ export function ChatComposer({
   // multiline input grow and scroll at the cap instead of measuring a hidden
   // copy, which lagged a layout pass behind the text on device.
   const [optionsVisible, setOptionsVisible] = useState(false);
+  const [promptsVisible, setPromptsVisible] = useState(false);
   const [optionsFocus, setOptionsFocus] = useState<string>();
   const [inputHeight, setInputHeight] = useState(minInputHeight);
   const displayedInputHeight = draft ? Math.min(maxInputHeight, Math.max(minInputHeight, inputHeight)) : minInputHeight;
@@ -321,12 +326,16 @@ export function ChatComposer({
           <View style={[toolStyles.modelTile, { backgroundColor: palette.toolPanelAlt, borderColor: optionsFocus === 'model' ? palette.toolPanelBorderStrong : palette.toolPanelBorder }]}>
             <View style={toolStyles.modelHeader}>
               <View style={[toolStyles.modelIcon, { borderColor: palette.toolPanelBorder }]}>
-                <MaterialCommunityIcons name="creation-outline" size={20} color={palette.toolPanelIcon} />
+                {selectedModel
+                  ? renderProviderIcon(selectedModel.providerID, 20, palette.toolPanelIcon)
+                  : <MaterialCommunityIcons name="creation-outline" size={20} color={palette.toolPanelIcon} />}
               </View>
               <Text style={[toolStyles.modelLabel, { color: palette.toolPanelText }]}>{t('chat:options.model')}</Text>
             </View>
             <View style={{ alignItems: 'flex-end', minWidth: 0 }}>{modelPicker}</View>
           </View>
+          <ToolTile dense icon="note-text-outline" label={t('chat:composer.preloadedPrompts')} testID="chat-prompts-button"
+            onPress={() => { setOptionsVisible(false); setPromptsVisible(true); }} />
           <View style={toolStyles.row}>
             <ToolTile dense style={toolStyles.half} icon="paperclip" label={t('chat:composer.attachFiles')} testID="chat-attach-button"
               onPress={() => { setOptionsVisible(false); onAttach(); }} />
@@ -356,6 +365,18 @@ export function ChatComposer({
           </View>
         </View>
       </OverlaySheet>
+      <PromptPicker
+        visible={promptsVisible}
+        prompts={resolvePromptLibrary(chatPreferences.prompts)}
+        sendDisabled={connectionStatus !== 'connected' || isCreatingSession}
+        onPick={(prompt) => {
+          setPromptsVisible(false);
+          const existing = draft.trim();
+          onDraftChange(existing ? `${existing}\n\n${prompt.body}` : prompt.body);
+        }}
+        onSendNow={(prompt) => { setPromptsVisible(false); onSendPrompt?.(prompt.body); }}
+        onClose={() => setPromptsVisible(false)}
+      />
     </Surface>
   );
 }

@@ -134,7 +134,8 @@
     "startDictation": "Diktat starten",
     "stopDictation": "Diktat stoppen",
     "sendTask": "Aufgabe senden",
-    "stopTask": "Aufgabe stoppen"
+    "stopTask": "Aufgabe stoppen",
+    "preloadedPrompts": "Vorinstallierte Prompts"
   },
   "header": {
     "pricingUnavailable": "Preise nicht verfügbar",
@@ -197,7 +198,9 @@
     "noArchivedChats": "Keine archivierten Chats.",
     "newChat": "Neuer Chat",
     "running": "Läuft",
-    "noMatchingChats": "Keine Chats entsprechen deiner Suche."
+    "noMatchingChats": "Keine Chats entsprechen deiner Suche.",
+    "quickMenu": "Schnellaktionen für {{title}}",
+    "moveToProject": "In Projektordner verschieben"
   },
   "overlay": {
     "conversationMode": "Konversationsmodus",
@@ -319,5 +322,12 @@
     "approvals": "Approvals",
     "usage": "Session usage",
     "open": "More options"
+  },
+  "prompts": {
+    "title": "Vorinstallierte Prompts",
+    "empty": "Noch keine Prompts",
+    "emptyHint": "Prompts unter Einstellungen → Prompts hinzufügen.",
+    "sendNow": "Sofort senden",
+    "insertHint": "Fügt den Prompt zum Eingabefeld hinzu"
   }
 }

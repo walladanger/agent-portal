@@ -103,6 +103,8 @@ describe('native input regressions', () => {
       '@/components/ui/provider-icon': { renderProviderIcon: () => null },
       '@expo/vector-icons': { MaterialCommunityIcons: 'MaterialCommunityIcons' },
       '@/components/chat/model-picker': { ModelPicker: 'ModelPicker' },
+      '@/components/chat/prompt-picker': { PromptPicker: 'PromptPicker' },
+      '@/lib/chat-prompts': { resolvePromptLibrary: () => [] },
       '@/components/chat/attachment-strip': { AttachmentStrip: 'AttachmentStrip' },
       '@/components/chat/chat-view-styles': { styles, slimStyles: {} },
       '@/components/chat/chat-view-utils': { getAutoApproveIcon: () => 'shield', getModelVariantLabel: () => '', REASONING_OPTIONS: [] },

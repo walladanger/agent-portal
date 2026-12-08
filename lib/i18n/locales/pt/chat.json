@@ -134,7 +134,8 @@
     "startDictation": "Iniciar ditado",
     "stopDictation": "Parar ditado",
     "sendTask": "Enviar tarefa",
-    "stopTask": "Parar tarefa"
+    "stopTask": "Parar tarefa",
+    "preloadedPrompts": "Prompts pré-carregados"
   },
   "header": {
     "pricingUnavailable": "Preço indisponível",
@@ -197,7 +198,9 @@
     "noArchivedChats": "Nenhum chat arquivado.",
     "newChat": "Novo chat",
     "running": "Em execução",
-    "noMatchingChats": "Nenhum chat corresponde à sua busca."
+    "noMatchingChats": "Nenhum chat corresponde à sua busca.",
+    "quickMenu": "Ações rápidas para {{title}}",
+    "moveToProject": "Mover para a pasta do projeto"
   },
   "overlay": {
     "conversationMode": "Modo conversa",
@@ -319,5 +322,12 @@
     "approvals": "Approvals",
     "usage": "Session usage",
     "open": "More options"
+  },
+  "prompts": {
+    "title": "Prompts pré-carregados",
+    "empty": "Ainda não há prompts",
+    "emptyHint": "Adicione prompts em Configurações → Prompts.",
+    "sendNow": "Enviar agora",
+    "insertHint": "Insere o prompt no compositor para edição"
   }
 }

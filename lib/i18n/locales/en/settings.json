@@ -8,7 +8,8 @@
       "advanced": "Advanced",
       "appearance": "Appearance",
       "permissions": "Approvals",
-      "services": "Services"
+      "services": "Services",
+      "prompts": "Prompts"
     },
     "summaries": {
       "configuredCount": "{{value}} configured",
@@ -16,7 +17,8 @@
       "replyPlaybackOff": "Reply playback off",
       "advanced": "Editor, general, MCP servers and diagnostics",
       "permissions": "{{value}} saved",
-      "services": "{{value}} exposed"
+      "services": "{{value}} exposed",
+      "prompts": "{{value}} saved prompts"
     }
   },
   "connection": {
@@ -100,7 +102,7 @@
     "apiKey": "API key",
     "pasteApiKey": "Paste your API key",
     "chooseModels": "Choose which configured models appear in chat. The last model you pick in chat stays selected for new chats.",
-"modelsTitle": "Models",
+    "modelsTitle": "Models",
     "configuredProviders": "Configured providers",
     "addProvider": "Add provider",
     "connectFirst": "Connect first to load providers.",
@@ -674,10 +676,10 @@
   },
   "schemes": {
     "orbTitle": "Blend orbs",
-  "orbHint": "Pick up to three colors. They become morphing glow clouds behind the app and mix only where they overlap.",
-  "orbAdd": "Add orb color",
-  "orbClear": "Clear orbs",
-  "orbSlot": "Orb color {{index}}",
+    "orbHint": "Pick up to three colors. They become morphing glow clouds behind the app and mix only where they overlap.",
+    "orbAdd": "Add orb color",
+    "orbClear": "Clear orbs",
+    "orbSlot": "Orb color {{index}}",
     "title": "Color scheme",
     "hint": "Each scheme uses the same bottom-glow look, matched to its home-screen icon.",
     "summary": "{{value}}",
@@ -698,5 +700,17 @@
     },
     "customHint": "Pick any color for the bottom glow. Mid and base shades are derived from it.",
     "matchIconCustomNote": "Custom colors use the nearest preset icon, because a unique icon can't be generated on the device."
+  },
+  "prompts": {
+    "hint": "Tap a prompt to edit its name and text, add your own, or restore the defaults. Saving replaces the built-in list.",
+    "newPromptName": "New prompt",
+    "name": "Name",
+    "body": "Prompt text",
+    "add": "Add prompt",
+    "restoreDefaults": "Restore default prompts",
+    "editPrompt": "Edit {{name}}",
+    "deleteConfirmTitle": "Delete prompt?",
+    "deleteConfirm": "Delete \"{{name}}\"? This only changes the preloaded prompt library.",
+    "empty": "No prompts. Add one or restore the defaults."
   }
 }

@@ -56,3 +56,7 @@ export const PINNED_PROJECTS_STORAGE_KEY = 'opencode-mobile.pinned-projects';
 
 /** Configurable repository root directories for discovery. */
 export const REPO_ROOTS_STORAGE_KEY = 'opencode-mobile.repo-roots';
+
+/** Chat library re-grouping: sessionId -> the project folder the app shows it
+ *  under. App-side only; the server keeps the session in its own directory. */
+export const CHAT_PROJECT_OVERRIDES_STORAGE_KEY = 'opencode-mobile.chat-project-overrides';

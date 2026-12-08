@@ -8,7 +8,8 @@
       "advanced": "高级",
       "appearance": "外观",
       "permissions": "审批",
-      "services": "服务"
+      "services": "服务",
+      "prompts": "提示词"
     },
     "summaries": {
       "configuredCount": "已配置 {{value}} 个",
@@ -16,7 +17,8 @@
       "replyPlaybackOff": "回复播放已关闭",
       "advanced": "编辑器、常规、MCP 服务器和诊断",
       "permissions": "已保存 {{value}} 项",
-      "services": "已公开 {{value}}"
+      "services": "已公开 {{value}}",
+      "prompts": "{{value}} 个已保存提示词"
     }
   },
   "connection": {
@@ -100,7 +102,7 @@
     "apiKey": "API 密钥",
     "pasteApiKey": "粘贴你的 API 密钥",
     "chooseModels": "选择在聊天中显示哪些已配置的模型。你在聊天中最后选择的模型会保留用于新聊天。",
-"modelsTitle": "模型",
+    "modelsTitle": "模型",
     "configuredProviders": "已配置的提供商",
     "addProvider": "添加提供商",
     "connectFirst": "请先连接以加载提供商。",
@@ -674,10 +676,10 @@
   },
   "schemes": {
     "orbTitle": "混合光球",
-  "orbHint": "最多选择三种颜色。它们会成为应用背后不断变形的发光云，仅在重叠处混合。",
-  "orbAdd": "添加光球颜色",
-  "orbClear": "清除光球",
-  "orbSlot": "光球颜色 {{index}}",
+    "orbHint": "最多选择三种颜色。它们会成为应用背后不断变形的发光云，仅在重叠处混合。",
+    "orbAdd": "添加光球颜色",
+    "orbClear": "清除光球",
+    "orbSlot": "光球颜色 {{index}}",
     "title": "配色方案",
     "hint": "每种方案都是底部最亮的同一风格，并与其主屏幕图标配色一致。",
     "summary": "{{value}}",
@@ -698,5 +700,17 @@
     },
     "customHint": "为底部光晕选择任意颜色。中间色和底色会由此派生。",
     "matchIconCustomNote": "自定义颜色会使用最接近的预设图标，因为无法在设备上生成专属图标。"
+  },
+  "prompts": {
+    "hint": "点按提示词可编辑名称和正文、添加自定义内容或恢复默认。保存后将替换内置列表。",
+    "newPromptName": "新提示词",
+    "name": "名称",
+    "body": "提示词正文",
+    "add": "添加提示词",
+    "restoreDefaults": "恢复默认提示词",
+    "editPrompt": "编辑 {{name}}",
+    "deleteConfirmTitle": "删除提示词？",
+    "deleteConfirm": "要删除“{{name}}”吗？这只会更改预设提示词库。",
+    "empty": "暂无提示词。请添加一个或恢复默认。"
   }
 }

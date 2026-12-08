@@ -1,13 +1,27 @@
-import { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useWorkspaces } from '@/providers/workspace-context';
 import { librarySessions } from '@/providers/workspace-library';
 import type { SessionTarget } from '@/providers/workspace-types';
+import { loadChatProjectOverrides, saveChatProjectOverrides } from '@/lib/chat-project-overrides';
+import type { ChatProjectOverride } from '@/lib/chat-project-overrides';
 export function useWorkspaceLibrary() {
   const registry = useWorkspaces();
   const { ensure, snapshots } = registry;
   const latest = useRef(snapshots);
   useLayoutEffect(() => { latest.current = snapshots; }, [snapshots]);
-  const sessions = useMemo(() => librarySessions(registry.connections, registry.snapshots, registry.focus), [registry.connections, registry.snapshots, registry.focus]);
+  const [overrides, setOverrides] = useState<ChatProjectOverride[]>([]);
+  useEffect(() => { void loadChatProjectOverrides().then(setOverrides); }, []);
+  const sessions = useMemo(() => librarySessions(registry.connections, registry.snapshots, registry.focus, overrides), [registry.connections, registry.snapshots, registry.focus, overrides]);
+  // "Move to project folder": re-groups the chat under another project folder
+  // in the library. App-side only; the server keeps the session in its own
+  // directory, so this never touches the conversation itself.
+  const moveSession = useCallback(async (sessionId: string, projectPath: string) => {
+    setOverrides((prev) => {
+      const next = [...prev.filter((entry) => entry.sessionId !== sessionId), { sessionId, projectPath }];
+      void saveChatProjectOverrides(next);
+      return next;
+    });
+  }, []);
   const refresh = useCallback(async () => {
     await Promise.all(Object.values(latest.current).map((runtime) => runtime.values.currentSessionValue.activeSessions.refresh()));
   }, []);
@@ -20,5 +34,5 @@ export function useWorkspaceLibrary() {
     else library.toggleFavoriteSession(target.sessionId, target.projectPath, title);
     await refresh();
   }, [ensure, refresh]);
-  return { sessions, refresh, manage };
+  return { sessions, refresh, manage, moveSession };
 }

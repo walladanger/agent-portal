@@ -134,7 +134,8 @@
     "startDictation": "Start dictation",
     "stopDictation": "Stop dictation",
     "sendTask": "Send task",
-    "stopTask": "Stop task"
+    "stopTask": "Stop task",
+    "preloadedPrompts": "Preloaded prompts"
   },
   "header": {
     "pricingUnavailable": "Pricing unavailable",
@@ -197,7 +198,9 @@
     "noArchivedChats": "No archived chats.",
     "newChat": "New chat",
     "running": "Running",
-    "noMatchingChats": "No chats match your search."
+    "noMatchingChats": "No chats match your search.",
+    "quickMenu": "Quick actions for {{title}}",
+    "moveToProject": "Move to project folder"
   },
   "overlay": {
     "conversationMode": "Conversation mode",
@@ -319,5 +322,12 @@
     "approvals": "Approvals",
     "usage": "Session usage",
     "open": "More options"
+  },
+  "prompts": {
+    "title": "Preloaded prompts",
+    "empty": "No prompts yet",
+    "emptyHint": "Add prompts in Settings → Prompts.",
+    "sendNow": "Send now",
+    "insertHint": "Inserts the prompt into the composer for editing"
   }
 }

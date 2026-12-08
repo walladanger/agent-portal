@@ -31,8 +31,10 @@ import {
 } from '@/components/settings/settings-sections';
 import { useNotificationSetup } from '@/components/settings/use-notification-setup';
 import { BackgroundSection } from '@/components/settings/sections/background-section';
+import { PromptsSection } from '@/components/settings/sections/prompts-section';
 import { TextFontsPanel } from '@/components/settings/appearance/text-fonts-panel';
 import { normalizeTranscriptFontSize, TRANSCRIPT_FONT_SIZE_MAX, TRANSCRIPT_FONT_SIZE_MIN } from '@/providers/opencode-preferences';
+import { resolvePromptLibrary } from '@/lib/chat-prompts';
 import { useBackground } from '@/providers/background-context';
 import { AiSettingsPanel } from '@/components/settings/ai-settings-panel';
 import { useVoiceSetup } from '@/components/settings/use-voice-setup';
@@ -175,6 +177,14 @@ function SettingsContent() {
       render: () => <BackgroundSection palette={palette} />,
     },
     {
+      id: 'prompts',
+      icon: 'chat',
+      title: t('settings:screen.categories.prompts'),
+      summary: t('settings:screen.summaries.prompts', { value: resolvePromptLibrary(chatPreferences.prompts).length }),
+      onPress: () => setOpenSection('prompts'),
+      render: () => <PromptsSection chatPreferences={chatPreferences} palette={palette} updateChatPreferences={updateChatPreferences} />,
+    },
+    {
       id: 'general', icon: 'settings', title: t('common:servers.appSettings'), summary: t('common:servers.appSettingsSummary'),
       onPress: () => setOpenSection('general'), render: () => <>
           <TextFontsPanel palette={palette} chatTextSize={{
@@ -238,7 +248,7 @@ function SettingsContent() {
       </Appbar.Header>
       <ScrollView style={[styles.screen, { backgroundColor: palette.background }]} contentContainerStyle={styles.content}>
         {[{ label: t('common:servers.serverSettings'), ids: ['ai', 'advanced', 'permissions'], server: true },
-          { label: t('common:servers.appSettings'), ids: ['connection', 'appearance', 'general', 'notifications', 'voice'], server: false }].map((group) => <View key={group.label} style={{ gap: tokens.spacing.md, marginBottom: tokens.spacing.xl - 4 }}>
+          { label: t('common:servers.appSettings'), ids: ['connection', 'appearance', 'prompts', 'general', 'notifications', 'voice'], server: false }].map((group) => <View key={group.label} style={{ gap: tokens.spacing.md, marginBottom: tokens.spacing.xl - 4 }}>
           <Text variant="titleMedium">{group.label}</Text>
           {group.server ? <ServerContextPicker /> : null}
           <View style={[styles.categoryGroup, { backgroundColor: palette.surface, borderColor: palette.border, borderRadius: tokens.radius.lg }]}>

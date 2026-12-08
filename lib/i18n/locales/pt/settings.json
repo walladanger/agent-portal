@@ -8,7 +8,8 @@
       "advanced": "Avançado",
       "appearance": "Aparência",
       "permissions": "Aprovações",
-      "services": "Serviços"
+      "services": "Serviços",
+      "prompts": "Prompts"
     },
     "summaries": {
       "configuredCount": "{{value}} configurados",
@@ -16,7 +17,8 @@
       "replyPlaybackOff": "Reprodução de respostas desativada",
       "advanced": "Editor, geral, servidores MCP e diagnósticos",
       "permissions": "{{value}} salvos",
-      "services": "{{value}} expostos"
+      "services": "{{value}} expostos",
+      "prompts": "{{value}} prompts salvos"
     }
   },
   "connection": {
@@ -100,7 +102,7 @@
     "apiKey": "Chave de API",
     "pasteApiKey": "Cole sua chave de API",
     "chooseModels": "Escolha quais modelos configurados aparecem no chat. O último modelo que você escolher no chat continua selecionado para novos chats.",
-"modelsTitle": "Modelos",
+    "modelsTitle": "Modelos",
     "configuredProviders": "Provedores configurados",
     "addProvider": "Adicionar provedor",
     "connectFirst": "Conecte-se primeiro para carregar os provedores.",
@@ -674,10 +676,10 @@
   },
   "schemes": {
     "orbTitle": "Orbes misturadas",
-  "orbHint": "Escolha até três cores. Viram nuvens de luz que mudam de forma atrás do app e se misturam só onde se sobrepõem.",
-  "orbAdd": "Adicionar cor de orbe",
-  "orbClear": "Limpar orbes",
-  "orbSlot": "Cor de orbe {{index}}",
+    "orbHint": "Escolha até três cores. Viram nuvens de luz que mudam de forma atrás do app e se misturam só onde se sobrepõem.",
+    "orbAdd": "Adicionar cor de orbe",
+    "orbClear": "Limpar orbes",
+    "orbSlot": "Cor de orbe {{index}}",
     "title": "Esquema de cores",
     "hint": "Cada esquema usa o mesmo brilho na base, combinado com o seu ícone.",
     "summary": "{{value}}",
@@ -698,5 +700,17 @@
     },
     "customHint": "Escolha qualquer cor para o brilho na parte de baixo. Os tons médios e a base são derivados dela.",
     "matchIconCustomNote": "Cores personalizadas usam o ícone do esquema mais próximo, porque um ícone exclusivo não pode ser gerado no dispositivo."
+  },
+  "prompts": {
+    "hint": "Toque em um prompt para editar nome e texto, adicione os seus ou restaure os padrão. Salvar substitui a lista integrada.",
+    "newPromptName": "Novo prompt",
+    "name": "Nome",
+    "body": "Texto do prompt",
+    "add": "Adicionar prompt",
+    "restoreDefaults": "Restaurar prompts padrão",
+    "editPrompt": "Editar {{name}}",
+    "deleteConfirmTitle": "Excluir prompt?",
+    "deleteConfirm": "Excluir \"{{name}}\"? Isso altera apenas a biblioteca de prompts pré-carregados.",
+    "empty": "Nenhum prompt. Adicione um ou restaure os padrão."
   }
 }

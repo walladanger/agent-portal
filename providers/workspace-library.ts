@@ -2,12 +2,14 @@ import type { Session, SessionStatus } from '@/lib/opencode/types';
 import type { ConnectionRecord, WorkspaceSnapshot, WorkspaceTarget } from '@/providers/workspace-types';
 import { sessionKey } from '@/providers/workspace-types';
 import { getConnectionScope } from '@/lib/connection-scope';
+import type { ChatProjectOverride } from '@/lib/chat-project-overrides';
 export type LibrarySession = WorkspaceTarget & {
   sessionId: string; session: Session; status: SessionStatus; serverName: string; preview?: string;
   current: boolean; favorite: boolean; connected: boolean;
 };
-export function librarySessions(connections: ConnectionRecord[], snapshots: Record<string, WorkspaceSnapshot>, focus?: WorkspaceTarget) {
+export function librarySessions(connections: ConnectionRecord[], snapshots: Record<string, WorkspaceSnapshot>, focus?: WorkspaceTarget, overrides: ChatProjectOverride[] = []) {
   const rows = new Map<string, LibrarySession>();
+  const overrideBySession = new Map(overrides.map((override) => [override.sessionId, override.projectPath]));
   for (const entry of connections) {
     const runtimes = Object.entries(snapshots).filter(([key]) => (JSON.parse(key) as string[])[0] === entry.id).map(([, runtime]) => runtime);
     const primary = runtimes[0];
@@ -15,7 +17,7 @@ export function librarySessions(connections: ConnectionRecord[], snapshots: Reco
     const label = connections.filter((other) => other.name === entry.name).length > 1 ? `${entry.name} · ${new URL(entry.settings.serverUrl).host}` : entry.name;
     const scope = getConnectionScope(entry.settings);
     for (const runtime of runtimes) for (const session of [...runtime.catalogSessions, ...runtime.values.sessionLibraryValue.sessions]) {
-      const projectPath = session.directory || runtime.values.projectsValue.activeProjectPath;
+      const projectPath = overrideBySession.get(session.id) || session.directory || runtime.values.projectsValue.activeProjectPath;
       if (!projectPath || session.time.archived) continue;
       const target = { connectionId: entry.id, projectPath, sessionId: session.id };
       const key = sessionKey(target);

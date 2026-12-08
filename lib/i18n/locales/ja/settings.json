@@ -8,7 +8,8 @@
       "advanced": "詳細設定",
       "appearance": "表示",
       "permissions": "承認",
-      "services": "サービス"
+      "services": "サービス",
+      "prompts": "プロンプト"
     },
     "summaries": {
       "configuredCount": "{{value}} 件設定済み",
@@ -16,7 +17,8 @@
       "replyPlaybackOff": "返信の再生オフ",
       "advanced": "エディター、一般、MCPサーバー、診断",
       "permissions": "{{value}} 件保存済み",
-      "services": "{{value}} 件公開"
+      "services": "{{value}} 件公開",
+      "prompts": "{{value}} 件の保存済みプロンプト"
     }
   },
   "connection": {
@@ -100,7 +102,7 @@
     "apiKey": "API キー",
     "pasteApiKey": "API キーを貼り付け",
     "chooseModels": "チャットに表示する設定済みモデルを選択します。チャットで最後に選んだモデルが新しいチャットでも選択されたままになります。",
-"modelsTitle": "モデル",
+    "modelsTitle": "モデル",
     "configuredProviders": "設定済みプロバイダー",
     "addProvider": "プロバイダーを追加",
     "connectFirst": "まず接続してプロバイダーを読み込んでください。",
@@ -674,10 +676,10 @@
   },
   "schemes": {
     "orbTitle": "ブレンドオーブ",
-  "orbHint": "最大3色を選択できます。アプリの背景に形を変える光の雲になり、重なった部分だけ混ざります。",
-  "orbAdd": "オーブの色を追加",
-  "orbClear": "オーブを消去",
-  "orbSlot": "オーブの色 {{index}}",
+    "orbHint": "最大3色を選択できます。アプリの背景に形を変える光の雲になり、重なった部分だけ混ざります。",
+    "orbAdd": "オーブの色を追加",
+    "orbClear": "オーブを消去",
+    "orbSlot": "オーブの色 {{index}}",
     "title": "カラースキーム",
     "hint": "どのスキームも画面下からの同じ光で、アイコンの色と揃えています。",
     "summary": "{{value}}",
@@ -698,5 +700,17 @@
     },
     "customHint": "下部のグローに好きな色を選べます。中間色とベースはその色から作られます。",
     "matchIconCustomNote": "カスタムカラーでは、端末上で専用アイコンを作れないため、いちばん近いプリセットのアイコンを使います。"
+  },
+  "prompts": {
+    "hint": "プロンプトをタップして名前と本文を編集、追加、または既定に戻せます。保存すると内蔵リストが置き換わります。",
+    "newPromptName": "新しいプロンプト",
+    "name": "名前",
+    "body": "プロンプト本文",
+    "add": "プロンプトを追加",
+    "restoreDefaults": "既定のプロンプトを復元",
+    "editPrompt": "{{name}} を編集",
+    "deleteConfirmTitle": "プロンプトを削除しますか？",
+    "deleteConfirm": "「{{name}}」を削除しますか？これはプリセットプロンプトのライブラリのみの変更です。",
+    "empty": "プロンプトがありません。追加するか、既定を復元してください。"
   }
 }

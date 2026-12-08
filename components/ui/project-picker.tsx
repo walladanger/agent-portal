@@ -26,12 +26,16 @@ export function ProjectPickerButton({ onPress }: { onPress: () => void }) {
   </Pressable>;
 }
 
-export function ProjectPicker({ visible, onClose, activePath, onSelected, testID }: {
+export function ProjectPicker({ visible, onClose, activePath, onSelected, testID, pickMode = false, onPick }: {
   visible: boolean;
   onClose: () => void;
   activePath?: string;
   onSelected?: () => void;
   testID?: string;
+  /** Select-only mode: picking a project calls onPick instead of switching the
+   *  global active project (used by the chat quick menu's "move to project"). */
+  pickMode?: boolean;
+  onPick?: (path: string) => void;
 }) {
   const { t } = useTranslation();
   const palette = Colors[useColorScheme() ?? 'light'];
@@ -69,6 +73,7 @@ export function ProjectPicker({ visible, onClose, activePath, onSelected, testID
   };
   const close = () => { setAdding(false); setDirectory(''); setError(undefined); onClose(); };
   const activate = async (target: WorkspaceTarget) => {
+    if (pickMode && onPick) { onPick(target.projectPath); close(); return; }
     await registry.activate(target);
     onSelected?.();
     close();

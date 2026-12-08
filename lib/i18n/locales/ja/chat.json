@@ -134,7 +134,8 @@
     "startDictation": "音声入力を開始",
     "stopDictation": "音声入力を停止",
     "sendTask": "タスクを送信",
-    "stopTask": "タスクを停止"
+    "stopTask": "タスクを停止",
+    "preloadedPrompts": "プリセットプロンプト"
   },
   "header": {
     "pricingUnavailable": "料金を取得できません",
@@ -197,7 +198,9 @@
     "noArchivedChats": "アーカイブ済みチャットはありません。",
     "newChat": "新しいチャット",
     "running": "実行中",
-    "noMatchingChats": "検索に一致するチャットがありません。"
+    "noMatchingChats": "検索に一致するチャットがありません。",
+    "quickMenu": "{{title}}のクイック操作",
+    "moveToProject": "プロジェクトフォルダへ移動"
   },
   "overlay": {
     "conversationMode": "会話モード",
@@ -319,5 +322,12 @@
     "approvals": "Approvals",
     "usage": "Session usage",
     "open": "More options"
+  },
+  "prompts": {
+    "title": "プリセットプロンプト",
+    "empty": "プロンプトはまだありません",
+    "emptyHint": "設定 → プロンプトで追加できます。",
+    "sendNow": "今すぐ送信",
+    "insertHint": "プロンプトを入力欄に挿入して編集できます"
   }
 }

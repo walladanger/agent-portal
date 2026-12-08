@@ -8,7 +8,8 @@
       "advanced": "Erweitert",
       "appearance": "Darstellung",
       "permissions": "Genehmigungen",
-      "services": "Dienste"
+      "services": "Dienste",
+      "prompts": "Prompts"
     },
     "summaries": {
       "configuredCount": "{{value}} konfiguriert",
@@ -16,7 +17,8 @@
       "replyPlaybackOff": "Antwortwiedergabe aus",
       "advanced": "Editor, Allgemeines, MCP-Server und Diagnose",
       "permissions": "{{value}} gespeichert",
-      "services": "{{value}} freigegeben"
+      "services": "{{value}} freigegeben",
+      "prompts": "{{value}} gespeicherte Prompts"
     }
   },
   "connection": {
@@ -100,7 +102,7 @@
     "apiKey": "API-Schlüssel",
     "pasteApiKey": "Füge deinen API-Schlüssel ein",
     "chooseModels": "Wähle aus, welche konfigurierten Modelle im Chat erscheinen. Das zuletzt im Chat gewählte Modell bleibt für neue Chats ausgewählt.",
-"modelsTitle": "Modelle",
+    "modelsTitle": "Modelle",
     "configuredProviders": "Konfigurierte Anbieter",
     "addProvider": "Anbieter hinzufügen",
     "connectFirst": "Stelle zuerst eine Verbindung her, um Anbieter zu laden.",
@@ -674,10 +676,10 @@
   },
   "schemes": {
     "orbTitle": "Mix-Orbs",
-  "orbHint": "Wähle bis zu drei Farben. Sie werden zu formverändernden Leuchtwolken hinter der App und mischen sich nur, wo sie sich überlappen.",
-  "orbAdd": "Orb-Farbe hinzufügen",
-  "orbClear": "Orbs löschen",
-  "orbSlot": "Orb-Farbe {{index}}",
+    "orbHint": "Wähle bis zu drei Farben. Sie werden zu formverändernden Leuchtwolken hinter der App und mischen sich nur, wo sie sich überlappen.",
+    "orbAdd": "Orb-Farbe hinzufügen",
+    "orbClear": "Orbs löschen",
+    "orbSlot": "Orb-Farbe {{index}}",
     "title": "Farbschema",
     "hint": "Jedes Schema hat denselben Glanz von unten, abgestimmt auf sein Startbildschirm-Symbol.",
     "summary": "{{value}}",
@@ -698,5 +700,17 @@
     },
     "customHint": "Wähle eine beliebige Farbe für das untere Leuchten. Mitteltöne und Basis werden daraus abgeleitet.",
     "matchIconCustomNote": "Eigene Farben verwenden das nächstgelegene Schema-Symbol, weil sich auf dem Gerät kein eigenes Symbol erzeugen lässt."
+  },
+  "prompts": {
+    "hint": "Tippe einen Prompt an, um Name und Text zu bearbeiten, füge eigene hinzu oder stelle die Standardliste wieder her. Beim Speichern wird die eingebaute Liste ersetzt.",
+    "newPromptName": "Neuer Prompt",
+    "name": "Name",
+    "body": "Prompt-Text",
+    "add": "Prompt hinzufügen",
+    "restoreDefaults": "Standard-Prompts wiederherstellen",
+    "editPrompt": "{{name}} bearbeiten",
+    "deleteConfirmTitle": "Prompt löschen?",
+    "deleteConfirm": "\"{{name}}\" löschen? Das ändert nur die Bibliothek der vorinstallierten Prompts.",
+    "empty": "Keine Prompts. Füge einen hinzu oder stelle die Standardliste wieder her."
   }
 }

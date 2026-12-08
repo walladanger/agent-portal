@@ -134,7 +134,8 @@
     "startDictation": "बोलकर लिखना शुरू करें",
     "stopDictation": "बोलकर लिखना रोकें",
     "sendTask": "कार्य भेजें",
-    "stopTask": "कार्य रोकें"
+    "stopTask": "कार्य रोकें",
+    "preloadedPrompts": "प्रीलोडेड प्रॉम्प्ट"
   },
   "header": {
     "pricingUnavailable": "मूल्य निर्धारण अनुपलब्ध",
@@ -197,7 +198,9 @@
     "noArchivedChats": "कोई संग्रहीत चैट नहीं।",
     "newChat": "नई चैट",
     "running": "चल रहा है",
-    "noMatchingChats": "आपकी खोज से कोई चैट मेल नहीं खाती।"
+    "noMatchingChats": "आपकी खोज से कोई चैट मेल नहीं खाती।",
+    "quickMenu": "{{title}} के लिए त्वरित क्रियाएँ",
+    "moveToProject": "प्रोजेक्ट फ़ोल्डर में ले जाएँ"
   },
   "overlay": {
     "conversationMode": "बातचीत मोड",
@@ -319,5 +322,12 @@
     "approvals": "Approvals",
     "usage": "Session usage",
     "open": "More options"
+  },
+  "prompts": {
+    "title": "प्रीलोडेड प्रॉम्प्ट",
+    "empty": "अभी कोई प्रॉम्प्ट नहीं",
+    "emptyHint": "सेटिंग्स → प्रॉम्प्ट में प्रॉम्प्ट जोड़ें।",
+    "sendNow": "अभी भेजें",
+    "insertHint": "संपादन के लिए प्रॉम्प्ट को कम्पोज़र में डालता है"
   }
 }
