@@ -16,12 +16,16 @@ export function ProjectOptions({
   activePath,
   onSelect,
   onRemove,
+  onTogglePin,
+  pinnedPaths = [],
   disabled = false,
 }: {
   projects: OpencodeProject[];
   activePath?: string;
   onSelect: (path: string) => void;
   onRemove?: (path: string) => void;
+  onTogglePin?: (path: string) => void;
+  pinnedPaths?: string[];
   disabled?: boolean;
 }) {
   const { t } = useTranslation();
@@ -56,6 +60,16 @@ export function ProjectOptions({
               <NativeText numberOfLines={1} style={{ color: palette.muted }}>{project.path}</NativeText>
             </View>
           </Pressable>
+          {onTogglePin ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={pinnedPaths.includes(project.path) ? "Unpin project" : "Pin project"}
+              testID={`project-pin-${project.path}`}
+              onPress={() => onTogglePin(project.path)}
+              style={styles.projectRemove}>
+              <MaterialCommunityIcons name={pinnedPaths.includes(project.path) ? "pin" : "pin-outline"} size={18} color={pinnedPaths.includes(project.path) ? palette.tint : palette.muted} />
+            </Pressable>
+          ) : null}
           {onRemove ? (
             <Pressable
               accessibilityRole="button"
