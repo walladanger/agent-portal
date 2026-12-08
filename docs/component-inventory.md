@@ -1001,3 +1001,9 @@ picker and provider selection action; Terminal follows that directory.
 - `workspace-select.tsx`: the house NativeSelect with an outlined button trigger. `OverlaySheet` bridges workspace context through the Paper portal host.
 
 Terminal selection uses one continuous list with a server chip on each row, without empty workspace headings. With one configured workspace connection, server filters, selectors, chips and redundant scope labels are hidden across Chat, Projects, Terminal and Settings; both Settings section headings, project context and connection management remain available. Disconnected connections still count, so cached rows keep their ownership visible. Multi-server controls return automatically when a second connection is added.
+## Local AI Manager surfaces
+
+- `app/(tabs)/local-ai.tsx`: thin screen controller wired into existing tab and home-grid navigation (`app/(tabs)/_layout.tsx`, `app/(tabs)/menu.tsx`). Preserves existing OpenCode connectivity and renders dark/slate collapsible cards.
+- `components/local-ai/host-telemetry-card.tsx`: Dashboard card showing host health, CPU/RAM, per-GPU temperature/utilization/power/VRAM, aggregate compute VRAM, active loaded models, and active OpenCode/OpenBot sessions derived from `providers/local-ai-dashboard.ts`. Displays explicit `PREVIEW (NO LIVE DATA)`, `STALE`, `OFFLINE`, `REVOKED`, or `AUTH ERROR` states and never fabricates live hardware readings.
+- `components/local-ai/local-ai-card.tsx`: shared collapsible card wrapper, connection status banner, and confirmation modal for disruptive operations.
+- `components/local-ai/provider-models-card.tsx`, `agent-tasks-card.tsx`, and `remote-gateway-settings-card.tsx`: provider model controls, agent task receipts, and remote gateway route/token settings.

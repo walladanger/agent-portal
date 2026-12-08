@@ -2,12 +2,11 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
 
 import type {
-  GatewayAgentSessionSummary,
-  GatewayStatusSnapshot,
   HostTelemetrySnapshot,
   OpenBotBridgeStatus,
 } from '@/lib/local-ai/types';
 import { formatMbAsGb } from '@/lib/local-ai/vram';
+import type { LocalAiDashboardViewModel } from '@/providers/local-ai-dashboard';
 
 import { LocalAiCollapsibleCard, type LocalAiPalette } from './local-ai-card';
 
@@ -29,35 +28,16 @@ function ProgressMeter({
 }
 
 export function HostTelemetryCard({
-  isFixturePreview,
+  dashboard,
   telemetry,
-  status,
-  opencodeSessions,
   openbotStatus,
   palette,
 }: {
-  isFixturePreview: boolean;
+  dashboard: LocalAiDashboardViewModel;
   telemetry?: HostTelemetrySnapshot;
-  status: GatewayStatusSnapshot;
-  opencodeSessions: GatewayAgentSessionSummary[];
   openbotStatus: OpenBotBridgeStatus;
   palette: LocalAiPalette;
 }) {
-  const badge = isFixturePreview
-    ? 'PREVIEW (NO LIVE DATA)'
-    : telemetry?.health === 'healthy'
-      ? 'HEALTHY'
-      : telemetry?.health === 'degraded'
-        ? 'DEGRADED'
-        : 'OFFLINE';
-  const badgeTone = isFixturePreview
-    ? 'neutral'
-    : telemetry?.health === 'healthy'
-      ? 'success'
-      : telemetry?.health === 'degraded'
-        ? 'warning'
-        : 'danger';
-
   const subtitle = telemetry
     ? `${telemetry.gpus.length} GPU(s) · ${formatMbAsGb(telemetry.aggregateVramUsedMb)} / ${formatMbAsGb(telemetry.aggregateVramTotalMb)} Compute VRAM`
     : 'Awaiting live host telemetry from gateway';
@@ -66,10 +46,32 @@ export function HostTelemetryCard({
     <LocalAiCollapsibleCard
       title="Host & GPU Telemetry"
       subtitle={subtitle}
-      badge={badge}
-      badgeTone={badgeTone}
+      badge={dashboard.healthBadge}
+      badgeTone={dashboard.healthTone}
       palette={palette}
       testID="local-ai-telemetry-card">
+      {dashboard.isStaleOrOffline && dashboard.staleOrOfflineMessage ? (
+        <View
+          style={[
+            styles.staleBox,
+            {
+              borderColor: dashboard.healthTone === 'danger' ? palette.danger : palette.warning,
+              backgroundColor:
+                dashboard.healthTone === 'danger' ? `${palette.danger}16` : `${palette.warning}16`,
+            },
+          ]}
+          testID="local-ai-dashboard-stale-notice">
+          <Text style={{ color: palette.text, fontWeight: '600', fontSize: 12 }}>
+            {dashboard.staleOrOfflineMessage}
+          </Text>
+          {dashboard.lastReportedAt ? (
+            <Text style={{ color: palette.muted, fontSize: 11 }}>
+              Last reported: {dashboard.lastReportedAt}
+            </Text>
+          ) : null}
+        </View>
+      ) : null}
+
       {!telemetry ? (
         <View style={[styles.emptyBox, { borderColor: palette.border, backgroundColor: palette.surfaceSolid }]}>
           <Text style={{ color: palette.text, fontWeight: '600', fontSize: 13 }}>
@@ -94,10 +96,12 @@ export function HostTelemetryCard({
             <View style={[styles.metricTile, { backgroundColor: palette.surfaceSolid, borderColor: palette.border }]}>
               <Text style={[styles.metricLabel, { color: palette.muted }]}>System RAM</Text>
               <Text style={[styles.metricValue, { color: palette.text }]}>
-                {telemetry.ramUsedMb !== undefined && telemetry.ramTotalMb !== undefined ? `${formatMbAsGb(telemetry.ramUsedMb)} / ${formatMbAsGb(telemetry.ramTotalMb)}` : 'RAM n/a'}
+                {telemetry.ramUsedMb !== undefined && telemetry.ramTotalMb !== undefined
+                  ? `${formatMbAsGb(telemetry.ramUsedMb)} / ${formatMbAsGb(telemetry.ramTotalMb)}`
+                  : 'RAM n/a'}
               </Text>
               <ProgressMeter
-                ratio={(telemetry.ramTotalMb ?? 0) > 0 ? (telemetry.ramUsedMb ?? 0) / telemetry.ramTotalMb! : 0}
+                ratio={dashboard.ramRatio ?? 0}
                 color={palette.tint}
                 palette={palette}
               />
@@ -114,9 +118,9 @@ export function HostTelemetryCard({
               </Text>
             </View>
             <ProgressMeter
-              ratio={telemetry.aggregateVramTotalMb > 0 ? telemetry.aggregateVramUsedMb / telemetry.aggregateVramTotalMb : 0}
+              ratio={dashboard.aggregateVramRatio ?? 0}
               color={
-                telemetry.aggregateVramTotalMb > 0 && telemetry.aggregateVramUsedMb / telemetry.aggregateVramTotalMb > 0.88
+                (dashboard.aggregateVramRatio ?? 0) > 0.88
                   ? palette.warning
                   : palette.success
               }
@@ -174,15 +178,58 @@ export function HostTelemetryCard({
           Active Runtime Summary
         </Text>
         <Text style={{ color: palette.muted, fontSize: 12 }}>
-          Loaded models: {status.activeModelCount} · OpenCode sessions: {opencodeSessions.length} · OpenBot bridge:{' '}
-          {openbotStatus.connected ? `Connected (${openbotStatus.mode})` : 'Offline'} ({openbotStatus.activeTasks.length} tasks)
+          Loaded models: {telemetry ? dashboard.activeModelCount : 'Unavailable'}{' \u00b7 '}OpenCode sessions:{' '}
+          {dashboard.sessions.totalOpencodeSessions === undefined
+            ? 'Unavailable'
+            : `${dashboard.sessions.totalOpencodeSessions} (${dashboard.sessions.activeOpencodeSessions} active)`}{' \u00b7 '}OpenBot bridge:{' '}
+          {dashboard.sessions.activeOpenbotTasks === undefined
+            ? 'Unavailable'
+            : `${openbotStatus.connected ? `Connected (${openbotStatus.mode})` : 'Offline'} (${dashboard.sessions.activeOpenbotTasks} active)`}
         </Text>
+
+        {dashboard.activeModels.length > 0 ? (
+          <View style={styles.activeList} testID="local-ai-active-models">
+            {dashboard.activeModels.map((model) => (
+              <View
+                key={model.key}
+                style={[styles.activeRow, { backgroundColor: palette.surfaceSolid, borderColor: palette.border }]}>
+                <Text style={{ color: palette.text, fontWeight: '600', fontSize: 12 }} numberOfLines={1}>
+                  {model.name}
+                </Text>
+                <Text style={{ color: palette.muted, fontSize: 11 }}>
+                  {model.providerLabel}
+                  {model.quantization ? ` · ${model.quantization}` : ''}
+                  {model.contextLength ? ` · ${model.contextLength} ctx` : ''}
+                </Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
+
+        {dashboard.sessions.activeItems.length > 0 ? (
+          <View style={styles.activeList} testID="local-ai-active-sessions">
+            {dashboard.sessions.activeItems.map((session) => (
+              <View
+                key={`${session.agent}:${session.id}`}
+                style={[styles.activeRow, { backgroundColor: palette.surfaceSolid, borderColor: palette.border }]}>
+                <Text style={{ color: palette.text, fontWeight: '600', fontSize: 12 }} numberOfLines={1}>
+                  [{session.agent}] {session.title}
+                </Text>
+                <Text style={{ color: palette.muted, fontSize: 11 }}>
+                  {session.status}
+                  {session.modelId ? ` · ${session.modelId}` : ''}
+                </Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
       </View>
     </LocalAiCollapsibleCard>
   );
 }
 
 const styles = StyleSheet.create({
+  staleBox: { borderRadius: 12, borderWidth: 1, padding: 10, gap: 4 },
   emptyBox: { borderRadius: 12, borderWidth: 1, padding: 12, gap: 4 },
   metricsRow: { flexDirection: 'row', gap: 10 },
   metricTile: { flex: 1, borderRadius: 12, borderWidth: 1, padding: 10, gap: 6 },
@@ -195,5 +242,7 @@ const styles = StyleSheet.create({
   statChip: { fontSize: 12 },
   meterTrack: { height: 7, borderRadius: 4, overflow: 'hidden' },
   meterFill: { height: '100%', borderRadius: 4 },
-  sessionsSummary: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 10, gap: 2 },
+  sessionsSummary: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 10, gap: 6 },
+  activeList: { gap: 6, marginTop: 2 },
+  activeRow: { borderRadius: 10, borderWidth: 1, paddingHorizontal: 10, paddingVertical: 7, gap: 2 },
 });

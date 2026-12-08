@@ -120,3 +120,18 @@ export function isCurrentLiveSnapshot(snapshotKey: string, connectionKey: string
 export function hasCurrentScope(snapshotKey: string, connectionKey: string, phase: LocalAiConnectionPhase, scopes: string[], required: string): boolean {
   return isCurrentLiveSnapshot(snapshotKey, connectionKey, phase) && scopes.includes(required);
 }
+
+/** A connection change invalidates outstanding reads, even when the same host is selected again. */
+export function createPollGate() {
+  let pending: symbol | undefined;
+  return {
+    begin() {
+      if (pending) return undefined;
+      pending = Symbol();
+      return pending;
+    },
+    owns(ticket: symbol) { return pending === ticket; },
+    release(ticket: symbol) { if (pending === ticket) pending = undefined; },
+    invalidate() { pending = undefined; },
+  };
+}
