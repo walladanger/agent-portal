@@ -357,7 +357,16 @@ export function LocalAiProvider({ children }: PropsWithChildren) {
       pullModel: (provider, payload) => runMutation('local_ai:manage', (client) => client.pullModel(provider, payload)),
       cancelOperation: (operationId, providerId, action = 'cancel') =>
         runMutation('local_ai:manage', (client) => client.cancelOperation(operationId, providerId, action)),
-      assignAgentModel: async () => { throw new LocalAiGatewayError('server_error', 'Agent routing is not supported by this gateway.'); },
+      assignAgentModel: (agentId, payload) =>
+        runMutation('local_ai:manage', (client) => {
+          const provider = bundle.providers.find((entry) => entry.id === payload.provider);
+          if (!bundle.status.assignmentsSupported || provider?.availability !== 'online' ||
+              !provider.capabilities.load || !provider.models.some((model) =>
+                model.id === payload.modelId && (model.status === 'installed' || model.status === 'running'))) {
+            throw new LocalAiGatewayError('server_error', 'This model is unavailable for assignment on the current gateway.');
+          }
+          return client.assignAgentModel(agentId, payload);
+        }),
       submitAgentTask: (agent, payload) =>
         runMutation('agents:run', (client) =>
           agent === 'openbot' ? client.submitOpenbotTask(payload) : client.submitOpencodeTask(payload),

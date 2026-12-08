@@ -28,3 +28,7 @@ Status: local review stage; not ready to publish. Portal was aligned to gateway 
 - Remaining blockers unchanged: production APK signing, physical Android device install, gateway paired-device token revocation (WP-05), and live cellular/host-restart verification.
 
 Changing the gateway or credential clears readings from the previous host. Before the first successful poll, the dashboard shows the current connection or failure status. An unavailable agent endpoint leaves its own session or bridge summary unavailable while reported host metrics remain visible.
+
+## Slice 2 follow-up — saved agent model assignments
+
+Agent Portal recognizes assignment support when the gateway exposes an assignments array in its status response. With a live connection and the model-management scope, enter an agent ID in an online provider's card, select an installed or running model, and confirm. The gateway checks VRAM, loads the model and saves the assignment. The card shows saved assignments after refresh, including the gateway's target GPU when provided. This flow was matched against companion commit e650414 and does not change task submission or the host's context and GPU settings.
