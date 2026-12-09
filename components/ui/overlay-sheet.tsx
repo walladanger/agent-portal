@@ -34,6 +34,7 @@ export function OverlaySheet({ visible, title, onClose, children, headerAction, 
   const insets = useSafeAreaInsets();
   useUpdateBlocker(visible && blockUpdates);
   const { height } = useWindowDimensions();
+  const topPadding = compact ? Math.max(64 + insets.top, height * 0.45) : 64 + insets.top;
   const { t } = useTranslation();
   const palette = Colors[useColorScheme() ?? 'light'];
   const isTools = variant === 'tools';
@@ -67,7 +68,7 @@ export function OverlaySheet({ visible, title, onClose, children, headerAction, 
   );
 
   const content = (
-      <KeyboardAvoidingView behavior="padding" style={[styles.overlay, { paddingTop: compact ? Math.max(64 + insets.top, height * 0.45) : 64 + insets.top }]} testID={testID}>
+      <KeyboardAvoidingView behavior="padding" style={[styles.overlay, { paddingTop: topPadding }]} testID={testID}>
         {dismissible ? <Pressable accessibilityLabel={t('common:actions.closeWithName', { title })} onPress={onClose} style={StyleSheet.absoluteFill}>
           {backdrop}
         </Pressable> : backdrop}
@@ -76,7 +77,7 @@ export function OverlaySheet({ visible, title, onClose, children, headerAction, 
           accessibilityLabel={title}
           accessibilityViewIsModal
           onLayout={handleSheetLayout}
-          style={[styles.sheet, isTools && styles.toolsSheet, !fitContent && { flex: 1 }, { backgroundColor: isTools ? palette.toolPanelRaised : palette.sheet, borderColor }, sheetStyle]}>
+          style={[styles.sheet, isTools && styles.toolsSheet, !fitContent && { flex: 1 }, fitContent && { maxHeight: Math.max(0, height - topPadding) }, { backgroundColor: isTools ? palette.toolPanelRaised : palette.sheet, borderColor }, sheetStyle]}>
           <GestureDetector gesture={pan}>
             <Animated.View style={styles.dragZone}>
               {compact ? <View style={styles.grabberWrap}><View style={[styles.grabber, { backgroundColor: mutedColor }]} /></View> : null}

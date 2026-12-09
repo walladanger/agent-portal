@@ -116,6 +116,7 @@ export function ChatComposer({
   // copy, which lagged a layout pass behind the text on device.
   const [optionsVisible, setOptionsVisible] = useState(false);
   const [promptsVisible, setPromptsVisible] = useState(false);
+  const [modelPickerOpen, setModelPickerOpen] = useState(false);
   const [optionsFocus, setOptionsFocus] = useState<string>();
   const [inputHeight, setInputHeight] = useState(minInputHeight);
   const displayedInputHeight = draft ? Math.min(maxInputHeight, Math.max(minInputHeight, inputHeight)) : minInputHeight;
@@ -128,15 +129,25 @@ export function ChatComposer({
   // highlighted when the icon names a specific tool.
   function openOptions(focus?: string) {
     Keyboard.dismiss();
+    setModelPickerOpen(false);
     setOptionsFocus(focus);
     setOptionsVisible(true);
   }
+  function closeOptions() {
+    setModelPickerOpen(false);
+    setOptionsVisible(false);
+  }
   const modeIcon = chatPreferences.mode === 'build' ? 'hammer-wrench' : chatPreferences.mode === 'plan' ? 'clipboard-text-outline' : 'robot-outline';
   const quickIconSize = slim ? 26 : 30;
+  // The + menu follows the app theme (warm dark chrome) instead of the slate
+  // tool palette so it reads as the same layer as the composer.
+  const tileColors = { surface: palette.surfaceAlt, border: palette.border, text: palette.text, muted: palette.muted, tint: palette.tint, activeBorder: palette.tint };
 
   const modelPicker = (
     <ModelPicker
       compact
+      open={modelPickerOpen}
+      onOpenChange={setModelPickerOpen}
       reasoningLabel={reasoningLabel}
       reasoning={serverContract === 'v1' ? chatPreferences.reasoning : undefined}
       onReasoningChange={serverContract === 'v1' ? (reasoning) => updateChatPreferences({ reasoning }) : undefined}
@@ -225,51 +236,6 @@ export function ChatComposer({
             palette={palette}
             size={quickIconSize}
           />
-          <ComposerIcon
-            testID="chat-attach-quick"
-            accessibilityLabel={t('chat:composer.attachFiles')}
-            icon="paperclip"
-            onPress={onAttach}
-            palette={palette}
-            size={quickIconSize}
-          />
-          <ComposerIcon
-            testID="chat-model-quick"
-            accessibilityLabel={t('chat:options.model')}
-            icon="creation-outline"
-            onPress={() => openOptions('model')}
-            palette={palette}
-            size={quickIconSize}
-          />
-          <ComposerIcon
-            testID="chat-agent-quick"
-            accessibilityLabel={`${t('chat:composer.agent')}: ${selectedAgentLabel}`}
-            icon={modeIcon}
-            onPress={() => openOptions('mode')}
-            palette={palette}
-            size={quickIconSize}
-          />
-          {autoApproveAvailable ? (
-            <ComposerIcon
-              testID="chat-approve-quick"
-              accessibilityLabel={`${t('chat:composer.approvals')}: ${chatPreferences.autoApprove ? t('chat:composer.autoApproveEnabled') : t('chat:composer.askPermission')}`}
-              active={chatPreferences.autoApprove}
-              disabled={isUpdatingAutoApprove}
-              icon={getAutoApproveIcon(chatPreferences.autoApprove)}
-              iconColor={chatPreferences.autoApprove ? palette.warning : undefined}
-              onPress={() => { void onToggleAutoApprove(); }}
-              palette={palette}
-              size={quickIconSize}
-            />
-          ) : null}
-          <ComposerIcon
-            testID="chat-usage-quick"
-            accessibilityLabel={t('chat:header.showUsage')}
-            icon="chart-donut"
-            onPress={onOpenUsage}
-            palette={palette}
-            size={quickIconSize}
-          />
           <Pressable
             testID="chat-model-summary"
             accessibilityRole="button"
@@ -281,17 +247,12 @@ export function ChatComposer({
               styles.composerModelSummary,
               { opacity: visibleModels.length === 0 ? 0.45 : pressed ? 0.7 : 1 },
             ]}>
-            <View style={toolbarStyles.summaryRow}>
-              {selectedModel ? (
-                renderProviderIcon(selectedModel.providerID, 18, palette.onChromeMuted)
-              ) : (
-                <MaterialCommunityIcons name="cube-outline" size={18} color={palette.onChromeMuted} />
-              )}
-              <Text numberOfLines={1} style={[toolbarStyles.summaryLabel, { color: palette.onChromeMuted }]}>
+            <View style={[toolbarStyles.summaryPill, { backgroundColor: palette.surfaceAlt, borderColor: palette.chromeBorder }]}>
+              <Text numberOfLines={1} style={[toolbarStyles.summaryLabel, { color: palette.onChrome }]}>
                 {selectedModel?.label || t('chat:modelPicker.selectModel')}
               </Text>
               {reasoningLabel ? (
-                <Text numberOfLines={1} style={[toolbarStyles.summaryValue, { color: palette.muted }]}>{reasoningLabel}</Text>
+                <Text numberOfLines={1} style={[toolbarStyles.summaryValue, { color: palette.onChromeMuted }]}>{reasoningLabel}</Text>
               ) : null}
             </View>
           </Pressable>
@@ -302,7 +263,7 @@ export function ChatComposer({
             size={24}
             iconColor={palette.onChromeMuted}
             containerColor="transparent"
-            style={styles.composerActionButton}
+            style={[styles.composerActionButton, toolbarStyles.fixedAction]}
             disabled={conversation.active || connectionStatus !== 'connected' || (!isSpeechInputListening && !isSpeechInputAvailable)}
             onPress={onToggleRecording}
           />
@@ -311,8 +272,8 @@ export function ChatComposer({
             accessibilityLabel={t(primaryAction === 'voice' ? (conversation.active ? 'chat:header.stopConversationMode' : 'chat:header.startConversationMode') : primaryAction === 'send' ? 'chat:composer.sendTask' : 'chat:composer.stopTask')}
             mode="contained"
             icon={primaryAction === 'voice' ? 'waveform' : primaryAction === 'send' ? 'arrow-up' : 'stop'}
-            size={22}
-            style={[styles.composerPrimaryButton, slim && slimStyles.composerPrimaryButton]}
+            size={18}
+            style={[styles.composerPrimaryButton, slim && slimStyles.composerPrimaryButton, toolbarStyles.fixedAction]}
             containerColor={palette.onChrome}
             iconColor={palette.chromeInk}
             loading={primaryAction === 'stop' && isStoppingSession}
@@ -321,24 +282,33 @@ export function ChatComposer({
           />
         </View>
       </View>
-      <OverlaySheet visible={optionsVisible} compact fitContent variant="tools" title={t('chat:options.title')} testID="chat-options" onClose={() => setOptionsVisible(false)}>
+      <OverlaySheet visible={optionsVisible} compact fitContent title={t('chat:options.title')} testID="chat-options" onClose={closeOptions}>
         <View style={toolStyles.stack}>
-          <View style={[toolStyles.modelTile, { backgroundColor: palette.toolPanelAlt, borderColor: optionsFocus === 'model' ? palette.toolPanelBorderStrong : palette.toolPanelBorder }]}>
-            <View style={toolStyles.modelHeader}>
-              <View style={[toolStyles.modelIcon, { borderColor: palette.toolPanelBorder }]}>
+          <View style={[toolStyles.modelTile, { backgroundColor: palette.surfaceAlt, borderColor: optionsFocus === 'model' ? palette.tint : palette.border }]}>
+            {/* Full-panel press target sits behind the content so the picker
+                trigger (and its modal) stay outside the press handler. */}
+            <Pressable
+              testID="chat-model-tile"
+              accessibilityRole="button"
+              accessibilityLabel={`${t('chat:options.model')}: ${selectedModel?.label ?? t('chat:modelPicker.selectModel')}`}
+              onPress={() => { Keyboard.dismiss(); setModelPickerOpen(true); }}
+              style={StyleSheet.absoluteFill}
+            />
+            <View pointerEvents="none" style={toolStyles.modelHeader}>
+              <View style={[toolStyles.modelIcon, { borderColor: palette.border }]}>
                 {selectedModel
-                  ? renderProviderIcon(selectedModel.providerID, 20, palette.toolPanelIcon)
-                  : <MaterialCommunityIcons name="creation-outline" size={20} color={palette.toolPanelIcon} />}
+                  ? renderProviderIcon(selectedModel.providerID, 20, palette.tint)
+                  : <MaterialCommunityIcons name="creation-outline" size={20} color={palette.tint} />}
               </View>
-              <Text style={[toolStyles.modelLabel, { color: palette.toolPanelText }]}>{t('chat:options.model')}</Text>
+              <Text style={[toolStyles.modelLabel, { color: palette.text }]}>{t('chat:options.model')}</Text>
             </View>
             <View style={{ alignItems: 'flex-end', minWidth: 0 }}>{modelPicker}</View>
           </View>
-          <ToolTile dense icon="note-text-outline" label={t('chat:composer.preloadedPrompts')} testID="chat-prompts-button"
-            onPress={() => { setOptionsVisible(false); setPromptsVisible(true); }} />
+          <ToolTile dense colors={tileColors} icon="note-text-outline" label={t('chat:composer.preloadedPrompts')} testID="chat-prompts-button"
+            onPress={() => { closeOptions(); setPromptsVisible(true); }} />
           <View style={toolStyles.row}>
-            <ToolTile dense style={toolStyles.half} icon="paperclip" label={t('chat:composer.attachFiles')} testID="chat-attach-button"
-              onPress={() => { setOptionsVisible(false); onAttach(); }} />
+            <ToolTile dense colors={tileColors} style={toolStyles.half} icon="paperclip" label={t('chat:composer.attachFiles')} testID="chat-attach-button"
+              onPress={() => { closeOptions(); onAttach(); }} />
             <NativeSelect
               disabled={availableAgents.length === 0}
               options={availableAgents.map((agent) => ({ value: agent.id, label: agent.label }))}
@@ -346,7 +316,7 @@ export function ChatComposer({
               onValueChange={(mode) => updateChatPreferences({ mode })}
               title={t('chat:composer.chooseAssistantMode')}
               renderTrigger={({ disabled, open }) => (
-                <ToolTile dense style={toolStyles.half} testID="chat-agent-button" accessibilityLabel={`${t('chat:composer.agent')}: ${selectedAgentLabel}`} disabled={disabled}
+                <ToolTile dense colors={tileColors} style={toolStyles.half} testID="chat-agent-button" accessibilityLabel={`${t('chat:composer.agent')}: ${selectedAgentLabel}`} disabled={disabled}
                   active={optionsFocus === 'mode'} icon={modeIcon}
                   label={t('chat:options.mode')} value={selectedAgentLabel} onPress={open} />
               )}
@@ -354,14 +324,14 @@ export function ChatComposer({
           </View>
           <View style={toolStyles.row}>
             {autoApproveAvailable ? (
-              <ToolTile dense style={toolStyles.half} testID="chat-approve-button"
+              <ToolTile dense colors={tileColors} style={toolStyles.half} testID="chat-approve-button"
                 accessibilityLabel={`${t('chat:composer.approvals')}: ${chatPreferences.autoApprove ? t('chat:composer.autoApproveEnabled') : t('chat:composer.askPermission')}`}
                 active={optionsFocus === 'approvals'} icon={getAutoApproveIcon(chatPreferences.autoApprove)}
                 label={t('chat:options.approvals')} value={chatPreferences.autoApprove ? t('chat:composer.autoApproveEnabled') : t('chat:composer.askPermission')}
                 disabled={isUpdatingAutoApprove} onPress={() => { void onToggleAutoApprove(); }} />
             ) : null}
-            <ToolTile dense style={toolStyles.half} accessibilityLabel={t('chat:header.showUsage')} active={optionsFocus === 'usage'}
-              icon="chart-donut" label={t('chat:options.usage')} onPress={() => { setOptionsVisible(false); onOpenUsage(); }} />
+            <ToolTile dense colors={tileColors} style={toolStyles.half} accessibilityLabel={t('chat:header.showUsage')} active={optionsFocus === 'usage'}
+              icon="chart-donut" label={t('chat:options.usage')} onPress={() => { closeOptions(); onOpenUsage(); }} />
           </View>
         </View>
       </OverlaySheet>
@@ -423,9 +393,10 @@ const composerIconStyles = StyleSheet.create({
 });
 
 const toolbarStyles = StyleSheet.create({
-  summaryRow: { flexDirection: 'row', alignItems: 'center', gap: 6, minWidth: 0 },
+  summaryPill: { flexDirection: 'row', alignItems: 'center', gap: 6, minWidth: 0, borderWidth: StyleSheet.hairlineWidth, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
   summaryLabel: { flexShrink: 1, fontSize: 13, fontWeight: '600' },
-  summaryValue: { fontSize: 11, fontWeight: '600' },
+  summaryValue: { fontSize: 11, fontWeight: '600', flexShrink: 0 },
+  fixedAction: { flexShrink: 0 },
 });
 
 const toolStyles = StyleSheet.create({

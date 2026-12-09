@@ -115,11 +115,13 @@ declared once, at the leaves.
 
 ### Responsibility
 
-- render a rounded text area with a bottom toolbar: a compact icon rail for the tool panel, direct attachment, model, agent-mode, approvals, usage, dictation, and voice/send/stop
-- the small icons open the shared slate tool panel (`OverlaySheet variant="tools"`); the relevant tile is highlighted for model, mode and usage
-- expose supported Approvals only through a direct toolbar toggle (shield when asking, warning when auto-approving); hide it for unsupported V2 servers
-- open the existing agent selector from the mode icon in the tool panel
-- open the model picker from the model tile, with a reasoning slider above model search
+- render a rounded text area with a bottom toolbar: a `+` tool button, the model/context indicator, dictation, and voice/send/stop. Attach, preloaded prompts, model, agent-mode, approvals and usage all live inside the `+` menu
+- the `+` menu uses the app theme (warm dark chrome) and full-panel tool tiles: pressing anywhere on a tile or the Model panel runs it. The Model panel opens the model picker; its tile is highlighted when opened from the context indicator
+- Approvals live only in the `+` menu (shield when asking, warning when auto-approving); hidden for unsupported V2 servers
+- the model/context indicator truncates its label and keeps the dictation and send/voice buttons pinned, so a long model name can never push the send action off-screen; the primary icon is 18 px
+- open the existing agent selector from the mode tile
+- open the model picker from the Model panel, with a reasoning slider above model search
+- the `+` sheet scrolls within the safe-area bounds when its content exceeds the available half-screen height
 - dismiss the keyboard when opening selectors while preserving the parent-owned draft; model picker dismisses on Back/Escape or session/tab changes
 - render optional conversation banner
 - render attachments, voice status, prompt input, and action buttons
@@ -284,6 +286,7 @@ Responsibility:
 - in flat mode (chat preference), drop the bubble chrome and side margins, render full-width rows with condensed spacing and a shared text color; the role label still distinguishes user and assistant
 - with the slim-interface preference, reduce bubble padding and action-button sizes
 - show copy state, optional TTS button, fork/revert actions for user messages, timestamp, markdown text, error, and summary chips
+- the role label, timestamp and message tools (copy, read-aloud, fork, revert, jump-to-start/end) render in a meta row at the bottom of the bubble, below the text and summary chips
 - an explicit copy button keeps copying available without capturing table-scroll gestures; taps still dismiss the keyboard
 
 ## `components/chat/chat-markdown.tsx`
