@@ -40,7 +40,7 @@ export function ProjectFilesSheet({ visible, onClose, onAttach }: {
         <FilesPanel browser={browser} projectLabel={activeProject.label} statuses={serverCapabilities.fileStatus ? projectFileStatuses : []}
           contentStyle={{ padding: 16, gap: 12, paddingBottom: Math.max(insets.bottom, 28) }}
           header={vcsInfo?.branch ? <Text style={{ color: palette.muted }}>{t('project:files.branch', { branch: vcsInfo.branch })}</Text> : undefined}
-          onOpen={(path) => { void openProjectFile(path).then(() => setPreviewVisible(true)).catch((reason) => setError(reason instanceof Error ? reason.message : t('project:errors.openFile'))); }} />
+          onOpen={(path) => { void openProjectFile(path).then((opened) => { if (opened) setPreviewVisible(true); }).catch((reason) => setError(reason instanceof Error ? reason.message : t('project:errors.openFile'))); }} />
         <Snackbar visible={Boolean(error)} onDismiss={() => setError(undefined)}>{error}</Snackbar>
       </View>
     </Modal>

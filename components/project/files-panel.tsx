@@ -23,9 +23,9 @@ export function FilesPanel({ statuses, browser, projectLabel, onOpen, header, co
   const [query, setQuery] = useState(browser.query || '');
   const { initialized, openDirectory } = browser;
   useEffect(() => { if (!initialized) void openDirectory(''); }, [initialized, openDirectory]);
-  const busy = browser.loading || browser.searching;
+  const busy = browser.query ? browser.searching : browser.loading;
   const crumbs = browser.path ? browser.path.split('/') : [];
-  const search = () => { if (query.trim() && !busy) void browser.search(query); };
+  const search = () => { if (query.trim() && !browser.searching) void browser.search(query); };
   const entries = useMemo(() => browser.query ? browser.results.map((path) => ({ path, name: path, type: 'file' as const })) : browser.entries, [browser.query, browser.results, browser.entries]);
 
   const listHeader = <View style={{ gap: 12 }}>
@@ -38,7 +38,7 @@ export function FilesPanel({ statuses, browser, projectLabel, onOpen, header, co
       }} autoCapitalize="none" autoCorrect={false} returnKeyType="search" blurOnSubmit
       onSubmitEditing={search}
       left={query ? <PaperTextInput.Icon icon="close" accessibilityLabel={t('project:files.clearSearch')} onPress={() => { setQuery(''); void browser.search(''); }} /> : undefined}
-      right={<PaperTextInput.Icon icon="magnify" accessibilityLabel={t('project:files.search')} disabled={busy || !query.trim()} onPress={search} />} />
+      right={<PaperTextInput.Icon icon="magnify" accessibilityLabel={t('project:files.search')} disabled={browser.searching || !query.trim()} onPress={search} />} />
     <Text style={{ color: palette.muted }}>{t('project:files.searchScope', { project: projectLabel })}</Text>
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' }}>
       <Button compact icon="folder-outline" onPress={() => { setQuery(''); void openDirectory(''); }}>{projectLabel}</Button>

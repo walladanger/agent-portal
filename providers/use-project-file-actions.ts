@@ -71,15 +71,19 @@ export function useProjectFileActions({
   const openProjectFile = useCallback(async (path: string) => {
     path = projectPath(path, client.__opencode.directory || '');
     const request = ++projectFileRequestRef.current;
-    const content = await readFile(client, path);
+    const content = await readFile(client, path).catch((reason: unknown) => {
+      if (isCurrentClient(client) && request === projectFileRequestRef.current) throw reason;
+      return undefined;
+    });
+    if (!isCurrentClient(client) || request !== projectFileRequestRef.current) return false;
     if (!content) {
       throw new Error('OpenCode did not return file content.');
     }
     if (content.type !== 'text' || content.encoding === 'base64') {
       throw new Error('Binary files cannot be previewed as text.');
     }
-    if (!isCurrentClient(client) || request !== projectFileRequestRef.current) throw new Error('File selection was superseded.');
     setSelectedProjectFile({ path, content });
+    return true;
   }, [client, isCurrentClient]);
 
   const saveProjectFile = useCallback(async (path: string, expectedContent: string, content: string) => {
