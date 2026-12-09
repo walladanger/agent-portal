@@ -58,7 +58,9 @@
     "readyDescription": "アプリを再起動してインストールします。",
     "availableDescription": "App Storeから最新バージョンをインストールしてください。",
     "restart": "再起動してインストール",
-    "openStore": "App Storeを開く"
+    "openStore": "App Storeを開く",
+    "githubReadyDescription": "Android のインストーラーで更新を確認してください。",
+    "githubInstall": "更新をインストール"
   },
   "servers": {
     "allServers": "すべてのサーバー",

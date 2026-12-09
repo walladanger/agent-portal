@@ -58,7 +58,9 @@
     "readyDescription": "重启应用以安装更新。",
     "availableDescription": "通过 App Store 安装最新版本。",
     "restart": "重启并安装",
-    "openStore": "打开 App Store"
+    "openStore": "打开 App Store",
+    "githubReadyDescription": "在 Android 安装程序中确认更新。",
+    "githubInstall": "安装更新"
   },
   "servers": {
     "allServers": "所有服务器",

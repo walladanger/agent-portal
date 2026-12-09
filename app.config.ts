@@ -11,6 +11,7 @@ const appVariant = env('EXPO_APP_VARIANT') ?? 'production';
 const isDevelopmentVariant = appVariant === 'development';
 const isFossVariant = appVariant === 'foss' || env('EXPO_PUBLIC_FOSS') === '1';
 const isE2EMode = env('EXPO_PUBLIC_E2E_MODE') === '1';
+const isGitHubReleaseBuild = env('EXPO_ANDROID_GITHUB_UPDATES') === 'true' && !isDevelopmentVariant && !isFossVariant && !isE2EMode;
 const e2eServerUrl = env('EXPO_PUBLIC_E2E_SERVER_URL');
 // Host for https pairing App Links (https://<host>/connect...). See docs/pairing.md.
 const pairingHost = env('EXPO_PAIRING_HOST') ?? 'opencode.8466crosstimbers.com';
@@ -108,6 +109,12 @@ const withAndroidAppConfig = (config: ExpoConfig) => {
   const withGradle = withAndroidGradleProperties(withSharing);
   const withManifest = withAndroidManifest(withGradle, (config) => {
     const application = config.modResults.manifest.application?.[0];
+    const installPermission = 'android.permission.REQUEST_INSTALL_PACKAGES';
+    config.modResults.manifest['uses-permission'] ??= [];
+    config.modResults.manifest['uses-permission'] = config.modResults.manifest['uses-permission'].filter(
+      (permission) => permission.$?.['android:name'] !== installPermission,
+    );
+    if (isGitHubReleaseBuild) config.modResults.manifest['uses-permission'].push({ $: { 'android:name': installPermission } });
     if (application) application.$['android:usesCleartextTraffic'] = 'true';
     if (application && !isFossVariant) {
       application.activity ??= [];
@@ -357,6 +364,7 @@ const config: ExpoConfig = {
       testing: isDevelopmentVariant && isE2EMode,
       appStoreId: env('EXPO_IOS_APP_STORE_ID'),
       appStoreCountry: env('EXPO_IOS_APP_STORE_COUNTRY'),
+      githubRelease: { enabled: isGitHubReleaseBuild, owner: 'walladanger', repo: 'agent-portal' },
     },
     webTestSecrets: isDevelopmentVariant && isE2EMode,
   },

@@ -19,6 +19,26 @@ still enforces app ownership, signing and a higher available version code.
 The module declares `defaultConfig.versionName = '1.0.0'`, which Expo's Gradle
 publication setup requires separately from the app's release version.
 
+APK installs from the official GitHub Releases page use a separate release
+channel. Only stable `vX.Y.Z` releases built with the configured Android release
+keystore advertise updates; the workflow attaches `agent-portal-release.json`,
+the APK and its SHA-256 checksum. The app reads the public latest-release API,
+ignores drafts, prereleases, debug-signed APKs and malformed metadata, then
+downloads the APK to private cache storage. Before offering it as ready, Android
+checks the release digest, package name, version name, increasing version code
+and signing certificate against the installed app. The release build alone
+declares `REQUEST_INSTALL_PACKAGES`; Play and FOSS builds do not.
+
+GitHub APK updates download automatically after the app's configured update
+check reaches a safe foreground screen. Installation remains an explicit user
+action: Android may first ask the user to allow installs from Agent Portal, then
+shows the system package installer for confirmation. Android does not permit a
+regular sideloaded app to install its own APK silently. The verified download
+survives process restarts and can be resumed from Settings → Advanced → Update
+checks. GitHub updates work only when the installed APK and release use the same
+signing certificate; a prior debug-signed or differently signed install must be
+replaced manually before this channel can update it.
+
 An available update opens native Play consent directly at the first safe moment,
 without a preceding themed offer. The adapter's `nativeConsent` flag identifies
 that flow; iOS never opens its store automatically. Consent starts a flexible
@@ -97,3 +117,10 @@ signed-out/unverifiable and offline cases quietly suppress the offer. Check
 light/dark, slim, large text, screen readers and native safe areas on both platforms.
 Web fixtures verify orchestration, not real store eligibility or installation.
 Changes to E2E contracts require explicit human validation under AGENTS.md.
+
+For GitHub sideload releases, install a release APK, publish a newer stable tag
+with the same keystore, and verify automatic discovery/download, process-death
+recovery, digest/package/version/certificate rejection, unknown-source settings,
+installer cancellation and explicit system installation. Confirm the Play
+artifact omits `REQUEST_INSTALL_PACKAGES` and still uses Play's native update
+flow. A normal sideload update always requires Android's installer confirmation.
