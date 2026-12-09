@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
@@ -18,7 +18,7 @@ import { resolvePromptLibrary } from '@/lib/chat-prompts';
 import { styles, slimStyles } from '@/components/chat/chat-view-styles';
 import { getAutoApproveIcon, getModelVariantLabel, REASONING_OPTIONS } from '@/components/chat/chat-view-utils';
 import type { AgentOption, ChatPreferences, ModelOption } from '@/providers/opencode-provider';
-import type { Command } from '@/lib/opencode/types';
+import type { Command, PluginInfo, SkillInfo } from '@/lib/opencode/types';
 import type { ServerContract } from '@/lib/opencode/client';
 
 type Palette = typeof Colors.light;
@@ -57,6 +57,8 @@ type ChatComposerProps = {
   visibleModels: ModelOption[];
   updateChatPreferences: (patch: Partial<ChatPreferences>) => void;
   commands: Command[];
+  skills: SkillInfo[];
+  plugins: PluginInfo[];
   onCommandSelect: (command: string) => void;
 };
 
@@ -68,6 +70,8 @@ export function ChatComposer({
   conversation,
   currentSessionId,
   commands,
+  skills = [],
+  plugins = [],
   draft,
   isCreatingSession,
   isSpeechInputAvailable,
@@ -117,6 +121,8 @@ export function ChatComposer({
   const [optionsVisible, setOptionsVisible] = useState(false);
   const [promptsVisible, setPromptsVisible] = useState(false);
   const [modelPickerOpen, setModelPickerOpen] = useState(false);
+  const [commandsOpen, setCommandsOpen] = useState(false);
+  const [skillsVisible, setSkillsVisible] = useState(false);
   const [optionsFocus, setOptionsFocus] = useState<string>();
   const [inputHeight, setInputHeight] = useState(minInputHeight);
   const displayedInputHeight = draft ? Math.min(maxInputHeight, Math.max(minInputHeight, inputHeight)) : minInputHeight;
@@ -142,6 +148,20 @@ export function ChatComposer({
   // The + menu follows the app theme (warm dark chrome) instead of the slate
   // tool palette so it reads as the same layer as the composer.
   const tileColors = { surface: palette.surfaceAlt, border: palette.border, text: palette.text, muted: palette.muted, tint: palette.tint, activeBorder: palette.tint };
+  // Slash commands group into their own folder, by triggering agent when the
+  // server reports one, otherwise a single General group.
+  const commandGroups = useMemo(() => {
+    const groups = new Map<string, Command[]>();
+    for (const command of commands) {
+      const key = command.agent?.trim() || '';
+      const list = groups.get(key) ?? [];
+      list.push(command);
+      groups.set(key, list);
+    }
+    return [...groups.entries()]
+      .map(([key, list]) => ({ key, label: key || t('chat:composer.generalCommands'), commands: [...list].sort((a, b) => a.name.localeCompare(b.name)) }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }, [commands, t]);
 
   const modelPicker = (
     <ModelPicker
@@ -306,6 +326,33 @@ export function ChatComposer({
           </View>
           <ToolTile dense colors={tileColors} icon="note-text-outline" label={t('chat:composer.preloadedPrompts')} testID="chat-prompts-button"
             onPress={() => { closeOptions(); setPromptsVisible(true); }} />
+          {commands.length > 0 ? (
+            <>
+              <ToolTile dense colors={tileColors} icon="slash-forward-box" label={t('chat:composer.slashCommands')} value={String(commands.length)}
+                testID="chat-commands-folder" active={commandsOpen} onPress={() => setCommandsOpen((open) => !open)} />
+              {commandsOpen ? (
+                <View style={[toolStyles.commandsFolder, { borderColor: palette.border, backgroundColor: palette.surfaceAlt }]}>
+                  {commandGroups.map((group) => (
+                    <View key={group.key} style={toolStyles.commandsGroup}>
+                      <Text style={[toolStyles.commandsHeader, { color: palette.muted }]}>{group.label}</Text>
+                      {group.commands.map((command) => (
+                        <Pressable key={command.name} testID={`chat-command-${command.name}`} accessibilityRole="button"
+                          accessibilityLabel={`/${command.name}${command.description ? ` — ${command.description}` : ''}`}
+                          onPress={() => { closeOptions(); onCommandSelect(command.name); }}
+                          style={({ pressed }) => [toolStyles.commandRow, { borderColor: palette.border, opacity: pressed ? 0.75 : 1 }]}>
+                          <Text style={[toolStyles.commandName, { color: palette.text }]}>/{command.name}</Text>
+                          {command.description ? <Text numberOfLines={2} style={[toolStyles.commandDescription, { color: palette.muted }]}>{command.description}</Text> : null}
+                        </Pressable>
+                      ))}
+                    </View>
+                  ))}
+                </View>
+              ) : null}
+            </>
+          ) : null}
+          <ToolTile dense colors={tileColors} icon="puzzle-outline" label={t('chat:composer.skillsPlugins')}
+            value={skills.length + plugins.length > 0 ? String(skills.length + plugins.length) : undefined}
+            testID="chat-skills-plugins-button" onPress={() => { closeOptions(); setSkillsVisible(true); }} />
           <View style={toolStyles.row}>
             <ToolTile dense colors={tileColors} style={toolStyles.half} icon="paperclip" label={t('chat:composer.attachFiles')} testID="chat-attach-button"
               onPress={() => { closeOptions(); onAttach(); }} />
@@ -333,6 +380,26 @@ export function ChatComposer({
             <ToolTile dense colors={tileColors} style={toolStyles.half} accessibilityLabel={t('chat:header.showUsage')} active={optionsFocus === 'usage'}
               icon="chart-donut" label={t('chat:options.usage')} onPress={() => { closeOptions(); onOpenUsage(); }} />
           </View>
+        </View>
+      </OverlaySheet>
+      <OverlaySheet visible={skillsVisible} compact fitContent title={t('chat:composer.skillsPlugins')} testID="chat-skills-plugins" onClose={() => setSkillsVisible(false)}>
+        <View style={toolStyles.stack}>
+          <Text style={[toolStyles.sectionHeader, { color: palette.muted }]}>{t('chat:composer.skills')}</Text>
+          {skills.length > 0 ? skills.map((skill) => (
+            <View key={skill.id} style={[toolStyles.skillRow, { borderColor: palette.border, backgroundColor: palette.surfaceAlt }]}>
+              <Text style={[toolStyles.commandName, { color: palette.text }]}>{skill.name}</Text>
+              {skill.description ? <Text numberOfLines={3} style={[toolStyles.commandDescription, { color: palette.muted }]}>{skill.description}</Text> : null}
+            </View>
+          )) : <Text style={[toolStyles.emptyText, { color: palette.muted }]}>{t('chat:composer.noSkills')}</Text>}
+          <Text style={[toolStyles.sectionHeader, { color: palette.muted }]}>{t('chat:composer.plugins')}</Text>
+          {plugins.length > 0 ? plugins.map((plugin) => (
+            <View key={plugin.id ?? plugin.label} style={[toolStyles.skillRow, { borderColor: palette.border, backgroundColor: palette.surfaceAlt }]}>
+              <Text style={[toolStyles.commandName, { color: palette.text }]}>{plugin.label}</Text>
+              <Text style={[toolStyles.commandDescription, { color: plugin.state === 'failed' ? palette.danger : palette.muted }]}>
+                {plugin.state === 'failed' ? (plugin.detail ?? t('common:labels.unavailable')) : t('common:labels.active')}
+              </Text>
+            </View>
+          )) : <Text style={[toolStyles.emptyText, { color: palette.muted }]}>{t('chat:composer.noPlugins')}</Text>}
         </View>
       </OverlaySheet>
       <PromptPicker
@@ -407,4 +474,13 @@ const toolStyles = StyleSheet.create({
   modelHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   modelIcon: { width: 36, height: 36, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
   modelLabel: { fontSize: 15, fontWeight: '600' },
+  commandsFolder: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 16, padding: 10, gap: 10 },
+  commandsGroup: { gap: 6 },
+  commandsHeader: { fontSize: 12, fontWeight: '700', letterSpacing: 0.6, textTransform: 'uppercase' },
+  commandRow: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, gap: 2 },
+  commandName: { fontSize: 14, fontWeight: '600' },
+  commandDescription: { fontSize: 12 },
+  skillRow: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 12, padding: 12, gap: 3 },
+  sectionHeader: { fontSize: 12, fontWeight: '700', letterSpacing: 0.6, textTransform: 'uppercase', paddingTop: 4 },
+  emptyText: { fontSize: 13, paddingVertical: 4 },
 });

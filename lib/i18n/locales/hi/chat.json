@@ -137,7 +137,14 @@
     "stopDictation": "बोलकर लिखना रोकें",
     "sendTask": "कार्य भेजें",
     "stopTask": "कार्य रोकें",
-    "preloadedPrompts": "प्रीलोडेड प्रॉम्प्ट"
+    "preloadedPrompts": "प्रीलोडेड प्रॉम्प्ट",
+    "slashCommands": "स्लैश कमांड",
+    "generalCommands": "सामान्य",
+    "skillsPlugins": "स्किल्स और प्लगइन",
+    "skills": "स्किल्स",
+    "plugins": "प्लगइन",
+    "noSkills": "यह सर्वर स्किल्स नहीं बताता।",
+    "noPlugins": "यह सर्वर प्लगइन नहीं बताता।"
   },
   "header": {
     "pricingUnavailable": "मूल्य निर्धारण अनुपलब्ध",

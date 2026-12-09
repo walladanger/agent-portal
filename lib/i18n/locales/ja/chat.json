@@ -137,7 +137,14 @@
     "stopDictation": "音声入力を停止",
     "sendTask": "タスクを送信",
     "stopTask": "タスクを停止",
-    "preloadedPrompts": "プリセットプロンプト"
+    "preloadedPrompts": "プリセットプロンプト",
+    "slashCommands": "スラッシュコマンド",
+    "generalCommands": "一般",
+    "skillsPlugins": "スキルとプラグイン",
+    "skills": "スキル",
+    "plugins": "プラグイン",
+    "noSkills": "このサーバーはスキルを報告しません。",
+    "noPlugins": "このサーバーはプラグインを報告しません。"
   },
   "header": {
     "pricingUnavailable": "料金を取得できません",

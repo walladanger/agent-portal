@@ -137,7 +137,14 @@
     "stopDictation": "Arrêter la dictée",
     "sendTask": "Envoyer la tâche",
     "stopTask": "Arrêter la tâche",
-    "preloadedPrompts": "Prompts préchargés"
+    "preloadedPrompts": "Prompts préchargés",
+    "slashCommands": "Commandes slash",
+    "generalCommands": "Général",
+    "skillsPlugins": "Skills et plugins",
+    "skills": "Skills",
+    "plugins": "Plugins",
+    "noSkills": "Ce serveur ne signale pas de skills.",
+    "noPlugins": "Ce serveur ne signale pas de plugins."
   },
   "header": {
     "pricingUnavailable": "Tarification indisponible",

@@ -47,7 +47,7 @@ export function useChatViewController() {
   const { approvals } = useApprovals();
   const { conversation, clearConversationFeedback, toggleConversationMode } = useConversation();
   const {
-    pendingPrompts, cancelPrompt, abortSession, clearPromptError, commands, currentDiffs, currentDiffScope, currentMessages,
+    pendingPrompts, cancelPrompt, abortSession, clearPromptError, commands, skills, plugins, currentDiffs, currentDiffScope, currentMessages,
     currentPendingPermissions, currentPendingQuestions, currentTodos, currentTranscript, currentUsage,
     diffTurns, executeCommand, isRefreshingDiffs, isRefreshingMessages,
     latestAssistantTurnUsage, promptError, refreshDiffs, rejectQuestion,
@@ -458,7 +458,7 @@ export function useChatViewController() {
       running, selectedDiffMessageId, speakingMessageId, transcriptPaging,
     },
     composer: {
-      attachments, availableAgents, chatPreferences, commands, draft,
+      attachments, availableAgents, chatPreferences, commands, skills, plugins, draft,
       isCreatingSession, isSpeechInputAvailable, isSpeechInputListening,
       isStoppingSession, isUpdatingAutoApprove, selectedAgentLabel, serverCapabilities,
       selectedVariant: selectedModelVariant, serverContract: serverCapabilities.contract,

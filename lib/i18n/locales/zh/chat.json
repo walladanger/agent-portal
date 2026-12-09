@@ -137,7 +137,14 @@
     "stopDictation": "停止语音输入",
     "sendTask": "发送任务",
     "stopTask": "停止任务",
-    "preloadedPrompts": "预设提示词"
+    "preloadedPrompts": "预设提示词",
+    "slashCommands": "斜杠命令",
+    "generalCommands": "通用",
+    "skillsPlugins": "技能与插件",
+    "skills": "技能",
+    "plugins": "插件",
+    "noSkills": "此服务器未报告技能。",
+    "noPlugins": "此服务器未报告插件。"
   },
   "header": {
     "pricingUnavailable": "价格不可用",

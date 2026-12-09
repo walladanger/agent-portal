@@ -137,7 +137,14 @@
     "stopDictation": "Detener dictado",
     "sendTask": "Enviar tarea",
     "stopTask": "Detener tarea",
-    "preloadedPrompts": "Prompts precargados"
+    "preloadedPrompts": "Prompts precargados",
+    "slashCommands": "Comandos con barra",
+    "generalCommands": "General",
+    "skillsPlugins": "Skills y plugins",
+    "skills": "Skills",
+    "plugins": "Plugins",
+    "noSkills": "Este servidor no informa de skills.",
+    "noPlugins": "Este servidor no informa de plugins."
   },
   "header": {
     "pricingUnavailable": "Precio no disponible",

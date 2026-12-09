@@ -137,7 +137,14 @@
     "stopDictation": "Stop dictation",
     "sendTask": "Send task",
     "stopTask": "Stop task",
-    "preloadedPrompts": "Preloaded prompts"
+    "preloadedPrompts": "Preloaded prompts",
+    "slashCommands": "Slash commands",
+    "generalCommands": "General",
+    "skillsPlugins": "Skills & plugins",
+    "skills": "Skills",
+    "plugins": "Plugins",
+    "noSkills": "This server does not report skills.",
+    "noPlugins": "This server does not report plugins."
   },
   "header": {
     "pricingUnavailable": "Pricing unavailable",

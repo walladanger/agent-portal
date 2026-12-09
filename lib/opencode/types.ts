@@ -341,6 +341,20 @@ export type Skills = {
     location: string;
     content?: string;
 }[];
+// Server-reported skill/plugin summaries for the compose menu.
+export type SkillInfo = {
+    id: string;
+    name: string;
+    description?: string;
+    autoinvoke?: boolean;
+    path: string;
+};
+export type PluginInfo = {
+    id?: string;
+    label: string;
+    state: 'active' | 'failed';
+    detail?: string;
+};
 // Provider credential input values. V2 forms can carry non-string values
 // (numbers, switches, multi-selects) alongside text fields.
 export type ProviderAuthValues = Record<string, string | number | boolean | string[]>;

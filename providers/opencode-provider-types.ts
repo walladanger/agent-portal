@@ -13,11 +13,13 @@ import type {
   McpStatus,
   Project,
   ProviderAuthMethod,
+  PluginInfo,
   Pty,
   PtyShellsResponse,
   ProviderAuthValues,
   Session,
   SessionStatus,
+  SkillInfo,
   Todo,
   VcsInfo,
 } from '@/lib/opencode/types';
@@ -323,6 +325,8 @@ export type ChatContextValue = {
   replyToQuestion: (requestId: string, answers: PendingQuestionAnswer[]) => Promise<void>;
   rejectQuestion: (requestId: string) => Promise<void>;
   commands: Command[];
+  skills: SkillInfo[];
+  plugins: PluginInfo[];
   executeCommand: (sessionId: string, command: string, args: string) => Promise<void>;
   sendPrompt: (sessionId: string, prompt: string, attachments?: { uri: string; mime?: string; filename?: string }[]) => Promise<boolean>;
   abortSession: (sessionId: string) => Promise<void>;
