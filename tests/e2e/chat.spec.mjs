@@ -61,9 +61,22 @@ test('attachment tiles preview images, text and documents above the related mess
   await sendPrompt(page, 'Explain the attached pixel');
   const message = page.locator('[data-testid^="transcript-message-"]').filter({ has: page.getByText('Explain the attached pixel', { exact: true }) });
   await expect(message.getByTestId('attachment-tile')).toBeVisible();
-  const previewBox = await message.getByTestId('attachment-tile').boundingBox();
-  const textBox = await message.getByText('Explain the attached pixel', { exact: true }).boundingBox();
-  expect(previewBox.y + previewBox.height).toBeLessThanOrEqual(textBox.y);
+  // Measure both boxes in one page evaluation: the transcript re-asserts its
+  // tail scroll across a few frames on web, and two sequential boundingBox()
+  // calls can land on different scroll offsets (the tile appears to overlap
+  // the text). A single atomic read is stable.
+  const { previewBottom, textTop } = await message.evaluate((root) => {
+    const tile = root.querySelector('[data-testid="attachment-tile"]');
+    const text = Array.from(root.querySelectorAll('p')).find((node) => node.textContent === 'Explain the attached pixel');
+    if (!tile || !text) {
+      throw new Error('attachment tile or message text not found');
+    }
+    return {
+      previewBottom: tile.getBoundingClientRect().bottom,
+      textTop: text.getBoundingClientRect().top,
+    };
+  });
+  expect(previewBottom).toBeLessThanOrEqual(textTop);
   await page.reload();
   await expect(message.getByTestId('attachment-tile')).toBeVisible({ timeout: 20_000 });
   await message.getByTestId('attachment-tile').click();
