@@ -87,7 +87,7 @@ export function AgentTasksCard({
       </View>
 
       <Text style={{ color: palette.muted, fontSize: 12 }}>
-        This gateway does not apply task model selection or persist agent routing; the host chooses the model.
+        The host chooses the model for submitted tasks.
       </Text>
 
       {/* Scoped Task Submission */}

@@ -122,6 +122,7 @@ export type GatewayStatusSnapshot = {
   keepInferenceAliveOnDisconnect: boolean;
   activeModelCount: number;
   activeAgentSessionCount: number;
+  assignmentsSupported?: boolean;
   assignments: AgentModelAssignment[];
   checkedAt: string;
 };

@@ -4,6 +4,7 @@ import { Button, Text } from 'react-native-paper';
 
 import { TextInput } from '@/components/ui/text-input';
 import type {
+  AgentModelAssignment,
   HostTelemetrySnapshot,
   LocalAiModelRecord,
   LocalAiProviderId,
@@ -49,6 +50,8 @@ export function ProviderModelsCard({
   mutationsEnabled,
   busy,
   palette,
+  assignments,
+  onAssignModel,
   onLoadModel,
   onUnloadModel,
   onPullModel,
@@ -61,6 +64,8 @@ export function ProviderModelsCard({
   mutationsEnabled: boolean;
   busy: boolean;
   palette: LocalAiPalette;
+  assignments: AgentModelAssignment[];
+  onAssignModel?: (agentId: string, provider: LocalAiProviderId, modelId: string) => void;
   onLoadModel: (provider: LocalAiProviderId, modelId: string, contextLength: number, placement: ModelGpuPlacement, confirmed?: boolean) => void;
   onUnloadModel: (provider: LocalAiProviderId, modelId: string) => void;
   onPullModel: (provider: LocalAiProviderId, modelId: string, sourceRepo?: string, targetRuntime?: LocalAiProviderId) => void;
@@ -68,6 +73,8 @@ export function ProviderModelsCard({
   onRequestConfirm: (confirm: PendingConfirmAction) => void;
 }) {
   const [pullInput, setPullInput] = useState('');
+  const [agentId, setAgentId] = useState('');
+  const providerActionsDisabled = !mutationsEnabled || busy || provider.availability !== 'online';
   const [importRuntime, setImportRuntime] = useState<LocalAiProviderId>('unsloth');
 
   const availabilityBadge =
@@ -149,6 +156,25 @@ export function ProviderModelsCard({
         Context length and GPU placement are controlled on the host; this gateway cannot apply them.
       </Text>
 
+      {assignments.map((assignment) => (
+        <Text key={assignment.agentId} style={{ color: palette.muted, fontSize: 12 }}>
+          Saved assignment: {assignment.agentLabel} · {assignment.modelId}
+          {assignment.gpuPlacement.mode === 'single' ? ` · GPU ${assignment.gpuPlacement.gpuIndices[0]}` : ''}
+        </Text>
+      ))}
+      {onAssignModel && provider.capabilities.load ? (
+        <TextInput
+          dense
+          mode="outlined"
+          label="Agent ID"
+          autoCapitalize="none"
+          autoCorrect={false}
+          disabled={providerActionsDisabled}
+          value={agentId}
+          onChangeText={setAgentId}
+        />
+      ) : null}
+
       {/* Installed & Running Models */}
       {provider.models.length === 0 ? (
         <Text style={{ color: palette.muted, fontSize: 12 }}>
@@ -193,11 +219,30 @@ export function ProviderModelsCard({
                 </Text>
               ) : null}
               <View style={styles.actionRow}>
+                {onAssignModel && provider.capabilities.load &&
+                    (model.status === 'installed' || model.status === 'running') ? (
+                  <Button
+                    compact
+                    mode="outlined"
+                    disabled={providerActionsDisabled || !agentId.trim()}
+                    onPress={() => {
+                      const selectedAgent = agentId.trim();
+                      onRequestConfirm({
+                        title: `Assign ${model.name} to ${selectedAgent}?`,
+                        description: 'The gateway checks available VRAM, loads the model and saves the assignment.',
+                        warning: assessment.reason,
+                        confirmLabel: 'Assign Model',
+                        onConfirm: () => onAssignModel(selectedAgent, provider.id, model.id),
+                      });
+                    }}>
+                    Assign
+                  </Button>
+                ) : null}
                 {model.status === 'running' ? (
                   <Button
                     compact
                     mode="outlined"
-                    disabled={!mutationsEnabled || busy || !provider.capabilities.unload}
+                    disabled={providerActionsDisabled || !provider.capabilities.unload}
                     onPress={() => triggerUnload(model)}>
                     Unload
                   </Button>
@@ -205,7 +250,7 @@ export function ProviderModelsCard({
                   <Button
                     compact
                     mode="contained"
-                    disabled={!mutationsEnabled || busy || !provider.capabilities.load}
+                    disabled={providerActionsDisabled || !provider.capabilities.load}
                     onPress={() => triggerLoad(model)}>
                     Load
                   </Button>
@@ -234,7 +279,7 @@ export function ProviderModelsCard({
               <Button
                 compact
                 mode="outlined"
-                disabled={!mutationsEnabled || busy}
+                disabled={providerActionsDisabled}
                 onPress={() => onCancelOperation(op.operationId, provider.id, 'pause')}>
                 Pause
               </Button>
@@ -243,7 +288,7 @@ export function ProviderModelsCard({
               compact
               mode="text"
               textColor={palette.danger}
-              disabled={!mutationsEnabled || busy || !provider.capabilities.cancelOperation}
+              disabled={providerActionsDisabled || !provider.capabilities.cancelOperation}
               onPress={() =>
                 onRequestConfirm({
                   title: `Cancel download ${op.modelId}?`,
@@ -285,7 +330,7 @@ export function ProviderModelsCard({
             </View>
             <Button
               mode="outlined"
-              disabled={!mutationsEnabled || busy || !pullInput.trim()}
+              disabled={providerActionsDisabled || !pullInput.trim()}
               onPress={() => triggerPull(pullInput)}>
               Pull
             </Button>
@@ -326,7 +371,7 @@ export function ProviderModelsCard({
                   <Button
                     compact
                     mode="outlined"
-                    disabled={!mutationsEnabled || busy}
+                    disabled={providerActionsDisabled}
                     onPress={() =>
                       triggerPull(
                         artifact.filename,
