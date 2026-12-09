@@ -286,8 +286,17 @@ Slash command behavior:
 
 - commands are loaded from the server for the active project
 - up to six command names matching the current prefix are suggested
+- the composer's + menu lists all commands in an expandable Slash commands folder, grouped by agent, so any command is reachable without typing
 - an exact known `/command` submission is sent through the session command API with the remaining text as arguments
 - attachments prevent command interpretation and use normal prompt submission
+
+## Skills And Plugins
+
+The composer's + menu exposes a Skills & plugins panel. On OpenCode 2 it lists the
+server-reported skills (name and description) and plugins (label plus active or
+failed state with the failure detail). OpenCode 1 has no equivalent endpoints, so
+the panel shows an explicit empty state for each section. Nothing is persisted
+locally; the lists refresh with the project's server features.
 
 ## Abort Behavior
 

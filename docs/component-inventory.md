@@ -122,6 +122,8 @@ declared once, at the leaves.
 - open the existing agent selector from the mode tile
 - open the model picker from the Model panel, with a reasoning slider above model search
 - the `+` sheet scrolls within the safe-area bounds when its content exceeds the available half-screen height
+- the `+` sheet also hosts a **Slash commands** folder (grouped by the command's agent, or General; tapping a row fills `/{name} `) and a **Skills & plugins** panel listing server-reported skills and plugins. OpenCode 2 reports both; OpenCode 1 reports none, so the panel shows its empty state
+- completed assistant bubbles show the output token count and tokens/second derived from step token counts and part timings (a live `~rate tok/s` estimate appears while streaming)
 - dismiss the keyboard when opening selectors while preserving the parent-owned draft; model picker dismisses on Back/Escape or session/tab changes
 - render optional conversation banner
 - render attachments, voice status, prompt input, and action buttons
@@ -167,6 +169,8 @@ type ChatComposerProps = {
 
 - todos are server-owned and displayed in the chat overlay with disabled status icons; the UI has no todo mutation action
 - typing `/` shows up to six matching server commands; selecting one fills the draft
+- the `+` menu's Slash commands folder lists every server command, grouped by agent, so the full inventory is reachable without typing
+- the `+` menu's Skills & plugins panel lists server-reported skills and plugin states; it is empty on OpenCode 1
 - model selection uses a searchable sheet grouped by provider; its reasoning slider shows server variants for the selected OpenCode 2 model, including a synthetic Default, and stays hidden when that model has none; OpenCode 1 retains its legacy Low/Default/High prompt-hint slider
 - the composer trigger includes the selected variant in its accessible name when the model provides variants
 
@@ -177,7 +181,7 @@ type ChatComposerProps = {
 - render the searchable, provider-grouped configured-model picker
 - virtualize model rows with a bounded-height native `SectionList`, so opening a large catalog does not mount every model's text views at once
 - pin a `Selected` and `Recent` section above the provider groups (hidden while searching)
-- own only local modal visibility and search-query state
+- own only local modal visibility and search-query state; when the caller passes `open`/`onOpenChange` the modal is controlled (the `+` menu's Model panel drives it), otherwise it is uncontrolled (the composer trigger)
 - return the selected `ModelOption` to the composer, which persists it through the provider
 - render the shared numeric slider for the selected model's server variants, or the legacy Low/Default/High reasoning hint on OpenCode 1
 - the transparent `Modal` sheet wraps its content in `GestureHandlerRootView` and dismisses on a downward header drag via the shared `useSwipeDismiss` helper, matching `OverlaySheet`

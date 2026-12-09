@@ -123,6 +123,8 @@ Primary fields:
 - `availableModels`
 - `availableAgents`
 - `commands`
+- `skills` (server-reported skill summaries; OpenCode 2 only)
+- `plugins` (server-reported plugin label/state; OpenCode 2 only)
 - `browser` (relative path, directory entries, search results/query, loading/error state, and listing/search actions)
 - `projectFileStatuses`
 - `selectedProjectFile`
