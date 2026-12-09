@@ -107,9 +107,19 @@ directoryReads.get('src').resolve([{ path: 'src/old.ts', name: 'old.ts', type: '
 browserRuntime.flush();
 assert.equal(browserRuntime.value.path, 'docs');
 assert.equal(browserRuntime.value.entries[0].path, 'docs/guide.md');
+const pendingDirectoryFailure = browserRuntime.value.openDirectory('slow');
+const searchDuringDirectory = browserRuntime.value.search('needle');
+reads.get('needle').resolve(['src/needle.ts']); await searchDuringDirectory; browserRuntime.flush();
+directoryReads.get('slow').reject(new Error('folder offline')); await pendingDirectoryFailure; browserRuntime.flush();
+assert.equal(browserRuntime.value.error, undefined, 'a late directory failure cannot hide successful active search results');
+assert.deepEqual(Array.from(browserRuntime.value.results), ['src/needle.ts']);
+await browserRuntime.value.search(''); browserRuntime.flush();
+const failedDirectory = browserRuntime.value.openDirectory('failed');
+directoryReads.get('failed').reject(new Error('folder offline')); await failedDirectory; browserRuntime.flush();
+assert.equal(browserRuntime.value.error, 'Could not list this folder.', 'directory errors remain visible when search is inactive');
 await assert.rejects(browserRuntime.value.openDirectory('../outside'), /Invalid project path/);
 await searchFiles(''); browserRuntime.flush();
-assert.equal(browserRuntime.value.path, 'docs', 'clearing search retains the browsed directory');
+assert.equal(browserRuntime.value.path, 'failed', 'clearing search retains the browsed directory');
 
 // The picker renders the projects opened on this connection; the server
 // catalog seeds and validates them. A path the server still resolves (a

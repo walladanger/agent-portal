@@ -756,7 +756,8 @@ and save require a selected directory. The OpenCode 2 filesystem adapter passes
 `location[directory]` on every request and rejects malformed UTF-8/binary content.
 The Files panel follows the active view's loading state, so a slow directory list
 does not block project-wide search and completed search results remain visible
-while that list is pending.
+while that list is pending. A late directory-list failure cannot replace active
+search results or their error state.
 Text editing compares the server content against the editor baseline, writes
 through native v2 `file.write` or the v1 patch path, and verifies the saved text.
 Superseded file reads are ignored without opening a stale preview or reporting an
