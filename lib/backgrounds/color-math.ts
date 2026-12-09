@@ -1,6 +1,15 @@
 /** Small pure color helpers used to derive our defaults from reference looks. */
+const HEX = /^#[0-9a-fA-F]{6}$/;
+
+/**
+ * Crash hardening at the persistence boundary: a malformed persisted hex must not
+ * NaN-crash native views (Skia canvas, animated layers) that receive derived colors.
+ */
+function safeHex(input: unknown): string {
+  return typeof input === 'string' && HEX.test(input) ? input : '#000000';
+}
 export function hexToHsl(hex: string): [number, number, number] {
-  const n = parseInt(hex.slice(1), 16);
+  const n = parseInt(safeHex(hex).slice(1), 16);
   const r = ((n >> 16) & 255) / 255; const g = ((n >> 8) & 255) / 255; const b = (n & 255) / 255;
   const max = Math.max(r, g, b); const min = Math.min(r, g, b); const l = (max + min) / 2;
   if (max === min) return [0, 0, l];
@@ -38,8 +47,9 @@ export function hueDistance(a: string, b: string) {
  * flips the color around grey (hue inverted, brightness kept). Used by the non-shader styles.
  */
 export function invertHex(hex: string, amount: number): string {
-  if (!amount) return hex;
-  const n = parseInt(hex.slice(1), 16);
+  const src = safeHex(hex);
+  if (!amount) return src;
+  const n = parseInt(src.slice(1), 16);
   const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => v / 255);
   const k = Math.min(1, Math.abs(amount));
   const grey2 = ((c[0] + c[1] + c[2]) / 3) * 2;
@@ -51,14 +61,14 @@ export function invertHex(hex: string, amount: number): string {
 }
 
 export function mixHex(a: string, b: string, t: number): string {
-  const pa = parseInt(a.slice(1), 16); const pb = parseInt(b.slice(1), 16);
+  const pa = parseInt(safeHex(a).slice(1), 16); const pb = parseInt(safeHex(b).slice(1), 16);
   const ch = (s: number) => Math.round(((pa >> s) & 255) * (1 - t) + ((pb >> s) & 255) * t);
   return `#${[16, 8, 0].map((s) => ch(s).toString(16).padStart(2, '0')).join('')}`;
 }
 
 /** Hex -> [hue 0..360, saturation 0..1, value 0..1] (for the color picker). */
 export function hexToHsv(hex: string): [number, number, number] {
-  const n = parseInt(hex.slice(1), 16);
+  const n = parseInt(safeHex(hex).slice(1), 16);
   const r = ((n >> 16) & 255) / 255; const g = ((n >> 8) & 255) / 255; const b = (n & 255) / 255;
   const max = Math.max(r, g, b); const min = Math.min(r, g, b); const d = max - min;
   let h = 0;
@@ -86,7 +96,7 @@ export function rgbBytesToHex(r: number, g: number, b: number): string {
 /** CIEDE2000 color difference of two #rrggbb colors (1 = a just-noticeable difference). */
 export function deltaE00(a: string, b: string): number {
   const lab = (hex: string) => {
-    const n = parseInt(hex.slice(1), 16);
+    const n = parseInt(safeHex(hex).slice(1), 16);
     const lin = (c: number) => {
       const x = c / 255;
       return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
