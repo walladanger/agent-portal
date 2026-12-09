@@ -93,6 +93,8 @@
     "expandPatchPreview": "Expand to load the patch preview.",
     "you": "You",
     "opencode": "OpenCode",
+    "generationStats": "{{tokens}} tok · {{rate}} tok/s",
+    "generationStatsLive": "~{{rate}} tok/s",
     "copied": "Copied",
     "permissionRequest": "Approval needed",
     "allowOnce": "Allow once",
@@ -135,7 +137,14 @@
     "stopDictation": "Stop dictation",
     "sendTask": "Send task",
     "stopTask": "Stop task",
-    "preloadedPrompts": "Preloaded prompts"
+    "preloadedPrompts": "Preloaded prompts",
+    "slashCommands": "Slash commands",
+    "generalCommands": "General",
+    "skillsPlugins": "Skills & plugins",
+    "skills": "Skills",
+    "plugins": "Plugins",
+    "noSkills": "This server does not report skills.",
+    "noPlugins": "This server does not report plugins."
   },
   "header": {
     "pricingUnavailable": "Pricing unavailable",

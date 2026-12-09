@@ -7,10 +7,12 @@ import { Chip, IconButton, Surface, Text } from 'react-native-paper';
 
 import { AttachmentStrip } from '@/components/chat/attachment-strip';
 import { MarkdownText } from '@/components/chat/chat-markdown';
+import { formatRate, useGenerationRate } from '@/components/chat/use-generation-rate';
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { formatTimestamp, type TranscriptEntry } from '@/lib/opencode/format';
 import { summarizeTranscriptDetails } from '@/lib/opencode/transcript';
+import { formatTokenCount } from '@/lib/opencode/usage';
 
 type TranscriptMessageProps = {
   canSpeak?: boolean;
@@ -55,6 +57,13 @@ function TranscriptMessageImpl({
   const textColor = flat ? palette.text : isUser ? palette.onBubbleUser : palette.onBubbleAssistant;
   const metaColor = flat ? palette.muted : isUser ? palette.onBubbleUser : palette.onBubbleAssistantMuted;
   const accentColor = flat ? palette.tint : isUser ? palette.onBubbleUser : palette.tint;
+  const generationRate = useGenerationRate(entry);
+  const rateValue = generationRate ? formatRate(generationRate.tokensPerSecond) : null;
+  const rateLabel = generationRate && rateValue
+    ? generationRate.live
+      ? t('chat:cards.generationStatsLive', { rate: rateValue })
+      : t('chat:cards.generationStats', { tokens: formatTokenCount(generationRate.outputTokens), rate: rateValue })
+    : null;
   const slimSpacing = slim ? (flat ? { paddingVertical: 2, gap: 4 } : { borderRadius: 14, gap: 6, paddingHorizontal: 10, paddingVertical: 8 }) : null;
 
   return (
@@ -83,6 +92,29 @@ function TranscriptMessageImpl({
           {!flat && isUser && palette.bubbleUserGradient ? (
             <LinearGradient pointerEvents="none" colors={palette.bubbleUserGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} testID="bubble-user-gradient" />
           ) : null}
+          {attachments.length > 0 ? <AttachmentStrip attachments={attachments} /> : null}
+          {entry.text ? (
+            // Positioned so it paints above the (absolute) gradient fill on web too.
+            <View style={styles.aboveFill}>
+              <MarkdownText
+                text={entry.text}
+                color={textColor}
+                fontSize={fontSize}
+                mutedColor={flat ? palette.muted : isUser ? palette.onBubbleUser : palette.onBubbleAssistantMuted}
+              />
+            </View>
+          ) : null}
+          {entry.error ? <Text variant="bodyMedium" style={{ color: palette.danger }}>{entry.error}</Text> : null}
+          {!isUser && detailSummary.length > 0 ? (
+            <View style={styles.summaryRow}>
+              {detailSummary.map((item) => (
+                <Chip key={item} onPress={item === patchSummary && onReviewChanges ? () => onReviewChanges(entry.id) : undefined} accessibilityLabel={item === patchSummary ? `${item}. ${t('chat:cards.reviewChanges')}` : item} compact mode="flat" style={[styles.summaryChip, { backgroundColor: palette.background }]}>
+                  {item}
+                </Chip>
+              ))}
+            </View>
+          ) : null}
+          {/* Role, timestamp and message tools sit at the bottom of the bubble. */}
           <View style={[styles.messageMeta, slim && { gap: 8 }]}>
             <Text variant="labelMedium" style={{ color: metaColor }}>{isUser ? t('chat:cards.you') : t('chat:cards.opencode')}</Text>
             <View style={styles.messageMetaRight}>
@@ -117,7 +149,7 @@ function TranscriptMessageImpl({
                 onPress={onCopy}
               />
               {copied ? (
-                <View style={[styles.copiedPill, { backgroundColor: flat ? `${palette.tint}18` : isUser ? `${palette.onBubbleUser}20` : `${palette.tint}18` }]}> 
+                <View style={[styles.copiedPill, { backgroundColor: flat ? `${palette.tint}18` : isUser ? `${palette.onBubbleUser}20` : `${palette.tint}18` }]}>
                   <MaterialCommunityIcons name="check" size={12} color={accentColor} />
                   <Text variant="labelSmall" style={{ color: accentColor }}>{t('chat:cards.copied')}</Text>
                 </View>
@@ -134,33 +166,14 @@ function TranscriptMessageImpl({
               ) : null}
               {onFork ? <IconButton accessibilityLabel={t('chat:cards.fork')} icon="source-fork" size={slim ? 14 : 16} style={styles.messageActionButton} iconColor={flat ? palette.muted : metaColor} onPress={onFork} /> : null}
               {onRevert ? <IconButton accessibilityLabel={t('chat:cards.revert')} icon="undo-variant" size={slim ? 14 : 16} style={styles.messageActionButton} iconColor={flat ? palette.muted : metaColor} onPress={onRevert} /> : null}
+              {rateLabel ? (
+                <Text variant="labelSmall" style={{ color: metaColor, opacity: isUser && !flat ? 0.82 : 1, fontVariant: ['tabular-nums'] }}>{rateLabel}</Text>
+              ) : null}
               <Text variant="labelSmall" style={{ color: metaColor, opacity: isUser && !flat ? 0.82 : 1 }}>
                 {formatTimestamp(entry.createdAt)}
               </Text>
             </View>
           </View>
-          {attachments.length > 0 ? <AttachmentStrip attachments={attachments} /> : null}
-          {entry.text ? (
-            // Positioned so it paints above the (absolute) gradient fill on web too.
-            <View style={styles.aboveFill}>
-              <MarkdownText
-                text={entry.text}
-                color={textColor}
-                fontSize={fontSize}
-                mutedColor={flat ? palette.muted : isUser ? palette.onBubbleUser : palette.onBubbleAssistantMuted}
-              />
-            </View>
-          ) : null}
-          {entry.error ? <Text variant="bodyMedium" style={{ color: palette.danger }}>{entry.error}</Text> : null}
-          {!isUser && detailSummary.length > 0 ? (
-            <View style={styles.summaryRow}>
-              {detailSummary.map((item) => (
-                <Chip key={item} onPress={item === patchSummary && onReviewChanges ? () => onReviewChanges(entry.id) : undefined} accessibilityLabel={item === patchSummary ? `${item}. ${t('chat:cards.reviewChanges')}` : item} compact mode="flat" style={[styles.summaryChip, { backgroundColor: palette.background }]}>
-                  {item}
-                </Chip>
-              ))}
-            </View>
-          ) : null}
         </Surface>
       </View>
     </View>

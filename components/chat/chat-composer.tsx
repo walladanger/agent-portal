@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
@@ -18,7 +18,7 @@ import { resolvePromptLibrary } from '@/lib/chat-prompts';
 import { styles, slimStyles } from '@/components/chat/chat-view-styles';
 import { getAutoApproveIcon, getModelVariantLabel, REASONING_OPTIONS } from '@/components/chat/chat-view-utils';
 import type { AgentOption, ChatPreferences, ModelOption } from '@/providers/opencode-provider';
-import type { Command } from '@/lib/opencode/types';
+import type { Command, PluginInfo, SkillInfo } from '@/lib/opencode/types';
 import type { ServerContract } from '@/lib/opencode/client';
 
 type Palette = typeof Colors.light;
@@ -57,6 +57,8 @@ type ChatComposerProps = {
   visibleModels: ModelOption[];
   updateChatPreferences: (patch: Partial<ChatPreferences>) => void;
   commands: Command[];
+  skills: SkillInfo[];
+  plugins: PluginInfo[];
   onCommandSelect: (command: string) => void;
 };
 
@@ -68,6 +70,8 @@ export function ChatComposer({
   conversation,
   currentSessionId,
   commands,
+  skills = [],
+  plugins = [],
   draft,
   isCreatingSession,
   isSpeechInputAvailable,
@@ -116,6 +120,9 @@ export function ChatComposer({
   // copy, which lagged a layout pass behind the text on device.
   const [optionsVisible, setOptionsVisible] = useState(false);
   const [promptsVisible, setPromptsVisible] = useState(false);
+  const [modelPickerOpen, setModelPickerOpen] = useState(false);
+  const [commandsOpen, setCommandsOpen] = useState(false);
+  const [skillsVisible, setSkillsVisible] = useState(false);
   const [optionsFocus, setOptionsFocus] = useState<string>();
   const [inputHeight, setInputHeight] = useState(minInputHeight);
   const displayedInputHeight = draft ? Math.min(maxInputHeight, Math.max(minInputHeight, inputHeight)) : minInputHeight;
@@ -128,15 +135,39 @@ export function ChatComposer({
   // highlighted when the icon names a specific tool.
   function openOptions(focus?: string) {
     Keyboard.dismiss();
+    setModelPickerOpen(false);
     setOptionsFocus(focus);
     setOptionsVisible(true);
   }
+  function closeOptions() {
+    setModelPickerOpen(false);
+    setOptionsVisible(false);
+  }
   const modeIcon = chatPreferences.mode === 'build' ? 'hammer-wrench' : chatPreferences.mode === 'plan' ? 'clipboard-text-outline' : 'robot-outline';
   const quickIconSize = slim ? 26 : 30;
+  // The + menu follows the app theme (warm dark chrome) instead of the slate
+  // tool palette so it reads as the same layer as the composer.
+  const tileColors = { surface: palette.surfaceAlt, border: palette.border, text: palette.text, muted: palette.muted, tint: palette.tint, activeBorder: palette.tint };
+  // Slash commands group into their own folder, by triggering agent when the
+  // server reports one, otherwise a single General group.
+  const commandGroups = useMemo(() => {
+    const groups = new Map<string, Command[]>();
+    for (const command of commands) {
+      const key = command.agent?.trim() || '';
+      const list = groups.get(key) ?? [];
+      list.push(command);
+      groups.set(key, list);
+    }
+    return [...groups.entries()]
+      .map(([key, list]) => ({ key, label: key || t('chat:composer.generalCommands'), commands: [...list].sort((a, b) => a.name.localeCompare(b.name)) }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }, [commands, t]);
 
   const modelPicker = (
     <ModelPicker
       compact
+      open={modelPickerOpen}
+      onOpenChange={setModelPickerOpen}
       reasoningLabel={reasoningLabel}
       reasoning={serverContract === 'v1' ? chatPreferences.reasoning : undefined}
       onReasoningChange={serverContract === 'v1' ? (reasoning) => updateChatPreferences({ reasoning }) : undefined}
@@ -225,51 +256,6 @@ export function ChatComposer({
             palette={palette}
             size={quickIconSize}
           />
-          <ComposerIcon
-            testID="chat-attach-quick"
-            accessibilityLabel={t('chat:composer.attachFiles')}
-            icon="paperclip"
-            onPress={onAttach}
-            palette={palette}
-            size={quickIconSize}
-          />
-          <ComposerIcon
-            testID="chat-model-quick"
-            accessibilityLabel={t('chat:options.model')}
-            icon="creation-outline"
-            onPress={() => openOptions('model')}
-            palette={palette}
-            size={quickIconSize}
-          />
-          <ComposerIcon
-            testID="chat-agent-quick"
-            accessibilityLabel={`${t('chat:composer.agent')}: ${selectedAgentLabel}`}
-            icon={modeIcon}
-            onPress={() => openOptions('mode')}
-            palette={palette}
-            size={quickIconSize}
-          />
-          {autoApproveAvailable ? (
-            <ComposerIcon
-              testID="chat-approve-quick"
-              accessibilityLabel={`${t('chat:composer.approvals')}: ${chatPreferences.autoApprove ? t('chat:composer.autoApproveEnabled') : t('chat:composer.askPermission')}`}
-              active={chatPreferences.autoApprove}
-              disabled={isUpdatingAutoApprove}
-              icon={getAutoApproveIcon(chatPreferences.autoApprove)}
-              iconColor={chatPreferences.autoApprove ? palette.warning : undefined}
-              onPress={() => { void onToggleAutoApprove(); }}
-              palette={palette}
-              size={quickIconSize}
-            />
-          ) : null}
-          <ComposerIcon
-            testID="chat-usage-quick"
-            accessibilityLabel={t('chat:header.showUsage')}
-            icon="chart-donut"
-            onPress={onOpenUsage}
-            palette={palette}
-            size={quickIconSize}
-          />
           <Pressable
             testID="chat-model-summary"
             accessibilityRole="button"
@@ -281,17 +267,12 @@ export function ChatComposer({
               styles.composerModelSummary,
               { opacity: visibleModels.length === 0 ? 0.45 : pressed ? 0.7 : 1 },
             ]}>
-            <View style={toolbarStyles.summaryRow}>
-              {selectedModel ? (
-                renderProviderIcon(selectedModel.providerID, 18, palette.onChromeMuted)
-              ) : (
-                <MaterialCommunityIcons name="cube-outline" size={18} color={palette.onChromeMuted} />
-              )}
-              <Text numberOfLines={1} style={[toolbarStyles.summaryLabel, { color: palette.onChromeMuted }]}>
+            <View style={[toolbarStyles.summaryPill, { backgroundColor: palette.surfaceAlt, borderColor: palette.chromeBorder }]}>
+              <Text numberOfLines={1} style={[toolbarStyles.summaryLabel, { color: palette.onChrome }]}>
                 {selectedModel?.label || t('chat:modelPicker.selectModel')}
               </Text>
               {reasoningLabel ? (
-                <Text numberOfLines={1} style={[toolbarStyles.summaryValue, { color: palette.muted }]}>{reasoningLabel}</Text>
+                <Text numberOfLines={1} style={[toolbarStyles.summaryValue, { color: palette.onChromeMuted }]}>{reasoningLabel}</Text>
               ) : null}
             </View>
           </Pressable>
@@ -302,7 +283,7 @@ export function ChatComposer({
             size={24}
             iconColor={palette.onChromeMuted}
             containerColor="transparent"
-            style={styles.composerActionButton}
+            style={[styles.composerActionButton, toolbarStyles.fixedAction]}
             disabled={conversation.active || connectionStatus !== 'connected' || (!isSpeechInputListening && !isSpeechInputAvailable)}
             onPress={onToggleRecording}
           />
@@ -311,8 +292,8 @@ export function ChatComposer({
             accessibilityLabel={t(primaryAction === 'voice' ? (conversation.active ? 'chat:header.stopConversationMode' : 'chat:header.startConversationMode') : primaryAction === 'send' ? 'chat:composer.sendTask' : 'chat:composer.stopTask')}
             mode="contained"
             icon={primaryAction === 'voice' ? 'waveform' : primaryAction === 'send' ? 'arrow-up' : 'stop'}
-            size={22}
-            style={[styles.composerPrimaryButton, slim && slimStyles.composerPrimaryButton]}
+            size={18}
+            style={[styles.composerPrimaryButton, slim && slimStyles.composerPrimaryButton, toolbarStyles.fixedAction]}
             containerColor={palette.onChrome}
             iconColor={palette.chromeInk}
             loading={primaryAction === 'stop' && isStoppingSession}
@@ -321,24 +302,60 @@ export function ChatComposer({
           />
         </View>
       </View>
-      <OverlaySheet visible={optionsVisible} compact fitContent variant="tools" title={t('chat:options.title')} testID="chat-options" onClose={() => setOptionsVisible(false)}>
+      <OverlaySheet visible={optionsVisible} compact fitContent title={t('chat:options.title')} testID="chat-options" onClose={closeOptions}>
         <View style={toolStyles.stack}>
-          <View style={[toolStyles.modelTile, { backgroundColor: palette.toolPanelAlt, borderColor: optionsFocus === 'model' ? palette.toolPanelBorderStrong : palette.toolPanelBorder }]}>
-            <View style={toolStyles.modelHeader}>
-              <View style={[toolStyles.modelIcon, { borderColor: palette.toolPanelBorder }]}>
+          <View style={[toolStyles.modelTile, { backgroundColor: palette.surfaceAlt, borderColor: optionsFocus === 'model' ? palette.tint : palette.border }]}>
+            {/* Full-panel press target sits behind the content so the picker
+                trigger (and its modal) stay outside the press handler. */}
+            <Pressable
+              testID="chat-model-tile"
+              accessibilityRole="button"
+              accessibilityLabel={`${t('chat:options.model')}: ${selectedModel?.label ?? t('chat:modelPicker.selectModel')}`}
+              onPress={() => { Keyboard.dismiss(); setModelPickerOpen(true); }}
+              style={StyleSheet.absoluteFill}
+            />
+            <View pointerEvents="none" style={toolStyles.modelHeader}>
+              <View style={[toolStyles.modelIcon, { borderColor: palette.border }]}>
                 {selectedModel
-                  ? renderProviderIcon(selectedModel.providerID, 20, palette.toolPanelIcon)
-                  : <MaterialCommunityIcons name="creation-outline" size={20} color={palette.toolPanelIcon} />}
+                  ? renderProviderIcon(selectedModel.providerID, 20, palette.tint)
+                  : <MaterialCommunityIcons name="creation-outline" size={20} color={palette.tint} />}
               </View>
-              <Text style={[toolStyles.modelLabel, { color: palette.toolPanelText }]}>{t('chat:options.model')}</Text>
+              <Text style={[toolStyles.modelLabel, { color: palette.text }]}>{t('chat:options.model')}</Text>
             </View>
             <View style={{ alignItems: 'flex-end', minWidth: 0 }}>{modelPicker}</View>
           </View>
-          <ToolTile dense icon="note-text-outline" label={t('chat:composer.preloadedPrompts')} testID="chat-prompts-button"
-            onPress={() => { setOptionsVisible(false); setPromptsVisible(true); }} />
+          <ToolTile dense colors={tileColors} icon="note-text-outline" label={t('chat:composer.preloadedPrompts')} testID="chat-prompts-button"
+            onPress={() => { closeOptions(); setPromptsVisible(true); }} />
+          {commands.length > 0 ? (
+            <>
+              <ToolTile dense colors={tileColors} icon="slash-forward-box" label={t('chat:composer.slashCommands')} value={String(commands.length)}
+                testID="chat-commands-folder" active={commandsOpen} onPress={() => setCommandsOpen((open) => !open)} />
+              {commandsOpen ? (
+                <View style={[toolStyles.commandsFolder, { borderColor: palette.border, backgroundColor: palette.surfaceAlt }]}>
+                  {commandGroups.map((group) => (
+                    <View key={group.key} style={toolStyles.commandsGroup}>
+                      <Text style={[toolStyles.commandsHeader, { color: palette.muted }]}>{group.label}</Text>
+                      {group.commands.map((command) => (
+                        <Pressable key={command.name} testID={`chat-command-${command.name}`} accessibilityRole="button"
+                          accessibilityLabel={`/${command.name}${command.description ? ` — ${command.description}` : ''}`}
+                          onPress={() => { closeOptions(); onCommandSelect(command.name); }}
+                          style={({ pressed }) => [toolStyles.commandRow, { borderColor: palette.border, opacity: pressed ? 0.75 : 1 }]}>
+                          <Text style={[toolStyles.commandName, { color: palette.text }]}>/{command.name}</Text>
+                          {command.description ? <Text numberOfLines={2} style={[toolStyles.commandDescription, { color: palette.muted }]}>{command.description}</Text> : null}
+                        </Pressable>
+                      ))}
+                    </View>
+                  ))}
+                </View>
+              ) : null}
+            </>
+          ) : null}
+          <ToolTile dense colors={tileColors} icon="puzzle-outline" label={t('chat:composer.skillsPlugins')}
+            value={skills.length + plugins.length > 0 ? String(skills.length + plugins.length) : undefined}
+            testID="chat-skills-plugins-button" onPress={() => { closeOptions(); setSkillsVisible(true); }} />
           <View style={toolStyles.row}>
-            <ToolTile dense style={toolStyles.half} icon="paperclip" label={t('chat:composer.attachFiles')} testID="chat-attach-button"
-              onPress={() => { setOptionsVisible(false); onAttach(); }} />
+            <ToolTile dense colors={tileColors} style={toolStyles.half} icon="paperclip" label={t('chat:composer.attachFiles')} testID="chat-attach-button"
+              onPress={() => { closeOptions(); onAttach(); }} />
             <NativeSelect
               disabled={availableAgents.length === 0}
               options={availableAgents.map((agent) => ({ value: agent.id, label: agent.label }))}
@@ -346,7 +363,7 @@ export function ChatComposer({
               onValueChange={(mode) => updateChatPreferences({ mode })}
               title={t('chat:composer.chooseAssistantMode')}
               renderTrigger={({ disabled, open }) => (
-                <ToolTile dense style={toolStyles.half} testID="chat-agent-button" accessibilityLabel={`${t('chat:composer.agent')}: ${selectedAgentLabel}`} disabled={disabled}
+                <ToolTile dense colors={tileColors} style={toolStyles.half} testID="chat-agent-button" accessibilityLabel={`${t('chat:composer.agent')}: ${selectedAgentLabel}`} disabled={disabled}
                   active={optionsFocus === 'mode'} icon={modeIcon}
                   label={t('chat:options.mode')} value={selectedAgentLabel} onPress={open} />
               )}
@@ -354,15 +371,35 @@ export function ChatComposer({
           </View>
           <View style={toolStyles.row}>
             {autoApproveAvailable ? (
-              <ToolTile dense style={toolStyles.half} testID="chat-approve-button"
+              <ToolTile dense colors={tileColors} style={toolStyles.half} testID="chat-approve-button"
                 accessibilityLabel={`${t('chat:composer.approvals')}: ${chatPreferences.autoApprove ? t('chat:composer.autoApproveEnabled') : t('chat:composer.askPermission')}`}
                 active={optionsFocus === 'approvals'} icon={getAutoApproveIcon(chatPreferences.autoApprove)}
                 label={t('chat:options.approvals')} value={chatPreferences.autoApprove ? t('chat:composer.autoApproveEnabled') : t('chat:composer.askPermission')}
                 disabled={isUpdatingAutoApprove} onPress={() => { void onToggleAutoApprove(); }} />
             ) : null}
-            <ToolTile dense style={toolStyles.half} accessibilityLabel={t('chat:header.showUsage')} active={optionsFocus === 'usage'}
-              icon="chart-donut" label={t('chat:options.usage')} onPress={() => { setOptionsVisible(false); onOpenUsage(); }} />
+            <ToolTile dense colors={tileColors} style={toolStyles.half} accessibilityLabel={t('chat:header.showUsage')} active={optionsFocus === 'usage'}
+              icon="chart-donut" label={t('chat:options.usage')} onPress={() => { closeOptions(); onOpenUsage(); }} />
           </View>
+        </View>
+      </OverlaySheet>
+      <OverlaySheet visible={skillsVisible} compact fitContent title={t('chat:composer.skillsPlugins')} testID="chat-skills-plugins" onClose={() => setSkillsVisible(false)}>
+        <View style={toolStyles.stack}>
+          <Text style={[toolStyles.sectionHeader, { color: palette.muted }]}>{t('chat:composer.skills')}</Text>
+          {skills.length > 0 ? skills.map((skill) => (
+            <View key={skill.id} style={[toolStyles.skillRow, { borderColor: palette.border, backgroundColor: palette.surfaceAlt }]}>
+              <Text style={[toolStyles.commandName, { color: palette.text }]}>{skill.name}</Text>
+              {skill.description ? <Text numberOfLines={3} style={[toolStyles.commandDescription, { color: palette.muted }]}>{skill.description}</Text> : null}
+            </View>
+          )) : <Text style={[toolStyles.emptyText, { color: palette.muted }]}>{t('chat:composer.noSkills')}</Text>}
+          <Text style={[toolStyles.sectionHeader, { color: palette.muted }]}>{t('chat:composer.plugins')}</Text>
+          {plugins.length > 0 ? plugins.map((plugin) => (
+            <View key={plugin.id ?? plugin.label} style={[toolStyles.skillRow, { borderColor: palette.border, backgroundColor: palette.surfaceAlt }]}>
+              <Text style={[toolStyles.commandName, { color: palette.text }]}>{plugin.label}</Text>
+              <Text style={[toolStyles.commandDescription, { color: plugin.state === 'failed' ? palette.danger : palette.muted }]}>
+                {plugin.state === 'failed' ? (plugin.detail ?? t('common:labels.unavailable')) : t('common:labels.active')}
+              </Text>
+            </View>
+          )) : <Text style={[toolStyles.emptyText, { color: palette.muted }]}>{t('chat:composer.noPlugins')}</Text>}
         </View>
       </OverlaySheet>
       <PromptPicker
@@ -423,9 +460,10 @@ const composerIconStyles = StyleSheet.create({
 });
 
 const toolbarStyles = StyleSheet.create({
-  summaryRow: { flexDirection: 'row', alignItems: 'center', gap: 6, minWidth: 0 },
+  summaryPill: { flexDirection: 'row', alignItems: 'center', gap: 6, minWidth: 0, borderWidth: StyleSheet.hairlineWidth, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
   summaryLabel: { flexShrink: 1, fontSize: 13, fontWeight: '600' },
-  summaryValue: { fontSize: 11, fontWeight: '600' },
+  summaryValue: { fontSize: 11, fontWeight: '600', flexShrink: 0 },
+  fixedAction: { flexShrink: 0 },
 });
 
 const toolStyles = StyleSheet.create({
@@ -436,4 +474,13 @@ const toolStyles = StyleSheet.create({
   modelHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   modelIcon: { width: 36, height: 36, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
   modelLabel: { fontSize: 15, fontWeight: '600' },
+  commandsFolder: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 16, padding: 10, gap: 10 },
+  commandsGroup: { gap: 6 },
+  commandsHeader: { fontSize: 12, fontWeight: '700', letterSpacing: 0.6, textTransform: 'uppercase' },
+  commandRow: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, gap: 2 },
+  commandName: { fontSize: 14, fontWeight: '600' },
+  commandDescription: { fontSize: 12 },
+  skillRow: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 12, padding: 12, gap: 3 },
+  sectionHeader: { fontSize: 12, fontWeight: '700', letterSpacing: 0.6, textTransform: 'uppercase', paddingTop: 4 },
+  emptyText: { fontSize: 13, paddingVertical: 4 },
 });

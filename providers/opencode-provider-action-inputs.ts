@@ -15,9 +15,11 @@ import type {
   FileContent,
   FileDiff,
   GlobalSession,
+  PluginInfo,
   Project,
   Session,
   SessionStatus,
+  SkillInfo,
   Todo,
   VcsInfo,
 } from '@/lib/opencode/types';
@@ -69,6 +71,8 @@ export type ProjectActionsInput = {
   setSelectedProjectFile: Dispatch<SetStateAction<{ path: string; content: FileContent } | undefined>>;
   setVcsInfo: Dispatch<SetStateAction<VcsInfo | undefined>>;
   setCommands: Dispatch<SetStateAction<Command[]>>;
+  setSkills: Dispatch<SetStateAction<SkillInfo[]>>;
+  setPlugins: Dispatch<SetStateAction<PluginInfo[]>>;
   setDiagnostics: Dispatch<SetStateAction<Diagnostics | undefined>>;
   setDiffScopeBySession: Dispatch<SetStateAction<Record<string, DiffScope>>>;
   setSelectedDiffMessageBySession: Dispatch<SetStateAction<Record<string, string | undefined>>>;

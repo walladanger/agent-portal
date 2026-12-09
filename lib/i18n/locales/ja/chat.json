@@ -93,6 +93,8 @@
     "expandPatchPreview": "展開してパッチプレビューを読み込む。",
     "you": "あなた",
     "opencode": "OpenCode",
+    "generationStats": "{{tokens}} トークン · {{rate}} トークン/秒",
+    "generationStatsLive": "~{{rate}} トークン/秒",
     "copied": "コピーしました",
     "permissionRequest": "承認が必要",
     "allowOnce": "今回のみ許可",
@@ -135,7 +137,14 @@
     "stopDictation": "音声入力を停止",
     "sendTask": "タスクを送信",
     "stopTask": "タスクを停止",
-    "preloadedPrompts": "プリセットプロンプト"
+    "preloadedPrompts": "プリセットプロンプト",
+    "slashCommands": "スラッシュコマンド",
+    "generalCommands": "一般",
+    "skillsPlugins": "スキルとプラグイン",
+    "skills": "スキル",
+    "plugins": "プラグイン",
+    "noSkills": "このサーバーはスキルを報告しません。",
+    "noPlugins": "このサーバーはプラグインを報告しません。"
   },
   "header": {
     "pricingUnavailable": "料金を取得できません",

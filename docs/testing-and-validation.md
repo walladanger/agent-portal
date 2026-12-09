@@ -27,7 +27,9 @@ the post-admission reads stay pending or fail, and the realtime reconcile guard
 releases when a single refresh stays stuck so the next safety pass still runs and
 the late stuck read still settles. `format.test.ts` pins the timestamp unit
 contract (epoch milliseconds rendered in the device timezone) that issue #35's
-"inaccurate timestamps" check verified.
+"inaccurate timestamps" check verified. `generation-stats.test.ts` pins the
+completed-turn token/throughput derivation from step-finish counts and part
+timings (including the created/completed fallback) and the bubble rate format.
 Profile tests exercise interleaved profile and preference writes.
 Hydration tests preserve unread metadata and prevent credentials from being
 applied to an unknown/default server. Prompt ownership also covers stale client
@@ -39,10 +41,12 @@ Widget tests assert directory request budgets and retention beyond displayed row
 `files-panel.test.ts` guards lazy row construction and navigation for 1,000 files;
 rendered/native acceptance must still verify scrolling, keyboard and accessibility.
 
-Finite API requests — GET/HEAD reads and mutations such as prompt admission and
-title summarization — share one 30-second deadline through body consumption, so a
+Finite API requests - GET/HEAD reads and mutations such as prompt admission and
+title summarization - share one read deadline through body consumption, so a
 stalled tunnel fails the send with an error instead of parking the composer
-indefinitely. Expired operations release coalescing and reject late results; only
+indefinitely. The deadline is 300 seconds by default (slow local-model prefill
+needs the headroom) and overridable with `EXPO_PUBLIC_OPENCODE_READ_TIMEOUT_MS`.
+Expired operations release coalescing and reject late results; only
 the /event SSE stream stays unbounded, retains its existing watchdog, and nothing
 is automatically retried.
 Network diagnostics count requests and known Content-Length bytes, not exact

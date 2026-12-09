@@ -271,6 +271,8 @@ export function ChatView() {
           conversation={header.conversation}
           currentSessionId={content.currentSessionId}
           commands={composer.commands}
+          skills={composer.skills}
+          plugins={composer.plugins}
           draft={composer.draft}
           isCreatingSession={composer.isCreatingSession}
           isSpeechInputAvailable={composer.isSpeechInputAvailable}

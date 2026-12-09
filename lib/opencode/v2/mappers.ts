@@ -86,8 +86,17 @@ function toToolDetail(messageId: string, sessionID: string, index: number, tool:
 
 export function toMessageRecord(message: V2Message, sessionID: string): SessionMessageRecord | undefined {
   const type = stringField(message.type);
-  const created = numberField((message.time as Record<string, unknown> | undefined)?.created);
-  const baseInfo = { id: message.id, sessionID, time: { created } };
+  const messageTime = message.time as Record<string, unknown> | undefined;
+  const created = numberField(messageTime?.created);
+  const completed = numberField(messageTime?.completed);
+  const baseInfo = { id: message.id, sessionID, time: { created, ...(completed > 0 ? { completed } : {}) } };
+
+  function partTiming(part: Record<string, unknown>) {
+    const time = part.time as Record<string, unknown> | undefined;
+    const start = numberField(time?.start);
+    const end = numberField(time?.end);
+    return start > 0 ? { time: { start, ...(end > 0 ? { end } : {}) } } : {};
+  }
 
   if (type === 'user') {
     const parts: Part[] = [];
@@ -115,10 +124,10 @@ export function toMessageRecord(message: V2Message, sessionID: string): SessionM
       const part = (raw ?? {}) as Record<string, unknown>;
       const partType = stringField(part.type);
       if (partType === 'text') {
-        return { id: `${message.id}-text-${index}`, sessionID, messageID: message.id, type: 'text', text: stringField(part.text) };
+        return { id: `${message.id}-text-${index}`, sessionID, messageID: message.id, type: 'text', text: stringField(part.text), ...partTiming(part) };
       }
       if (partType === 'reasoning') {
-        return { id: `${message.id}-reasoning-${index}`, sessionID, messageID: message.id, type: 'reasoning', text: stringField(part.text) };
+        return { id: `${message.id}-reasoning-${index}`, sessionID, messageID: message.id, type: 'reasoning', text: stringField(part.text), ...partTiming(part) };
       }
       return toToolDetail(message.id, sessionID, index, part);
     });

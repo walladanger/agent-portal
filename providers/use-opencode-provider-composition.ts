@@ -43,6 +43,8 @@ export function useOpencodeProviderComposition(input: WorkspaceRuntimeInput) {
     setArchivedSessions,
     setSessionStatuses,
     setCommands,
+    setSkills,
+    setPlugins,
     setCurrentConfig,
     setAvailableProviders,
     setProviderAuthMethodsById,
@@ -180,6 +182,8 @@ export function useOpencodeProviderComposition(input: WorkspaceRuntimeInput) {
     setSessionStatuses({});
     resetTranscript();
     setCommands([]);
+    setSkills([]);
+    setPlugins([]);
     setCurrentConfig(undefined);
     setAvailableProviders([]);
     setProviderAuthMethodsById({});
@@ -195,7 +199,7 @@ export function useOpencodeProviderComposition(input: WorkspaceRuntimeInput) {
     resetMcpState();
     resetTerminal();
     resetWorktrees();
-  }, [resetMcpState, resetPermissionRules, resetTerminal, resetTranscript, resetWorktrees, bootstrapPromiseRef, bootstrapTokenRef, busyNotificationsRef, sessionRefreshOptionsRef, sessionRefreshTimeoutsRef, setArchivedSessions, setAvailableAgents, setAvailableModels, setAvailableProviders, setCommands, setCurrentConfig, setCurrentSessionId, setMcpAuthPrompt, setPendingPermissionsBySession, setPendingQuestionsBySession, setProviderAuthMethodsById, setSelectedProjectFile, setSessionStatuses, setSessions, setVcsInfo, setProjectFileStatuses]);
+  }, [resetMcpState, resetPermissionRules, resetTerminal, resetTranscript, resetWorktrees, bootstrapPromiseRef, bootstrapTokenRef, busyNotificationsRef, sessionRefreshOptionsRef, sessionRefreshTimeoutsRef, setArchivedSessions, setAvailableAgents, setAvailableModels, setAvailableProviders, setCommands, setSkills, setPlugins, setCurrentConfig, setCurrentSessionId, setMcpAuthPrompt, setPendingPermissionsBySession, setPendingQuestionsBySession, setProviderAuthMethodsById, setSelectedProjectFile, setSessionStatuses, setSessions, setVcsInfo, setProjectFileStatuses]);
 
   const project = useProjectActions({ ...state, client, catalogClient, isCurrentClient, isCurrentCatalogClient, clearProjectState, isHydrated, refreshMessages: inbox.refreshMessages });
 

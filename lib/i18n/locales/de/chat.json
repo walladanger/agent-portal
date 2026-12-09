@@ -93,6 +93,8 @@
     "expandPatchPreview": "Erweitern, um die Patch-Vorschau zu laden.",
     "you": "Du",
     "opencode": "OpenCode",
+    "generationStats": "{{tokens}} Tok. · {{rate}} Tok./s",
+    "generationStatsLive": "~{{rate}} Tok./s",
     "copied": "Kopiert",
     "permissionRequest": "Freigabe erforderlich",
     "allowOnce": "Einmal erlauben",
@@ -135,7 +137,14 @@
     "stopDictation": "Diktat stoppen",
     "sendTask": "Aufgabe senden",
     "stopTask": "Aufgabe stoppen",
-    "preloadedPrompts": "Vorinstallierte Prompts"
+    "preloadedPrompts": "Vorinstallierte Prompts",
+    "slashCommands": "Slash-Befehle",
+    "generalCommands": "Allgemein",
+    "skillsPlugins": "Skills & Plugins",
+    "skills": "Skills",
+    "plugins": "Plugins",
+    "noSkills": "Dieser Server meldet keine Skills.",
+    "noPlugins": "Dieser Server meldet keine Plugins."
   },
   "header": {
     "pricingUnavailable": "Preise nicht verfügbar",

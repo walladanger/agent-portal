@@ -93,6 +93,8 @@
     "expandPatchPreview": "Expande para cargar la vista previa del parche.",
     "you": "Tú",
     "opencode": "OpenCode",
+    "generationStats": "{{tokens}} tok · {{rate}} tok/s",
+    "generationStatsLive": "~{{rate}} tok/s",
     "copied": "Copiado",
     "permissionRequest": "Se necesita aprobación",
     "allowOnce": "Permitir una vez",
@@ -135,7 +137,14 @@
     "stopDictation": "Detener dictado",
     "sendTask": "Enviar tarea",
     "stopTask": "Detener tarea",
-    "preloadedPrompts": "Prompts precargados"
+    "preloadedPrompts": "Prompts precargados",
+    "slashCommands": "Comandos con barra",
+    "generalCommands": "General",
+    "skillsPlugins": "Skills y plugins",
+    "skills": "Skills",
+    "plugins": "Plugins",
+    "noSkills": "Este servidor no informa de skills.",
+    "noPlugins": "Este servidor no informa de plugins."
   },
   "header": {
     "pricingUnavailable": "Precio no disponible",

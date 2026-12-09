@@ -9,7 +9,7 @@ import type { SessionMessageRecord } from '@/lib/opencode/format';
 import { coalesceRead } from '@/lib/opencode/in-flight';
 import { toProjectView, toSessionView } from '@/lib/opencode/v2-mappers';
 import { toMessageRecord } from '@/lib/opencode/v2/mappers';
-import type { Project, SessionStatus } from '@/lib/opencode/types';
+import type { Project, PluginInfo, SessionStatus, SkillInfo } from '@/lib/opencode/types';
 import * as v1 from '@/lib/opencode/compat/v1/session';
 import { listWorktrees as listV1Worktrees } from '@/lib/opencode/compat/v1/project';
 
@@ -254,6 +254,29 @@ export async function summarizeSession(client: ScopedOpencodeClient, input: { se
 }
 export async function listCommands(client: ScopedOpencodeClient) {
   return client.compatibility ? v1.listCommands(client.compatibility) : (await client.api!.command.list({ location: { directory: client.__opencode.directory } })).data;
+}
+export async function listSkills(client: ScopedOpencodeClient): Promise<SkillInfo[]> {
+  if (client.compatibility) return [];
+  const result = await client.api!.skill.list({ location: { directory: client.__opencode.directory } });
+  return (result.data ?? []).map((skill) => ({
+    id: skill.id,
+    name: skill.name,
+    description: skill.description,
+    autoinvoke: skill.autoinvoke,
+    path: skill.path,
+  }));
+}
+export async function listPlugins(client: ScopedOpencodeClient): Promise<PluginInfo[]> {
+  if (client.compatibility) return [];
+  const result = await client.api!.plugin.list({ location: { directory: client.__opencode.directory } });
+  return (result.data ?? []).map((plugin) => ({
+    id: plugin.id,
+    label: plugin.source.type === 'package' ? plugin.source.target
+      : plugin.source.type === 'local' ? plugin.source.path
+        : plugin.source.type === 'sdk' ? 'SDK plugin' : 'Built-in plugin',
+    state: plugin.state.status,
+    detail: plugin.state.status === 'failed' ? plugin.state.error : undefined,
+  }));
 }
 export async function executeCommand(client: ScopedOpencodeClient, sessionId: string, command: string, args: string, options?: { agent?: string; model?: string; variant?: string; messageId?: string }) {
   if (client.compatibility) return v1.executeCommand(client.compatibility, sessionId, command, args, options);

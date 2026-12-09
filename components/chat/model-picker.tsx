@@ -32,6 +32,8 @@ type ModelPickerProps = {
   recentModelIds?: string[];
   selectedModelId?: string;
   slim?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 };
 
 function getSelectedModelLabel(models: ModelOption[], selectedModelId: string | undefined, fallback: string) {
@@ -39,11 +41,18 @@ function getSelectedModelLabel(models: ModelOption[], selectedModelId: string | 
   return selected ? `${selected.label} · ${selected.providerLabel}` : fallback;
 }
 
-export function ModelPicker({ disabled = false, models, onSelect, recentModelIds, selectedModelId, slim = false, compact = false, reasoningLabel, reasoning, onReasoningChange, serverContract, selectedVariant, onVariantChange }: ModelPickerProps) {
+export function ModelPicker({ disabled = false, models, onSelect, recentModelIds, selectedModelId, slim = false, compact = false, reasoningLabel, reasoning, onReasoningChange, serverContract, selectedVariant, onVariantChange, open, onOpenChange }: ModelPickerProps) {
   const { t } = useTranslation();
   const colorScheme = useColorScheme() ?? 'light';
   const palette = Colors[colorScheme];
-  const [visible, setVisible] = useState(false);
+  const [internalVisible, setInternalVisible] = useState(false);
+  // Controlled when `open` is provided (the + menu Model panel drives it);
+  // uncontrolled otherwise (the composer trigger).
+  const visible = open ?? internalVisible;
+  const setVisible = (next: boolean) => {
+    if (open === undefined) setInternalVisible(next);
+    onOpenChange?.(next);
+  };
   const [query, setQuery] = useState('');
   useUpdateBlocker(visible);
   const keyboardHeight = useKeyboardHeight(visible);

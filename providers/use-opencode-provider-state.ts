@@ -17,9 +17,11 @@ import type {
   FileContent,
   FileDiff,
   GlobalSession,
+  PluginInfo,
   Project,
   Session,
   SessionStatus,
+  SkillInfo,
   Todo,
   VcsInfo,
 } from '@/lib/opencode/types';
@@ -80,6 +82,8 @@ export function useOpencodeProviderState(initial?: { settings: OpencodeConnectio
   const [favoriteSessions, setFavoriteSessions] = useState<FavoriteSession[]>([]);
   const [projectPathsByConnection, setProjectPathsByConnection] = useState<ProjectPathsByConnection>({});
   const [commands, setCommands] = useState<Command[]>([]);
+  const [skills, setSkills] = useState<SkillInfo[]>([]);
+  const [plugins, setPlugins] = useState<PluginInfo[]>([]);
   const [projectFileStatuses, setProjectFileStatuses] = useState<File[]>([]);
   const [selectedProjectFile, setSelectedProjectFile] = useState<{ path: string; content: FileContent }>();
   const [vcsInfo, setVcsInfo] = useState<VcsInfo>();
@@ -174,6 +178,8 @@ export function useOpencodeProviderState(initial?: { settings: OpencodeConnectio
     favoriteSessions, setFavoriteSessions,
     projectPathsByConnection, setProjectPathsByConnection,
     commands, setCommands,
+    skills, setSkills,
+    plugins, setPlugins,
     projectFileStatuses, setProjectFileStatuses,
     selectedProjectFile, setSelectedProjectFile,
     vcsInfo, setVcsInfo,

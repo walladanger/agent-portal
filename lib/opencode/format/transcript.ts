@@ -1,7 +1,50 @@
 import { getMessageError, getToolBody, getToolCommand, getToolTitle } from './tool';
-import type { SessionMessageRecord, TranscriptDetail, TranscriptEntry } from './types';
+import type { SessionMessageRecord, TranscriptDetail, TranscriptEntry, TranscriptGeneration } from './types';
 
 const transcriptEntryCache = new WeakMap<SessionMessageRecord, TranscriptEntry>();
+
+// Completed assistant turns carry step-finish token counts, and text/reasoning
+// parts carry start/end times, so decode throughput can be derived without any
+// extra server data. Prefer the part window (excludes prompt prefill); fall back
+// to the message's own created/completed span when parts have no timing.
+function getGenerationStats(record: SessionMessageRecord): TranscriptGeneration | undefined {
+  if (record.info.role !== 'assistant') {
+    return undefined;
+  }
+  let outputTokens = 0;
+  let reasoningTokens = 0;
+  let windowStart = Number.POSITIVE_INFINITY;
+  let windowEnd = 0;
+  record.parts.forEach((part) => {
+    if (part.type === 'step-finish') {
+      outputTokens += part.tokens.output;
+      reasoningTokens += part.tokens.reasoning;
+      return;
+    }
+    if (part.type !== 'text' && part.type !== 'reasoning') {
+      return;
+    }
+    const start = part.time?.start;
+    const end = part.time?.end;
+    if (typeof start === 'number' && typeof end === 'number' && end >= start) {
+      windowStart = Math.min(windowStart, start);
+      windowEnd = Math.max(windowEnd, end);
+    }
+  });
+  const generatedTokens = outputTokens + reasoningTokens;
+  if (generatedTokens <= 0) {
+    return undefined;
+  }
+  const { created, completed } = record.info.time;
+  let durationMs = Number.isFinite(windowStart) && windowEnd > windowStart ? windowEnd - windowStart : 0;
+  if (durationMs <= 0) {
+    durationMs = completed === undefined ? 0 : completed - created;
+  }
+  if (durationMs <= 0) {
+    return undefined;
+  }
+  return { durationMs, outputTokens, reasoningTokens, tokensPerSecond: generatedTokens / (durationMs / 1000) };
+}
 
 export function toTranscriptEntry(record: SessionMessageRecord): TranscriptEntry {
   const cached = transcriptEntryCache.get(record);
@@ -112,6 +155,7 @@ export function toTranscriptEntry(record: SessionMessageRecord): TranscriptEntry
     text: textBlocks.join('\n\n').trim(),
     details,
     error: getMessageError(record),
+    generation: getGenerationStats(record),
   };
   transcriptEntryCache.set(record, entry);
   return entry;

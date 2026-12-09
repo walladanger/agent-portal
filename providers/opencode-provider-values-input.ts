@@ -20,6 +20,8 @@ import type {
   PtyShellsResponse,
   Session,
   SessionStatus,
+  SkillInfo,
+  PluginInfo,
   Todo,
   VcsInfo,
 } from '@/lib/opencode/types';
@@ -116,6 +118,8 @@ export type ProviderValuesInput = ActionInputs & {
   isRefreshingDiffs: boolean;
   isBootstrappingChat: boolean;
   commands: Command[];
+  skills: SkillInfo[];
+  plugins: PluginInfo[];
   serverContract: ServerContract;
   terminals: Pty[];
   terminalShells: PtyShellsResponse;
