@@ -250,6 +250,22 @@ describe('store boundary', () => {
     expect((await play.loadAppUpdates().check()).source).toBe('play');
     expect(fetch).toHaveBeenCalledTimes(2);
   });
+  it('reports an in-progress GitHub download without fetching another release', async () => {
+    const fetch = vi.fn();
+    const native = {
+      check: vi.fn(async () => ({ phase: 'none' })),
+      getGitHubInstallInfo: vi.fn(async () => ({ eligible: true, packageName: 'com.walladanger.agentportal',
+        installedVersionCode: 90, downloading: true })),
+      startFlexibleUpdate: vi.fn(async () => true), completeUpdate: vi.fn(async () => {}),
+      startGitHubUpdate: vi.fn(async () => true), completeGitHubUpdate: vi.fn(async () => {}),
+      addListener: vi.fn(() => ({ remove: vi.fn() })),
+    };
+    const source = await platform('android', { updates: { enabled: true,
+      githubRelease: { enabled: true, owner: 'walladanger', repo: 'agent-portal' } } }, native, { fetch });
+    expect(await source.loadAppUpdates().check()).toEqual({ phase: 'downloading', source: 'github' });
+    expect(fetch).not.toHaveBeenCalled();
+    expect(native.startGitHubUpdate).not.toHaveBeenCalled();
+  });
   it('preserves StoreKit eligibility checks and opens a constructed App Store URL only on request', async () => {
     const fetch = vi.fn(async () => ({ ok: true, json: async () => ({ results: [{ trackId: 123, bundleId: 'com.walladanger.agentportal', version: '1.0.59', trackViewUrl: 'https://untrusted.test' }] }) }));
     const installation = vi.fn(async () => ({ eligible: false, bundleId: 'com.walladanger.agentportal', installedVersion: '1.0.58' }));

@@ -21,7 +21,7 @@ type NativeUpdates = {
   startFlexibleUpdate: AppUpdateApi['start'];
   completeUpdate: AppUpdateApi['complete'];
   getAppStoreInstallation: () => Promise<{ eligible: boolean; bundleId?: string; installedVersion?: string }>;
-  getGitHubInstallInfo: () => Promise<{ eligible: boolean; packageName?: string; installedVersionCode?: number; pending?: { versionName: string; versionCode: number } }>;
+  getGitHubInstallInfo: () => Promise<{ eligible: boolean; packageName?: string; installedVersionCode?: number; downloading?: boolean; pending?: { versionName: string; versionCode: number } }>;
   startGitHubUpdate: (asset: GitHubUpdateAsset) => Promise<boolean>;
   completeGitHubUpdate: () => Promise<void>;
   addListener: (event: 'status', callback: (event: UpdateEvent) => void) => { remove: () => void };
@@ -143,6 +143,10 @@ export function loadAppUpdates(): AppUpdateApi | null {
         if (!installation.eligible || typeof installation.packageName !== 'string' ||
           typeof installation.installedVersionCode !== 'number' || !Number.isSafeInteger(installation.installedVersionCode)) {
           source = undefined; githubCandidate = undefined; return { phase: 'none' };
+        }
+        if (installation.downloading === true) {
+          source = 'github'; githubCandidate = undefined;
+          return { phase: 'downloading', source };
         }
         if (installation.pending && installation.pending.versionCode > installation.installedVersionCode) {
           source = 'github'; githubCandidate = undefined;

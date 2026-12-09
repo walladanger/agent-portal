@@ -30,14 +30,17 @@ and signing certificate against the installed app. The release build alone
 declares `REQUEST_INSTALL_PACKAGES`; Play and FOSS builds do not.
 
 GitHub APK updates download automatically after the app's configured update
-check reaches a safe foreground screen. Installation remains an explicit user
-action: Android may first ask the user to allow installs from Agent Portal, then
-shows the system package installer for confirmation. Android does not permit a
-regular sideloaded app to install its own APK silently. The verified download
-survives process restarts and can be resumed from Settings → Advanced → Update
-checks. GitHub updates work only when the installed APK and release use the same
-signing certificate; a prior debug-signed or differently signed install must be
-replaced manually before this channel can update it.
+check reaches a safe foreground screen. The download runs in the background and
+does not keep the app's interaction gate open; the update notice returns when
+Android verifies and stages the APK. An active download is reported during
+foreground recovery checks and is not started a second time. Installation remains
+an explicit user action: Android may first ask the user to allow installs from
+Agent Portal, then shows the system package installer for confirmation. Android
+does not permit a regular sideloaded app to install its own APK silently. The
+verified download survives process restarts and can be resumed from Settings →
+Advanced → Update checks. GitHub updates work only when the installed APK and
+release use the same signing certificate; a prior debug-signed or differently
+signed install must be replaced manually before this channel can update it.
 
 An available update opens native Play consent directly at the first safe moment,
 without a preceding themed offer. The adapter's `nativeConsent` flag identifies

@@ -241,6 +241,7 @@ class OpencodeUpdatesModule : Module() {
           "eligible" to true,
           "packageName" to context().packageName,
           "installedVersionCode" to versionCode(info).toDouble(),
+          "downloading" to downloadInProgress.get(),
           "pending" to pendingUpdate(),
         ))
       } catch (error: Exception) { promise.reject("UPDATE_CHECK_FAILED", error.message, error) }
@@ -258,7 +259,7 @@ class OpencodeUpdatesModule : Module() {
         name != null && name == "agent-portal-production-${tag}.apk" &&
         digest != null && Regex("^[a-f0-9]{64}$").matches(digest) && versionName != null && versionName == tag.removePrefix("v") &&
         versionCodeValue != null && versionCodeValue > 0 && versionCodeValue % 1.0 == 0.0 &&
-        sizeValue != null && sizeValue > 0 && sizeValue <= MAX_APK_BYTES.toDouble()
+        sizeValue != null && sizeValue > 0 && sizeValue % 1.0 == 0.0 && sizeValue <= MAX_APK_BYTES.toDouble()
       val installedVersionCode = try { versionCode(installedPackageInfo()) } catch (error: Exception) {
         promise.reject("UPDATE_CHECK_FAILED", error.message, error)
         return@AsyncFunction
@@ -277,62 +278,71 @@ class OpencodeUpdatesModule : Module() {
       val expectedVersion = requireNotNull(versionName)
       val expectedCode = requireNotNull(versionCodeValue).toLong()
       val expectedSize = requireNotNull(sizeValue).toLong()
-      ioExecutor.execute {
-        try {
-          clearPendingUpdate()
-          val directory = updateDirectory()
-          check(directory.mkdirs() || directory.isDirectory)
-          val temporary = updatePart()
-          temporary.delete()
-          val url = URL("https://github.com/$GITHUB_OWNER/$GITHUB_REPOSITORY/releases/download/$releaseTag/$assetName")
-          val connection = url.openConnection() as HttpURLConnection
-          connection.instanceFollowRedirects = true
-          connection.connectTimeout = 15_000
-          connection.readTimeout = 60_000
-          connection.setRequestProperty("User-Agent", "AgentPortal-Updater")
-          connection.setRequestProperty("Accept", "application/octet-stream")
+      try {
+        emitStatus("downloading")
+        ioExecutor.execute {
           try {
-            val response = connection.responseCode
-            check(response in 200..299) { "GitHub release download returned HTTP $response." }
-            val finalUrl = connection.url
-            check(finalUrl.protocol == "https" && (finalUrl.host == "github.com" || finalUrl.host.endsWith(".githubusercontent.com"))) {
-              "GitHub redirected the APK download to an unsupported host."
-            }
-            val declaredSize = connection.contentLengthLong
-            check(declaredSize == expectedSize && declaredSize in 1..MAX_APK_BYTES) { "The APK size does not match the release metadata." }
-            val hasher = MessageDigest.getInstance("SHA-256")
-            var received = 0L
-            connection.inputStream.use { input -> FileOutputStream(temporary).use { output ->
-              val buffer = ByteArray(64 * 1024)
-              while (true) {
-                val count = input.read(buffer)
-                if (count < 0) break
-                received += count
-                check(received <= MAX_APK_BYTES && received <= expectedSize) { "The APK exceeds its declared size." }
-                hasher.update(buffer, 0, count)
-                output.write(buffer, 0, count)
+            clearPendingUpdate()
+            val directory = updateDirectory()
+            check(directory.mkdirs() || directory.isDirectory)
+            val temporary = updatePart()
+            temporary.delete()
+            val url = URL("https://github.com/$GITHUB_OWNER/$GITHUB_REPOSITORY/releases/download/$releaseTag/$assetName")
+            val connection = url.openConnection() as HttpURLConnection
+            connection.instanceFollowRedirects = true
+            connection.connectTimeout = 15_000
+            connection.readTimeout = 60_000
+            connection.setRequestProperty("User-Agent", "AgentPortal-Updater")
+            connection.setRequestProperty("Accept", "application/octet-stream")
+            try {
+              val response = connection.responseCode
+              check(response in 200..299) { "GitHub release download returned HTTP $response." }
+              val finalUrl = connection.url
+              check(finalUrl.protocol == "https" && (finalUrl.host == "github.com" || finalUrl.host.endsWith(".githubusercontent.com"))) {
+                "GitHub redirected the APK download to an unsupported host."
               }
-              output.fd.sync()
-            } }
-            check(received == expectedSize && hasher.digest().joinToString("") { "%02x".format(it) } == expectedDigest) {
-              "The APK checksum does not match the GitHub release."
+              val declaredSize = connection.contentLengthLong
+              check(declaredSize == expectedSize && declaredSize in 1..MAX_APK_BYTES) { "The APK size does not match the release metadata." }
+              val hasher = MessageDigest.getInstance("SHA-256")
+              var received = 0L
+              connection.inputStream.use { input -> FileOutputStream(temporary).use { output ->
+                val buffer = ByteArray(64 * 1024)
+                while (true) {
+                  val count = input.read(buffer)
+                  if (count < 0) break
+                  received += count
+                  check(received <= MAX_APK_BYTES && received <= expectedSize) { "The APK exceeds its declared size." }
+                  hasher.update(buffer, 0, count)
+                  output.write(buffer, 0, count)
+                }
+                output.fd.sync()
+              } }
+              check(received == expectedSize && hasher.digest().joinToString("") { "%02x".format(it) } == expectedDigest) {
+                "The APK checksum does not match the GitHub release."
+              }
+            } finally { connection.disconnect() }
+            check(verifiedUpdate(temporary, expectedDigest, expectedVersion, expectedCode) != null) {
+              "The APK package, version or signing certificate does not match this installation."
             }
-          } finally { connection.disconnect() }
-          check(verifiedUpdate(temporary, expectedDigest, expectedVersion, expectedCode) != null) {
-            "The APK package, version or signing certificate does not match this installation."
-          }
-          val target = updateApk()
-          check(temporary.renameTo(target)) { "The verified APK could not be staged for installation." }
-          preferences().edit().putString("github.digest", expectedDigest)
-            .putString("github.versionName", expectedVersion).putLong("github.versionCode", expectedCode).commit()
-          mainHandler.post { if (!destroyed) emitStatus("downloaded") }
-          promise.resolve(true)
-        } catch (error: Exception) {
-          updatePart().delete()
-          emitStatus("failed")
-          promise.reject("GITHUB_UPDATE_FAILED", error.message, error)
-        } finally { downloadInProgress.set(false) }
+            val target = updateApk()
+            check(temporary.renameTo(target)) { "The verified APK could not be staged for installation." }
+            check(preferences().edit().putString("github.digest", expectedDigest)
+              .putString("github.versionName", expectedVersion).putLong("github.versionCode", expectedCode).commit()) {
+              "The verified APK could not be saved for recovery."
+            }
+            emitStatus("downloaded")
+          } catch (error: Exception) {
+            clearPendingUpdate()
+            emitStatus("failed")
+          } finally { downloadInProgress.set(false) }
+        }
+      } catch (error: Exception) {
+        downloadInProgress.set(false)
+        emitStatus("failed")
+        promise.reject("GITHUB_UPDATE_FAILED", error.message, error)
+        return@AsyncFunction
       }
+      promise.resolve(true)
     }
 
     AsyncFunction("startFlexibleUpdate") { promise: Promise ->
