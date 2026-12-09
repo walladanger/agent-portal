@@ -93,6 +93,8 @@
     "expandPatchPreview": "Expande para cargar la vista previa del parche.",
     "you": "Tú",
     "opencode": "OpenCode",
+    "generationStats": "{{tokens}} tok · {{rate}} tok/s",
+    "generationStatsLive": "~{{rate}} tok/s",
     "copied": "Copiado",
     "permissionRequest": "Se necesita aprobación",
     "allowOnce": "Permitir una vez",

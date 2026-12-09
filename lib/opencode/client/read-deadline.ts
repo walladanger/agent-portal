@@ -1,4 +1,8 @@
-export const READ_TIMEOUT_MS = 30_000;
+// Local models can spend minutes prefilling a large context before the first
+// token arrives, so a short cap rejects healthy prompts. Keep finite reads
+// bounded, but long enough for slow local generation. Override with
+// EXPO_PUBLIC_OPENCODE_READ_TIMEOUT_MS (milliseconds) when tuning.
+export const READ_TIMEOUT_MS = Number(process.env.EXPO_PUBLIC_OPENCODE_READ_TIMEOUT_MS) || 300_000;
 
 // SDKs consume bodies after fetch resolves. Keep the same deadline through that
 // consumption, and reject even if a native transport ignores cancellation.
@@ -9,7 +13,7 @@ export async function fetchWithReadDeadline(fetcher: typeof fetch, input: Reques
   const deadline = new Promise<never>((_, fail) => { reject = fail; });
   const abort = () => { reject(new Error('OpenCode read canceled.')); controller.abort(); cleanup(); };
   const timer = setTimeout(() => {
-    reject(new Error('OpenCode read timed out after 30 seconds.'));
+    reject(new Error(`OpenCode read timed out after ${Math.round(READ_TIMEOUT_MS / 1000)} seconds.`));
     controller.abort();
     cleanup();
   }, READ_TIMEOUT_MS);

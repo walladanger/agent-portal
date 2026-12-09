@@ -93,6 +93,8 @@
     "expandPatchPreview": "展开以加载补丁预览。",
     "you": "你",
     "opencode": "OpenCode",
+    "generationStats": "{{tokens}} 词元 · {{rate}} 词元/秒",
+    "generationStatsLive": "~{{rate}} 词元/秒",
     "copied": "已复制",
     "permissionRequest": "需要批准",
     "allowOnce": "允许一次",

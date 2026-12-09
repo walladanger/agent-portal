@@ -13,6 +13,16 @@ export type TranscriptDetail =
   | { id: string; kind: 'retry'; label: string; body: string }
   | { id: string; kind: 'compaction'; label: string; body: string };
 
+// Generation stats for a completed assistant turn, derived from the message
+// timestamps and step token counts. Duration covers prefill too, so the rate is
+// throughput for the whole call rather than pure decode speed.
+export type TranscriptGeneration = {
+  outputTokens: number;
+  reasoningTokens: number;
+  durationMs: number;
+  tokensPerSecond: number;
+};
+
 export type TranscriptEntry = {
   id: string;
   role: Message['role'];
@@ -20,4 +30,5 @@ export type TranscriptEntry = {
   text: string;
   details: TranscriptDetail[];
   error?: string;
+  generation?: TranscriptGeneration;
 };

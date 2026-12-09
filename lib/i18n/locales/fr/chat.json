@@ -93,6 +93,8 @@
     "expandPatchPreview": "Développe pour charger l'aperçu du correctif.",
     "you": "Toi",
     "opencode": "OpenCode",
+    "generationStats": "{{tokens}} tok · {{rate}} tok/s",
+    "generationStatsLive": "~{{rate}} tok/s",
     "copied": "Copié",
     "permissionRequest": "Autorisation nécessaire",
     "allowOnce": "Autoriser une fois",

@@ -93,6 +93,8 @@
     "expandPatchPreview": "展開してパッチプレビューを読み込む。",
     "you": "あなた",
     "opencode": "OpenCode",
+    "generationStats": "{{tokens}} トークン · {{rate}} トークン/秒",
+    "generationStatsLive": "~{{rate}} トークン/秒",
     "copied": "コピーしました",
     "permissionRequest": "承認が必要",
     "allowOnce": "今回のみ許可",

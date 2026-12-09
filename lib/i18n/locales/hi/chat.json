@@ -93,6 +93,8 @@
     "expandPatchPreview": "पैच प्रीव्यू लोड करने के लिए विस्तारित करें।",
     "you": "आप",
     "opencode": "OpenCode",
+    "generationStats": "{{tokens}} टोकन · {{rate}} टोकन/सेकंड",
+    "generationStatsLive": "~{{rate}} टोकन/सेकंड",
     "copied": "कॉपी हो गया",
     "permissionRequest": "अनुमोदन आवश्यक है",
     "allowOnce": "एक बार अनुमति दें",

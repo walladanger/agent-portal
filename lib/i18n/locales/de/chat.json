@@ -93,6 +93,8 @@
     "expandPatchPreview": "Erweitern, um die Patch-Vorschau zu laden.",
     "you": "Du",
     "opencode": "OpenCode",
+    "generationStats": "{{tokens}} Tok. · {{rate}} Tok./s",
+    "generationStatsLive": "~{{rate}} Tok./s",
     "copied": "Kopiert",
     "permissionRequest": "Freigabe erforderlich",
     "allowOnce": "Einmal erlauben",
