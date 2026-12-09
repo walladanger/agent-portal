@@ -7,10 +7,12 @@ import { Chip, IconButton, Surface, Text } from 'react-native-paper';
 
 import { AttachmentStrip } from '@/components/chat/attachment-strip';
 import { MarkdownText } from '@/components/chat/chat-markdown';
+import { formatRate, useGenerationRate } from '@/components/chat/use-generation-rate';
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { formatTimestamp, type TranscriptEntry } from '@/lib/opencode/format';
 import { summarizeTranscriptDetails } from '@/lib/opencode/transcript';
+import { formatTokenCount } from '@/lib/opencode/usage';
 
 type TranscriptMessageProps = {
   canSpeak?: boolean;
@@ -55,6 +57,13 @@ function TranscriptMessageImpl({
   const textColor = flat ? palette.text : isUser ? palette.onBubbleUser : palette.onBubbleAssistant;
   const metaColor = flat ? palette.muted : isUser ? palette.onBubbleUser : palette.onBubbleAssistantMuted;
   const accentColor = flat ? palette.tint : isUser ? palette.onBubbleUser : palette.tint;
+  const generationRate = useGenerationRate(entry);
+  const rateValue = generationRate ? formatRate(generationRate.tokensPerSecond) : null;
+  const rateLabel = generationRate && rateValue
+    ? generationRate.live
+      ? t('chat:cards.generationStatsLive', { rate: rateValue })
+      : t('chat:cards.generationStats', { tokens: formatTokenCount(generationRate.outputTokens), rate: rateValue })
+    : null;
   const slimSpacing = slim ? (flat ? { paddingVertical: 2, gap: 4 } : { borderRadius: 14, gap: 6, paddingHorizontal: 10, paddingVertical: 8 }) : null;
 
   return (
@@ -157,6 +166,9 @@ function TranscriptMessageImpl({
               ) : null}
               {onFork ? <IconButton accessibilityLabel={t('chat:cards.fork')} icon="source-fork" size={slim ? 14 : 16} style={styles.messageActionButton} iconColor={flat ? palette.muted : metaColor} onPress={onFork} /> : null}
               {onRevert ? <IconButton accessibilityLabel={t('chat:cards.revert')} icon="undo-variant" size={slim ? 14 : 16} style={styles.messageActionButton} iconColor={flat ? palette.muted : metaColor} onPress={onRevert} /> : null}
+              {rateLabel ? (
+                <Text variant="labelSmall" style={{ color: metaColor, opacity: isUser && !flat ? 0.82 : 1, fontVariant: ['tabular-nums'] }}>{rateLabel}</Text>
+              ) : null}
               <Text variant="labelSmall" style={{ color: metaColor, opacity: isUser && !flat ? 0.82 : 1 }}>
                 {formatTimestamp(entry.createdAt)}
               </Text>
