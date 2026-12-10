@@ -4,7 +4,7 @@ name: Android APK
 # - workflow_dispatch: pick a ref and variant (development | release).
 #   Release dispatches with publish_test (the default) publish a numbered
 #   pre-release: tag agent-portal-test-N, title "Agent Portal test #N",
-#   asset agent-portal-test-N.apk, versionName 1.1.1-test.N, versionCode 90+N.
+#   asset agent-portal-test-N.apk, versionName 1.1.1-test.N, versionCode 96+N.
 #   See docs/test-builds.md.
 # - push of v* tags: release APK, attached to the GitHub Release
 # - pull requests labeled `build-apk`: release APK as a workflow artifact
@@ -49,7 +49,7 @@ on:
         default: ''
         type: string
       version_code:
-        description: 'Override versionCode (empty = 90+N when publishing, otherwise app.config). Must increase past 90.'
+        description: 'Override versionCode (empty = 96+N when publishing, otherwise app.config). Must increase past 98.'
         required: false
         default: ''
         type: string
@@ -82,7 +82,7 @@ jobs:
       VERSION_NAME_OVERRIDE: ${{ inputs.version_name }}
       VERSION_CODE_OVERRIDE: ${{ inputs.version_code }}
       BASE_VERSION_NAME: '1.1.1'
-      VERSION_CODE_FLOOR: '90'
+      VERSION_CODE_FLOOR: '96'
 
     steps:
       - name: Checkout repository
