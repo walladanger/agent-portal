@@ -20,6 +20,7 @@ export function RemoteGatewaySettingsCard({
   preferences,
   endpointSecurity,
   resolvedRoute,
+  hasCustomGatewayToken,
   opencodeServerRedacted,
   palette,
   onUpdatePreferences,
@@ -189,8 +190,22 @@ export function RemoteGatewaySettingsCard({
 
       {/* Scoped Credential Storage & Revocation */}
       <View style={[styles.subBox, { backgroundColor: palette.surfaceSolid, borderColor: palette.border }]}>
+        <View style={styles.switchRow}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: palette.text, fontSize: 13 }}>Use paired OpenCode credentials on the OpenCode route</Text>
+            <Text style={{ color: palette.muted, fontSize: 11 }}>
+              Uses the existing secure paired credentials only when route is OpenCode and no custom gateway token is set.
+            </Text>
+          </View>
+          <Switch
+            value={preferences.usePairedCredentials}
+            onValueChange={(v) => onUpdatePreferences({ usePairedCredentials: v })}
+          />
+        </View>
         <Text style={{ color: palette.muted, fontSize: 12 }}>
-          This gateway currently accepts an owner key. Pairing credentials and remote token revocation are not supported by the gateway yet.
+          {hasCustomGatewayToken
+            ? 'Custom scoped gateway token stored for this route (takes precedence).'
+            : 'No custom gateway token stored for this route.'}
         </Text>
         <TextInput
           dense

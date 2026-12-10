@@ -118,12 +118,13 @@ export default function LocalAiScreen() {
             palette={palette}
             assignments={manager.bundle.status.assignments.filter((assignment) => assignment.provider === provider.id)}
             onAssignModel={manager.bundle.status.assignmentsSupported
-              ? (agentId, provider, modelId) => runConfirmed(() => manager.assignAgentModel(agentId, {
-                provider, modelId, confirmed: true, gpuPlacement: { mode: 'auto', gpuIndices: [] },
+              ? (agentId, payload) => runConfirmed(() => manager.assignAgentModel(agentId, {
+                ...payload,
+                confirmed: true,
               }))
               : undefined}
-            onLoadModel={(prov, modelId, _contextLength, _gpuPlacement, confirmed) => {
-              runConfirmed(() => manager.loadModel(prov, { modelId, confirmed }));
+            onLoadModel={(prov, payload) => {
+              runConfirmed(() => manager.loadModel(prov, payload));
             }}
             onUnloadModel={(prov, modelId) =>
               runConfirmed(() => manager.unloadModel(prov, modelId, true))

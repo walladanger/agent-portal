@@ -88,10 +88,16 @@ export function LocalAiProvider({ children }: PropsWithChildren) {
     [preferences, settings.serverUrl],
   );
   const scope = useMemo(() => `${getConnectionScope(settings)}|${resolvedRoute.url}`, [settings, resolvedRoute.url]);
+  const pairedCredentialToken = useMemo(() => {
+    if (!preferences.usePairedCredentials) return '';
+    if (resolvedRoute.route !== 'opencode_remote') return '';
+    return settings.password.trim();
+  }, [preferences.usePairedCredentials, resolvedRoute.route, settings.password]);
   const effectiveToken = useMemo(() => {
     if (tokenScope === scope && customToken.trim()) return customToken.trim();
+    if (pairedCredentialToken) return pairedCredentialToken;
     return '';
-  }, [customToken, tokenScope, scope]);
+  }, [customToken, tokenScope, scope, pairedCredentialToken]);
 
   const isPaired = Boolean(resolvedRoute.url && effectiveToken);
   const endpointSecurity = useMemo(() => inspectGatewayEndpoint(resolvedRoute.url), [resolvedRoute.url]);
@@ -313,6 +319,7 @@ export function LocalAiProvider({ children }: PropsWithChildren) {
           allowLanFallback: preferences.allowLanFallback,
           hasCustomToken: Boolean(customToken),
           usePairedCredentials: preferences.usePairedCredentials,
+          usingPairedCredentials: Boolean(!customToken.trim() && pairedCredentialToken),
           consecutiveFailures: lifecycle.consecutiveFailures,
           lastErrorCode: lifecycle.lastErrorCode ?? null,
           lastError: lifecycle.lastErrorMessage ?? null,
@@ -328,7 +335,7 @@ export function LocalAiProvider({ children }: PropsWithChildren) {
         2,
       ),
     );
-  }, [bundle.providers, bundle.status.protocolVersion, customToken, endpointSecurity, lifecycle, preferences, resolvedRoute.route]);
+  }, [bundle.providers, bundle.status.protocolVersion, customToken, endpointSecurity, lifecycle, pairedCredentialToken, preferences, resolvedRoute.route]);
 
   const value = useMemo<LocalAiManagerValue>(() => {
     return {

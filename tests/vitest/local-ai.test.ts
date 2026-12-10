@@ -105,15 +105,40 @@ describe('local AI gateway safety', () => {
   it('sends a6f60a8 write payloads and parses gateway receipts', async () => {
     const fetchImpl = vi.fn(async () => new Response(JSON.stringify({receiptId:'server-receipt',action:'load',status:'accepted',timestamp:'2026-12-07T00:00:00Z'}), {status:202,headers:{'content-type':'application/json'}}));
     const client = new LocalAiGatewayClient({baseUrl:'https://example.com',bearerToken:'test',isOnline:true,fetchImpl,generateIdempotencyKey:()=> 'request-key'});
-    const receipt = await client.loadModel('ollama',{modelId:'m',confirmed:true});
+    const receipt = await client.loadModel('ollama',{
+      modelId:'m',
+      contextLength:32768,
+      gpuPlacement:{mode:'single',gpuIndices:[1]},
+      confirmed:true,
+    });
     const call = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
-    expect(JSON.parse(String(call[1].body))).toMatchObject({modelId:'m',confirmed:true});
+    expect(JSON.parse(String(call[1].body))).toMatchObject({
+      modelId:'m',
+      contextLength:32768,
+      gpuPlacement:{mode:'single',gpuIndices:[1]},
+      confirmed:true,
+    });
     expect(receipt.receiptId).toBe('server-receipt');
     await client.cancelOperation('op','ollama');
     const cancel = fetchImpl.mock.calls[1] as unknown as [string, RequestInit];
     expect(JSON.parse(String(cancel[1].body))).toMatchObject({providerId:'ollama',action:'cancel'});
+    await client.assignAgentModel('worker-1',{
+      provider:'unsloth',
+      modelId:'unsloth/model',
+      contextLength:65536,
+      gpuPlacement:{mode:'split',gpuIndices:[0,1],tensorSplit:[0.6,0.4]},
+      confirmed:true,
+    });
+    const assign = fetchImpl.mock.calls[2] as unknown as [string, RequestInit];
+    expect(JSON.parse(String(assign[1].body))).toMatchObject({
+      provider:'unsloth',
+      modelId:'unsloth/model',
+      contextLength:65536,
+      gpuPlacement:{mode:'split',gpuIndices:[0,1],tensorSplit:[0.6,0.4]},
+      confirmed:true,
+    });
     await client.submitOpencodeTask({prompt:'check',workingDirectory:'C:/allowed',confirmed:true});
-    const task = fetchImpl.mock.calls[2] as unknown as [string, RequestInit];
+    const task = fetchImpl.mock.calls[3] as unknown as [string, RequestInit];
     expect(JSON.parse(String(task[1].body))).toMatchObject({workingDirectory:'C:/allowed',prompt:'check'});
   });
   it('reads a mock gateway snapshot with bearer auth and explicit scopes', async () => {
