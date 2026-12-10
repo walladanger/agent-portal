@@ -8,7 +8,7 @@ import { useOptionalBackground } from '@/providers/background-context';
  *  instead of being sliced by a hard border. The strength is driven by the
  *  Appearance "Edge blur" setting (0 = off); the skin's blur switch no longer
  *  gates it. */
-export function BlurRamp({ edge, height, strips = 6, testID }: {
+export function BlurRamp({ edge, height, strips = 8, testID }: {
   edge: 'top' | 'bottom';
   height?: number;
   strips?: number;
@@ -20,8 +20,9 @@ export function BlurRamp({ edge, height, strips = 6, testID }: {
   // Android needs 12+ for expo-blur's dimezis renderer.
   if (Platform.OS === 'android' && Number(Platform.Version) < 31) return null;
 
-  const max = Math.max(2, Math.round(amount * 0.75));
-  const rampHeight = height ?? (80 + Math.round(amount * 0.6));
+  const max = Math.max(2, Math.round(amount * 0.95));
+  // Tall enough to start above the changes chip and reach the composer edge.
+  const rampHeight = height ?? (140 + Math.round(amount * 0.9));
   const stripHeight = Math.ceil(rampHeight / strips);
   return (
     <View pointerEvents="none" testID={testID} style={[styles.wrap, edge === 'top' ? styles.top : styles.bottom, { height: rampHeight }]}>
@@ -29,7 +30,7 @@ export function BlurRamp({ edge, height, strips = 6, testID }: {
         // index 0 is the outermost strip at the screen edge; ease each step
         // toward the transcript off so the ramp reads as one soft fade.
         const step = edge === 'top' ? index : strips - 1 - index;
-        const intensity = Math.max(2, Math.round(max * (1 - step / strips) ** 1.5));
+        const intensity = Math.max(2, Math.round(max * (1 - step / strips) ** 1.35));
         return (
           <BlurView
             key={index}

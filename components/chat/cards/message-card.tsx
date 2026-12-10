@@ -116,7 +116,7 @@ function TranscriptMessageImpl({
           ) : null}
           {/* Role, timestamp and message tools sit at the bottom of the bubble. */}
           <View style={[styles.messageMeta, slim && { gap: 8 }]}>
-            <Text variant="labelMedium" style={{ color: metaColor }}>{isUser ? t('chat:cards.you') : t('chat:cards.opencode')}</Text>
+            <Text numberOfLines={1} variant="labelMedium" style={{ color: metaColor, flexShrink: 0 }}>{isUser ? t('chat:cards.you') : t('chat:cards.opencode')}</Text>
             <View style={styles.messageMetaRight}>
               {tall && onJumpToMessage ? (
                 <>
@@ -167,9 +167,9 @@ function TranscriptMessageImpl({
               {onFork ? <IconButton accessibilityLabel={t('chat:cards.fork')} icon="source-fork" size={slim ? 14 : 16} style={styles.messageActionButton} iconColor={flat ? palette.muted : metaColor} onPress={onFork} /> : null}
               {onRevert ? <IconButton accessibilityLabel={t('chat:cards.revert')} icon="undo-variant" size={slim ? 14 : 16} style={styles.messageActionButton} iconColor={flat ? palette.muted : metaColor} onPress={onRevert} /> : null}
               {rateLabel ? (
-                <Text variant="labelSmall" style={{ color: metaColor, opacity: isUser && !flat ? 0.82 : 1, fontVariant: ['tabular-nums'] }}>{rateLabel}</Text>
+                <Text numberOfLines={1} variant="labelSmall" style={{ color: metaColor, opacity: isUser && !flat ? 0.82 : 1, fontVariant: ['tabular-nums'], flexShrink: 1 }}>{rateLabel}</Text>
               ) : null}
-              <Text variant="labelSmall" style={{ color: metaColor, opacity: isUser && !flat ? 0.82 : 1 }}>
+              <Text numberOfLines={1} variant="labelSmall" style={{ color: metaColor, opacity: isUser && !flat ? 0.82 : 1, flexShrink: 1 }}>
                 {formatTimestamp(entry.createdAt)}
               </Text>
             </View>
@@ -227,8 +227,8 @@ const styles = StyleSheet.create({
   messageBubbleUser: { borderBottomRightRadius: 10, marginLeft: '8%', marginRight: 8 },
   messageBubbleAssistant: { borderBottomLeftRadius: 10, marginRight: '8%', marginLeft: 8 },
   messageBubbleCopied: { shadowOpacity: 0.12, shadowRadius: 12, shadowOffset: { width: 0, height: 6 } },
-  messageMeta: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
-  messageMetaRight: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  messageMeta: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12, rowGap: 4 },
+  messageMetaRight: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', alignItems: 'center', gap: 6, rowGap: 4, flexShrink: 1, minWidth: 0, marginLeft: 'auto' },
   messageActionButton: { margin: 0 },
   jumpButton: { width: 26, height: 26, borderRadius: 13, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
   copiedPill: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 4 },

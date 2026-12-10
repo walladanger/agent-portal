@@ -46,6 +46,7 @@ The goal is to make it possible to rebuild the UI tree without having to redisco
 - main chat screen controller
 - bridges provider state to presentational chat subcomponents
 - owns local UI state for draft, attachments, menu visibility, speaking state, snackbars, and voice draft capture
+- renders progressive edge-blur ramps: one at the top of the transcript and one anchored to the bottom of the chat body, just above the composer, so content fades gradually across the changes-chip gap
 - renders the chat approval alert for `approvals.mcpAuth` (MCP authentication required) with Open link and Dismiss actions
 
 ### Important local state
@@ -116,7 +117,8 @@ declared once, at the leaves.
 ### Responsibility
 
 - render a rounded text area with a bottom toolbar: a `+` tool button, the model/context indicator, dictation, and voice/send/stop. Attach, preloaded prompts, model, agent-mode, approvals and usage all live inside the `+` menu
-- the `+` menu uses the app theme (warm dark chrome) and full-panel tool tiles: pressing anywhere on a tile or the Model panel runs it. The Model panel opens the model picker; its tile is highlighted when opened from the context indicator
+- the `+` is a small circular button half the primary button's size; the model pill takes the remaining width and clips, and mic + primary sit in a fixed-width right-hand group so the send button never shifts as the model label or action changes
+- the `+` menu uses the app theme (warm dark chrome) and full-panel tool tiles: pressing anywhere on a tile or the Model panel runs it, and every tile (including attach, agent, approvals and usage) spans the full sheet width. The Model panel opens the model picker; its tile is highlighted when opened from the context indicator
 - Approvals live only in the `+` menu (shield when asking, warning when auto-approving); hidden for unsupported V2 servers
 - the model/context indicator truncates its label and keeps the dictation and send/voice buttons pinned, so a long model name can never push the send action off-screen; the primary icon is 18 px
 - open the existing agent selector from the mode tile
@@ -233,8 +235,9 @@ type ChatHeaderProps = {
 
 ## `components/ui/tile-grid.tsx`
 
-- shared two- or three-column tile grid used by the home menu and the slate tool panel
+- shared one-, two- or three-column tile grid used by the home menu and the slate tool panel; the home menu uses one full-width column of `panel` tiles
 - `ToolTile` renders one pressable tile (icon chip, label, optional value/hint or custom content); `TileGrid` lays tiles out with wrap and a wide variant
+- `panel` enlarges the icon chip, icon, label and padding for home-style panels; `fill` lets the wrapped rows stretch to the leftover height so the grid fills the screen while the surface stays scrollable on short screens
 - tool tiles default to the slate `toolTileColors`; the home menu passes theme surfaces so its tiles follow the active scheme
 - the text preview in `components/settings/appearance/text-fonts-panel.tsx` has a fixed height so its streaming replies never shift the controls or sliders below it
 
@@ -291,6 +294,7 @@ Responsibility:
 - with the slim-interface preference, reduce bubble padding and action-button sizes
 - show copy state, optional TTS button, fork/revert actions for user messages, timestamp, markdown text, error, and summary chips
 - the role label, timestamp and message tools (copy, read-aloud, fork, revert, jump-to-start/end) render in a meta row at the bottom of the bubble, below the text and summary chips
+- the meta row wraps and shrinks inside the bubble, so long token-rate labels and full timestamps never clip against the bubble edge
 - an explicit copy button keeps copying available without capturing table-scroll gestures; taps still dismiss the keyboard
 
 ## `components/chat/chat-markdown.tsx`

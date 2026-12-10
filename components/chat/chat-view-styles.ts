@@ -4,6 +4,9 @@ import { Fonts } from '@/constants/theme';
 
 export const styles = StyleSheet.create({
   screen: { flex: 1 },
+  // Content above the composer: owns the transcript plus the footer chips.
+  // The bottom blur ramp anchors to this box, so it stays just above the composer.
+  chatBody: { flex: 1, minHeight: 0, position: 'relative' },
   header: { elevation: 0 },
   headerMain: { flex: 1, minWidth: 0, alignSelf: 'stretch', justifyContent: 'center' },
   headerActions: { flexDirection: 'row', alignItems: 'center', flexShrink: 0 },
@@ -56,8 +59,9 @@ export const styles = StyleSheet.create({
   // One big rounded box: text on top, round "+" bottom-left, mic and send bottom-right.
   composerCard: { borderRadius: 28, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 10, paddingTop: 12, paddingBottom: 8, gap: 6 },
   composerTextArea: { backgroundColor: 'transparent', fontSize: 17, marginHorizontal: 8, paddingVertical: 0 },
-  composerToolbar: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  composerModelSummary: { flex: 1, minWidth: 0 },
+  composerToolbar: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  composerModelSummary: { flex: 1, minWidth: 0, overflow: 'hidden' },
+  composerActionGroup: { flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 0 },
   composerDockRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   inputShell: { borderWidth: 1, borderRadius: 22, paddingLeft: 12, paddingRight: 6, paddingTop: 0, paddingBottom: 0, minHeight: 48, justifyContent: 'center' },
   inputShellFlex: { flex: 1 },
@@ -77,7 +81,7 @@ export const styles = StyleSheet.create({
   voiceStatusChip: { alignSelf: 'flex-start' },
   composerVoiceButton: { margin: 0, alignSelf: 'center' },
   composerPrimaryButton: { margin: 0, width: 44, height: 44, borderRadius: 999, alignSelf: 'center' },
-  composerActionButton: { margin: 0 },
+  composerActionButton: { margin: 0, width: 44, height: 44, alignSelf: 'center' },
   sendErrorCard: { marginHorizontal: 12, marginBottom: 12, borderRadius: 16 },
   sendErrorContent: { gap: 8 },
   sendErrorActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 4 },
@@ -114,4 +118,5 @@ export const slimStyles = StyleSheet.create({
   inputShell: { borderRadius: 16, paddingLeft: 10, paddingRight: 4, minHeight: 40 },
   input: { maxHeight: 96, fontSize: 15, lineHeight: 19 },
   composerPrimaryButton: { width: 36, height: 36 },
+  composerActionButton: { width: 36, height: 36 },
 });

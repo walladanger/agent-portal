@@ -50,7 +50,7 @@ export default function HomeMenuScreen() {
 
   return (
     <>
-      <ScrollView testID="home-menu" style={{ flex: 1 }} contentContainerStyle={[styles.content, { paddingTop: insets.top + 28, paddingBottom: 28 }]}>
+      <ScrollView testID="home-menu" style={{ flex: 1 }} contentContainerStyle={[styles.content, { paddingTop: insets.top + 28, paddingBottom: 28, flexGrow: 1 }]}>
         <View style={styles.hero}>
           <Text style={[styles.title, { color: palette.text }]}>{t('common:home.title')}</Text>
           <View style={styles.statusRow}>
@@ -61,9 +61,11 @@ export default function HomeMenuScreen() {
           </View>
         </View>
         <TileGrid
-          columns={3}
-          dense
+          columns={1}
+          panel
+          fill
           colors={tileColors}
+          style={{ gap: 12 }}
           items={items.map((item) => ({
             id: item.id,
             icon: item.icon,
