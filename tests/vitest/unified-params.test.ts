@@ -66,6 +66,19 @@ describe('unified parameter schema', () => {
     const t = patchSettings(s, { layerColors: ['#123456', ...s.layerColors.slice(1)] });
     expect(t.colorA).toBe('#123456');
   });
+
+  it('malformed colors in a patch fall back to defaults instead of poisoning layer derivation', () => {
+    const malformed = ['#ff0000', 'nope', '#12345', 'red', '', '#gggggg', 42 as unknown as string];
+    for (const color of malformed) {
+      const s = patchSettings(BACKGROUND_DEFAULTS.hive, { colorA: color, colorB: '#00ff00' });
+      for (const layer of s.layerColors) expect(layer).toMatch(/^#[0-9a-f]{6}$/);
+      const t = patchSettings(s, { layerColors: [color, ...s.layerColors.slice(1)] });
+      for (const layer of t.layerColors) expect(layer).toMatch(/^#[0-9a-f]{6}$/);
+    }
+    const mixed = patchSettings(BACKGROUND_DEFAULTS.hive, { colorA: '#ff0000', colorB: 'nope' });
+    expect(mixed.layerColors).toHaveLength(5);
+    expect(mixed.layerColors[0]).toBe('#ff0000');
+  });
 });
 
 describe('ball physics', () => {
