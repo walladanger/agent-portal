@@ -5,14 +5,14 @@ Every manual **Android APK** workflow run publishes a numbered pre-release so si
 ## Versioning
 
 - **N** is the next unused `agent-portal-test-N` tag in the repository (starting at 1).
-- **versionName** is `1.1.0-test.N` (for example `1.1.0-test.1`).
-- **versionCode** is `89 + N`, so it stays above the last Agent Link combined test (89). Test #1 is `90`, test #2 is `91`, and so on.
+- **versionName** is `1.1.1-test.N` (for example `1.1.1-test.4`).
+- **versionCode** is `90 + N`. Existing test builds #1–#3 retain codes `90`–`92`; the next test build (#4) uses `94`, leaving code `93` for the stable `v1.1.1` release.
 - **Tag** is `agent-portal-test-N`.
 - **Release title** is `Agent Portal test #N`.
 - **Asset** is `agent-portal-test-N.apk`.
 - Releases are marked as pre-release. They are debug-signed unless the repository release-keystore secrets are configured.
 
-The Android package id is `com.walladanger.agentportal` and the display name is **Agent Portal**, unless you override them when dispatching. Official `v*` tag builds are unchanged: they use the version in `app.config.ts` and attach to that GitHub Release instead of creating a numbered test release.
+The Android package id is `com.walladanger.agentportal` and the display name is **Agent Portal**, unless you override them when dispatching. Official stable `v*` tag builds use the version and Android version code in `app.config.ts`, require the existing release keystore, and attach a signed APK plus update metadata to that GitHub Release instead of creating a numbered test release. For this rollout, tag `v1.1.1` matches app version `1.1.1` and Android version code `93`.
 
 Later official Play / App Store builds should use a `versionCode` higher than the latest test build.
 

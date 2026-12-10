@@ -4,16 +4,13 @@ name: Android APK
 # - workflow_dispatch: pick a ref and variant (development | release).
 #   Release dispatches with publish_test (the default) publish a numbered
 #   pre-release: tag agent-portal-test-N, title "Agent Portal test #N",
-#   asset agent-portal-test-N.apk, versionName 1.1.0-test.N, versionCode 89+N.
+#   asset agent-portal-test-N.apk, versionName 1.1.1-test.N, versionCode 90+N.
 #   See docs/test-builds.md.
 # - push of v* tags: release APK, attached to the GitHub Release
 # - pull requests labeled `build-apk`: release APK as a workflow artifact
 #
-# Signing: when the ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD /
-# ANDROID_KEY_ALIAS / ANDROID_KEY_PASSWORD secrets are all set, release builds
-# reuse scripts/build-android-release.mjs and are release-signed. Otherwise the
-# APK is signed with the Android debug keystore (Expo template default) and the
-# file name ends in `-debug-signed.apk`.
+# Signing: stable v* releases require the configured release keystore so installed
+# APKs can accept future in-app updates. Non-release APK artifacts may be debug-signed.
 
 on:
   workflow_dispatch:
@@ -47,12 +44,12 @@ on:
         default: true
         type: boolean
       version_name:
-        description: 'Override versionName (empty = 1.1.0-test.N when publishing, otherwise app.config)'
+        description: 'Override versionName (empty = 1.1.1-test.N when publishing, otherwise app.config)'
         required: false
         default: ''
         type: string
       version_code:
-        description: 'Override versionCode (empty = 89+N when publishing, otherwise app.config). Must increase past 89.'
+        description: 'Override versionCode (empty = 90+N when publishing, otherwise app.config). Must increase past 90.'
         required: false
         default: ''
         type: string
@@ -84,8 +81,8 @@ jobs:
       PUBLISH_TEST: ${{ github.event_name == 'workflow_dispatch' && (inputs.variant || 'release') == 'release' && inputs.publish_test || false }}
       VERSION_NAME_OVERRIDE: ${{ inputs.version_name }}
       VERSION_CODE_OVERRIDE: ${{ inputs.version_code }}
-      BASE_VERSION_NAME: '1.1.0'
-      VERSION_CODE_FLOOR: '89'
+      BASE_VERSION_NAME: '1.1.1'
+      VERSION_CODE_FLOOR: '90'
 
     steps:
       - name: Checkout repository
@@ -168,6 +165,13 @@ jobs:
             echo "::notice::Release signing secrets not used; the APK will be signed with the Android debug keystore."
           fi
 
+      - name: Require stable signing for tagged releases
+        if: startsWith(github.ref, 'refs/tags/v') && steps.signing.outputs.mode != 'release-key'
+        shell: bash
+        run: |
+          echo "::error::Tagged APK releases need the stable Android release keystore secrets. Debug-signed APKs cannot update one another."
+          exit 1
+
       - name: Build development APK
         if: env.VARIANT == 'development'
         run: npm run build:development:android
@@ -183,6 +187,7 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           ANDROID_RELEASE_ABIS: ${{ env.ABIS }}
+          EXPO_ANDROID_GITHUB_UPDATES: ${{ startsWith(github.ref, 'refs/tags/v') && 'true' || 'false' }}
 
       # Without secrets: same prebuild as the release script, then assembleRelease.
       # The Expo android template signs the release build type with the debug keystore.
@@ -191,6 +196,7 @@ jobs:
         shell: bash
         env:
           EXPO_APP_VARIANT: production
+          EXPO_ANDROID_GITHUB_UPDATES: 'false'
           CI: '1'
         run: |
           set -eo pipefail
@@ -222,6 +228,37 @@ jobs:
           mkdir -p out && cp "$SRC" "out/$NAME"
           APKSIGNER=$(find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools" -name apksigner -type f | sort -V | tail -1)
           "$APKSIGNER" verify --verbose --print-certs "out/$NAME"
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            if [[ "$VARIANT" != release || -n "$SUFFIX" || -n "$TEST_NUMBER" ]]; then
+              echo "::error::A stable release tag must produce a release-signed production APK."
+              exit 1
+            fi
+            AAPT="$(dirname "$APKSIGNER")/aapt"
+            BADGING=$("$AAPT" dump badging "out/$NAME")
+            PACKAGE_NAME=$(printf '%s\n' "$BADGING" | sed -n "1{s/^package: name='\([^']*\)'.*/\1/p}")
+            VERSION_CODE=$(printf '%s\n' "$BADGING" | sed -n "1{s/.* versionCode='\([^']*\)'.*/\1/p}")
+            VERSION_NAME=$(printf '%s\n' "$BADGING" | sed -n "1{s/.* versionName='\([^']*\)'.*/\1/p}")
+            if [[ "$GITHUB_REF_NAME" != "v$VERSION_NAME" || -z "$PACKAGE_NAME" || -z "$VERSION_CODE" ]]; then
+              echo "::error::Release tag and APK version metadata must match."
+              exit 1
+            fi
+            python3 - "$PACKAGE_NAME" "$VERSION_NAME" "$VERSION_CODE" "$NAME" <<'PY'
+          import json
+          import sys
+          package_name, version_name, version_code, apk_name = sys.argv[1:]
+          with open('out/agent-portal-release.json', 'w', encoding='utf-8', newline='\n') as release:
+              json.dump({
+                  'packageName': package_name,
+                  'versionName': version_name,
+                  'versionCode': int(version_code),
+                  'apkAssetName': apk_name,
+              }, release, indent=2)
+              release.write('\n')
+          PY
+            (cd out && sha256sum "$NAME" > "$NAME.sha256")
+            echo "release_metadata=out/agent-portal-release.json" >> "$GITHUB_OUTPUT"
+            echo "checksum=out/$NAME.sha256" >> "$GITHUB_OUTPUT"
+          fi
           ls -l out
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
           echo "path=out/$NAME" >> "$GITHUB_OUTPUT"
@@ -238,7 +275,10 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v3
         with:
-          files: ${{ steps.apk.outputs.path }}
+          files: |
+            ${{ steps.apk.outputs.path }}
+            ${{ steps.apk.outputs.release_metadata }}
+            ${{ steps.apk.outputs.checksum }}
 
       - name: Publish numbered test pre-release
         if: env.PUBLISH_TEST == 'true'

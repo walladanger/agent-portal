@@ -58,7 +58,9 @@
     "readyDescription": "इंस्टॉल करने के लिए ऐप फिर से शुरू करें।",
     "availableDescription": "App Store से नया संस्करण इंस्टॉल करें।",
     "restart": "रीस्टार्ट और इंस्टॉल करें",
-    "openStore": "App Store खोलें"
+    "openStore": "App Store खोलें",
+    "githubReadyDescription": "Android इंस्टॉलर में अपडेट की पुष्टि करें।",
+    "githubInstall": "अपडेट इंस्टॉल करें"
   },
   "servers": {
     "allServers": "सभी सर्वर",

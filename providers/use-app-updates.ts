@@ -7,10 +7,10 @@ import { APP_UPDATES_STORAGE_KEY } from '@/lib/storage-keys';
 import { DEFAULT_UPDATE_CHECK_PERIOD, parseUpdatePreferences, UPDATE_CHECK_INTERVALS, UPDATE_DISMISS_INTERVAL, updateCheckDue, updateNotice, type UpdateCheckPeriod, type UpdatePreferences } from '@/providers/app-update-policy';
 import { createPersistenceWriter, loadPersistedValue } from '@/providers/persistence-hydration';
 
-async function readUpdate(api: AppUpdateApi) {
+async function readUpdate(api: AppUpdateApi, recoveryOnly = false) {
   let timeout: ReturnType<typeof setTimeout> | undefined;
   try {
-    return await Promise.race([api.check(), new Promise<never>((_, reject) => {
+    return await Promise.race([api.check({ recoveryOnly }), new Promise<never>((_, reject) => {
       timeout = setTimeout(() => reject(new Error('Update check timed out')), 15000);
     })]);
   } finally { clearTimeout(timeout); }
@@ -73,7 +73,7 @@ export function useAppUpdates({ initialized, blocked }: { initialized: boolean; 
       setPreferences(nextPreferences);
     }
     try {
-      const result = await readUpdate(api.current);
+      const result = await readUpdate(api.current, !due);
       if (mounted.current && revision === eventRevision.current) {
         if (!due && result.phase === 'available') return;
         const next = { ...result, version: result.version ?? (result.phase === 'downloaded' ? current.snapshot.version ?? 'downloaded' : undefined) };

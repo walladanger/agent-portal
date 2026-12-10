@@ -58,7 +58,9 @@
     "readyDescription": "Reinicia la app para instalarla.",
     "availableDescription": "Instala la última versión desde el App Store.",
     "restart": "Reiniciar e instalar",
-    "openStore": "Abrir App Store"
+    "openStore": "Abrir App Store",
+    "githubReadyDescription": "Confirma la actualización en el instalador de Android.",
+    "githubInstall": "Instalar actualización"
   },
   "servers": {
     "allServers": "Todos los servidores",

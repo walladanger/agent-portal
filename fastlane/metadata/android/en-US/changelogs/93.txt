@@ -1,0 +1,1 @@
+Android GitHub APK installs can now check for stable releases and download updates in app. Confirm installation in Android to finish updating.

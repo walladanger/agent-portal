@@ -11,6 +11,7 @@ const appVariant = env('EXPO_APP_VARIANT') ?? 'production';
 const isDevelopmentVariant = appVariant === 'development';
 const isFossVariant = appVariant === 'foss' || env('EXPO_PUBLIC_FOSS') === '1';
 const isE2EMode = env('EXPO_PUBLIC_E2E_MODE') === '1';
+const isGitHubReleaseBuild = env('EXPO_ANDROID_GITHUB_UPDATES') === 'true' && !isDevelopmentVariant && !isFossVariant && !isE2EMode;
 const e2eServerUrl = env('EXPO_PUBLIC_E2E_SERVER_URL');
 // Host for https pairing App Links (https://<host>/connect...). See docs/pairing.md.
 const pairingHost = env('EXPO_PAIRING_HOST') ?? 'opencode.8466crosstimbers.com';
@@ -18,9 +19,9 @@ const defaultAndroidPackage = isFossVariant ? 'com.walladanger.agentportal.fdroi
 const releaseAndroidPackage = env('EXPO_ANDROID_PACKAGE') ?? defaultAndroidPackage;
 const developmentAndroidPackage = env('EXPO_ANDROID_PACKAGE_DEV') ?? `${releaseAndroidPackage}.dev`;
 const androidPackage = isDevelopmentVariant ? developmentAndroidPackage : releaseAndroidPackage;
-const appVersion = env('EXPO_APP_VERSION') ?? '1.1.0';
+const appVersion = env('EXPO_APP_VERSION') ?? '1.1.1';
 const parsedVersionCode = Number(env('EXPO_ANDROID_VERSION_CODE'));
-const appVersionCode = Number.isInteger(parsedVersionCode) && parsedVersionCode > 0 ? parsedVersionCode : 90;
+const appVersionCode = Number.isInteger(parsedVersionCode) && parsedVersionCode > 0 ? parsedVersionCode : 93;
 const buildPropertiesPlugin: [string, {
   android?: {
     enableMinifyInReleaseBuilds: boolean;
@@ -108,6 +109,12 @@ const withAndroidAppConfig = (config: ExpoConfig) => {
   const withGradle = withAndroidGradleProperties(withSharing);
   const withManifest = withAndroidManifest(withGradle, (config) => {
     const application = config.modResults.manifest.application?.[0];
+    const installPermission = 'android.permission.REQUEST_INSTALL_PACKAGES';
+    config.modResults.manifest['uses-permission'] ??= [];
+    config.modResults.manifest['uses-permission'] = config.modResults.manifest['uses-permission'].filter(
+      (permission) => permission.$?.['android:name'] !== installPermission,
+    );
+    if (isGitHubReleaseBuild) config.modResults.manifest['uses-permission'].push({ $: { 'android:name': installPermission } });
     if (application) application.$['android:usesCleartextTraffic'] = 'true';
     if (application && !isFossVariant) {
       application.activity ??= [];
@@ -224,7 +231,7 @@ const config: ExpoConfig = {
   },
   ios: {
     bundleIdentifier: isDevelopmentVariant ? 'com.walladanger.agentportal.dev' : 'com.walladanger.agentportal',
-    buildNumber: '90',
+    buildNumber: '91',
     infoPlist: {
       ITSAppUsesNonExemptEncryption: false,
       NSPhotoLibraryUsageDescription: 'Allow Agent Portal to access photos you choose to attach to chat messages.',
@@ -357,6 +364,7 @@ const config: ExpoConfig = {
       testing: isDevelopmentVariant && isE2EMode,
       appStoreId: env('EXPO_IOS_APP_STORE_ID'),
       appStoreCountry: env('EXPO_IOS_APP_STORE_COUNTRY'),
+      githubRelease: { enabled: isGitHubReleaseBuild, owner: 'walladanger', repo: 'agent-portal' },
     },
     webTestSecrets: isDevelopmentVariant && isE2EMode,
   },

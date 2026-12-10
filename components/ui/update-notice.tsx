@@ -11,16 +11,17 @@ export function UpdateBanner({ notice, onUpdate, onLater }: {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const downloaded = notice?.phase === 'downloaded';
+  const github = notice?.source === 'github';
   if (!notice) return null;
   return <View style={[styles.container, { backgroundColor: colors.background }]}>
     <View testID="app-update-notice" style={[styles.banner, { backgroundColor: colors.surface, borderColor: colors.outline }]}>
       <View style={styles.copy} accessibilityLiveRegion="polite">
         <Text variant="titleSmall">{t(downloaded ? 'common:updates.ready' : 'common:updates.available')}</Text>
-        <Text variant="bodyMedium" style={{ color: colors.onSurfaceVariant }}>{t(downloaded ? 'common:updates.readyDescription' : 'common:updates.availableDescription')}</Text>
+        <Text variant="bodyMedium" style={{ color: colors.onSurfaceVariant }}>{t(downloaded && github ? 'common:updates.githubReadyDescription' : downloaded ? 'common:updates.readyDescription' : 'common:updates.availableDescription')}</Text>
       </View>
       <View style={styles.actions}>
         <Button mode="text" contentStyle={styles.action} onPress={onLater}>{t('common:updates.later')}</Button>
-        <Button mode="contained" contentStyle={styles.action} onPress={onUpdate}>{t(downloaded ? 'common:updates.restart' : 'common:updates.openStore')}</Button>
+        <Button mode="contained" contentStyle={styles.action} onPress={onUpdate}>{t(downloaded ? github ? 'common:updates.githubInstall' : 'common:updates.restart' : 'common:updates.openStore')}</Button>
       </View>
     </View>
   </View>;

@@ -193,13 +193,86 @@ describe('store boundary', () => {
     expect(source.appStoreCandidate({ results }, '123', 'com.walladanger.agentportal', '1.0.58')).toEqual({ phase: 'available', version: '1.0.59' });
     expect(source.appStoreCandidate({ results }, '999', 'com.walladanger.agentportal', '1.0.58').phase).toBe('none');
   });
+  it('accepts only a newer signed production APK from a stable GitHub release', async () => {
+    const source = await platform('android', {});
+    const manifest = { packageName: 'com.walladanger.agentportal', versionName: '1.2.0', versionCode: 91,
+      apkAssetName: 'agent-portal-production-v1.2.0.apk' };
+    const release = { tag_name: 'v1.2.0', draft: false, prerelease: false, assets: [
+      { name: manifest.apkAssetName, browser_download_url: 'https://github.com/walladanger/agent-portal/releases/download/v1.2.0/agent-portal-production-v1.2.0.apk',
+        digest: `sha256:${'a'.repeat(64)}`, size: 1234 },
+    ] };
+    expect(source.githubReleaseCandidate(release, manifest, 'walladanger', 'agent-portal', 'com.walladanger.agentportal', 90)).toEqual({
+      phase: 'available', source: 'github', version: '1.2.0',
+      githubAsset: { tag: 'v1.2.0', name: manifest.apkAssetName, sha256: 'a'.repeat(64), versionName: '1.2.0', versionCode: 91, size: 1234 },
+    });
+    expect(source.githubReleaseCandidate({ ...release, prerelease: true }, manifest, 'walladanger', 'agent-portal', 'com.walladanger.agentportal', 90).phase).toBe('none');
+    expect(source.githubReleaseCandidate({ ...release, assets: [null] }, manifest, 'walladanger', 'agent-portal', 'com.walladanger.agentportal', 90).phase).toBe('none');
+    expect(source.githubReleaseCandidate(release, manifest, 'walladanger', 'agent-portal', 'com.walladanger.agentportal', 91).phase).toBe('none');
+    expect(source.githubReleaseCandidate(release, { ...manifest, packageName: 'other.app' }, 'walladanger', 'agent-portal', 'com.walladanger.agentportal', 90).phase).toBe('none');
+    expect(source.githubReleaseCandidate({ ...release, assets: [{ ...release.assets[0], digest: null }] }, manifest,
+      'walladanger', 'agent-portal', 'com.walladanger.agentportal', 90).phase).toBe('none');
+    expect(source.githubReleaseCandidate({ ...release, assets: [{ ...release.assets[0], browser_download_url: 'https://attacker.test/app.apk' }] },
+      manifest, 'walladanger', 'agent-portal', 'com.walladanger.agentportal', 90).phase).toBe('none');
+    expect(source.githubReleaseCandidate(release, { ...manifest, apkAssetName: 'agent-portal-production-v1.2.0-debug-signed.apk' },
+      'walladanger', 'agent-portal', 'com.walladanger.agentportal', 90).phase).toBe('none');
+  });
+  it('downloads and resumes GitHub releases only for eligible non-Play installations', async () => {
+    const manifest = { packageName: 'com.walladanger.agentportal', versionName: '1.2.0', versionCode: 91,
+      apkAssetName: 'agent-portal-production-v1.2.0.apk' };
+    const release = { tag_name: 'v1.2.0', draft: false, prerelease: false, assets: [
+      { name: 'agent-portal-release.json', browser_download_url: 'https://github.com/walladanger/agent-portal/releases/download/v1.2.0/agent-portal-release.json' },
+      { name: manifest.apkAssetName, browser_download_url: 'https://github.com/walladanger/agent-portal/releases/download/v1.2.0/agent-portal-production-v1.2.0.apk',
+        digest: `sha256:${'b'.repeat(64)}`, size: 1234 },
+    ] };
+    const fetch = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => release })
+      .mockResolvedValueOnce({ ok: true, json: async () => manifest });
+    const native = {
+      check: vi.fn(async () => ({ phase: 'none' })),
+      getGitHubInstallInfo: vi.fn(async () => ({ eligible: true, packageName: 'com.walladanger.agentportal', installedVersionCode: 90 })),
+      startFlexibleUpdate: vi.fn(async () => true), completeUpdate: vi.fn(async () => {}),
+      startGitHubUpdate: vi.fn(async () => true), completeGitHubUpdate: vi.fn(async () => {}),
+      addListener: vi.fn(() => ({ remove: vi.fn() })),
+    };
+    const source = await platform('android', { updates: { enabled: true, githubRelease: { enabled: true, owner: 'walladanger', repo: 'agent-portal' } } }, native, { fetch });
+    const api = source.loadAppUpdates();
+    expect(await api.check()).toMatchObject({ phase: 'available', source: 'github', version: '1.2.0' });
+    await api.start();
+    expect(native.startGitHubUpdate).toHaveBeenCalledWith(expect.objectContaining({ tag: 'v1.2.0', versionName: '1.2.0' }));
+    native.getGitHubInstallInfo.mockResolvedValue({ eligible: true, packageName: 'com.walladanger.agentportal', installedVersionCode: 90,
+      pending: { versionName: '1.2.0', versionCode: 91 } });
+    expect(await api.check({ recoveryOnly: true })).toMatchObject({ phase: 'downloaded', source: 'github', version: '1.2.0' });
+    await api.complete(); expect(native.completeGitHubUpdate).toHaveBeenCalledOnce();
+    const play = await platform('android', { updates: { enabled: true, githubRelease: { enabled: true, owner: 'walladanger', repo: 'agent-portal' } } }, {
+      ...native, check: vi.fn(async () => ({ phase: 'available', version: '92' })),
+      getGitHubInstallInfo: vi.fn(async () => ({ eligible: false })),
+    }, { fetch });
+    expect((await play.loadAppUpdates().check()).source).toBe('play');
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+  it('reports an in-progress GitHub download without fetching another release', async () => {
+    const fetch = vi.fn();
+    const native = {
+      check: vi.fn(async () => ({ phase: 'none' })),
+      getGitHubInstallInfo: vi.fn(async () => ({ eligible: true, packageName: 'com.walladanger.agentportal',
+        installedVersionCode: 90, downloading: true })),
+      startFlexibleUpdate: vi.fn(async () => true), completeUpdate: vi.fn(async () => {}),
+      startGitHubUpdate: vi.fn(async () => true), completeGitHubUpdate: vi.fn(async () => {}),
+      addListener: vi.fn(() => ({ remove: vi.fn() })),
+    };
+    const source = await platform('android', { updates: { enabled: true,
+      githubRelease: { enabled: true, owner: 'walladanger', repo: 'agent-portal' } } }, native, { fetch });
+    expect(await source.loadAppUpdates().check()).toEqual({ phase: 'downloading', source: 'github' });
+    expect(fetch).not.toHaveBeenCalled();
+    expect(native.startGitHubUpdate).not.toHaveBeenCalled();
+  });
   it('preserves StoreKit eligibility checks and opens a constructed App Store URL only on request', async () => {
     const fetch = vi.fn(async () => ({ ok: true, json: async () => ({ results: [{ trackId: 123, bundleId: 'com.walladanger.agentportal', version: '1.0.59', trackViewUrl: 'https://untrusted.test' }] }) }));
     const installation = vi.fn(async () => ({ eligible: false, bundleId: 'com.walladanger.agentportal', installedVersion: '1.0.58' }));
     const source = await platform('ios', { updates: { enabled: true, appStoreId: '123' } }, { getAppStoreInstallation: installation }, { fetch });
     const api = source.loadAppUpdates(); expect(await api.check()).toEqual({ phase: 'none' }); expect(fetch).not.toHaveBeenCalled();
     installation.mockResolvedValue({ eligible: true, bundleId: 'com.walladanger.agentportal', installedVersion: '1.0.58' });
-    expect(await api.check()).toEqual({ phase: 'available', version: '1.0.59' }); expect(source.openURL).not.toHaveBeenCalled();
+    expect(await api.check()).toEqual({ phase: 'available', version: '1.0.59', source: 'app-store' }); expect(source.openURL).not.toHaveBeenCalled();
     await api.start(); expect(source.openURL).toHaveBeenCalledWith('https://apps.apple.com/app/id123');
   });
   it('tolerates a rejecting native installation probe instead of surfacing an error', async () => {
