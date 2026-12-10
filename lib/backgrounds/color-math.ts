@@ -83,6 +83,7 @@ export function hsvToHex(h: number, s: number, v: number): string {
 
 /** Accepts "#abc", "abc", "#aabbcc" or "aabbcc"; returns a lowercase "#aabbcc" or null. */
 export function parseHex(input: string): string | null {
+  if (typeof input !== 'string') return null;
   const v = input.trim().replace(/^#/, '');
   if (/^[0-9a-fA-F]{3}$/.test(v)) return `#${v.split('').map((c) => c + c).join('')}`.toLowerCase();
   if (/^[0-9a-fA-F]{6}$/.test(v)) return `#${v}`.toLowerCase();

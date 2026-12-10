@@ -1,7 +1,7 @@
 import { schemeGradient } from './schemes';
 /** Pure model for animated background settings and named presets (no React/RN imports). */
 import { normalizeAppearance, type AppearanceSettings } from './appearance';
-import { hexToHsl, hslToHex, hueShift } from './color-math';
+import { hexToHsl, hslToHex, hueShift, parseHex } from './color-math';
 
 export const BACKGROUND_KINDS = [
   'gradient', 'video', 'paths', 'liquid', 'swirl', 'cyber', 'mesh', 'prism', 'aurora', 'gradient3', 'bounce', 'orbit', 'repel',
@@ -103,8 +103,9 @@ export const PRESET_SCHEMA = 6;
 export type BackgroundPreset = { id: string; name: string; settings: BackgroundSettings; appearance?: AppearanceSettings; schema?: number };
 
 const lerpHex = (a: string, b: string, t: number) => {
-  const pa = parseInt(a.slice(1), 16); const pb = parseInt(b.slice(1), 16);
-  const ch = (s: number) => Math.round(((pa >> s) & 255) * (1 - t) + ((pb >> s) & 255) * t);
+  const pa = parseHex(a) ?? '#000000'; const pb = parseHex(b) ?? '#000000';
+  const na = parseInt(pa.slice(1), 16); const nb = parseInt(pb.slice(1), 16);
+  const ch = (s: number) => Math.round(((na >> s) & 255) * (1 - t) + ((nb >> s) & 255) * t);
   return `#${[16, 8, 0].map((s) => ch(s).toString(16).padStart(2, '0')).join('')}`;
 };
 
