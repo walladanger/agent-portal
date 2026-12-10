@@ -121,8 +121,8 @@ light/dark, slim, large text, screen readers and native safe areas on both platf
 Web fixtures verify orchestration, not real store eligibility or installation.
 Changes to E2E contracts require explicit human validation under AGENTS.md.
 
-For GitHub sideload releases, install a release APK, publish a newer stable tag
-with the same keystore, and verify automatic discovery/download, process-death
+For GitHub sideload releases, install a release APK, publish a newer stable `v*`
+tag with the same keystore, and verify automatic discovery/download, process-death
 recovery, digest/package/version/certificate rejection, unknown-source settings,
 installer cancellation and explicit system installation. Confirm the Play
 artifact omits `REQUEST_INSTALL_PACKAGES` and still uses Play's native update

@@ -19,9 +19,9 @@ const defaultAndroidPackage = isFossVariant ? 'com.walladanger.agentportal.fdroi
 const releaseAndroidPackage = env('EXPO_ANDROID_PACKAGE') ?? defaultAndroidPackage;
 const developmentAndroidPackage = env('EXPO_ANDROID_PACKAGE_DEV') ?? `${releaseAndroidPackage}.dev`;
 const androidPackage = isDevelopmentVariant ? developmentAndroidPackage : releaseAndroidPackage;
-const appVersion = env('EXPO_APP_VERSION') ?? '1.1.0';
+const appVersion = env('EXPO_APP_VERSION') ?? '1.1.1';
 const parsedVersionCode = Number(env('EXPO_ANDROID_VERSION_CODE'));
-const appVersionCode = Number.isInteger(parsedVersionCode) && parsedVersionCode > 0 ? parsedVersionCode : 90;
+const appVersionCode = Number.isInteger(parsedVersionCode) && parsedVersionCode > 0 ? parsedVersionCode : 93;
 const buildPropertiesPlugin: [string, {
   android?: {
     enableMinifyInReleaseBuilds: boolean;
@@ -231,7 +231,7 @@ const config: ExpoConfig = {
   },
   ios: {
     bundleIdentifier: isDevelopmentVariant ? 'com.walladanger.agentportal.dev' : 'com.walladanger.agentportal',
-    buildNumber: '90',
+    buildNumber: '91',
     infoPlist: {
       ITSAppUsesNonExemptEncryption: false,
       NSPhotoLibraryUsageDescription: 'Allow Agent Portal to access photos you choose to attach to chat messages.',
