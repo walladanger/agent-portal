@@ -190,18 +190,6 @@ export function RemoteGatewaySettingsCard({
 
       {/* Scoped Credential Storage & Revocation */}
       <View style={[styles.subBox, { backgroundColor: palette.surfaceSolid, borderColor: palette.border }]}>
-        <View style={styles.switchRow}>
-          <View style={{ flex: 1 }}>
-            <Text style={{ color: palette.text, fontSize: 13 }}>Use paired OpenCode credentials on the OpenCode route</Text>
-            <Text style={{ color: palette.muted, fontSize: 11 }}>
-              Uses the existing secure paired credentials only when route is OpenCode and no custom gateway token is set.
-            </Text>
-          </View>
-          <Switch
-            value={preferences.usePairedCredentials}
-            onValueChange={(v) => onUpdatePreferences({ usePairedCredentials: v })}
-          />
-        </View>
         <Text style={{ color: palette.muted, fontSize: 12 }}>
           {hasCustomGatewayToken
             ? 'Custom scoped gateway token stored for this route (takes precedence).'

@@ -205,7 +205,6 @@ export type LocalAiConnectionPreferences = {
   cloudflareUrl: string;
   lanUrl: string;
   allowLanFallback: boolean;
-  usePairedCredentials: boolean;
 };
 
 export const DEFAULT_LOCAL_AI_PREFERENCES: LocalAiConnectionPreferences = {
@@ -214,7 +213,6 @@ export const DEFAULT_LOCAL_AI_PREFERENCES: LocalAiConnectionPreferences = {
   cloudflareUrl: '',
   lanUrl: '',
   allowLanFallback: false,
-  usePairedCredentials: false,
 };
 
 export type GatewayErrorCode =

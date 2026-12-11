@@ -15,7 +15,8 @@ import type {
 import { assessVramSubscription, formatMbAsGb } from '@/lib/local-ai/vram';
 
 import { LocalAiCollapsibleCard, type LocalAiPalette, type PendingConfirmAction } from './local-ai-card';
-import { RuntimeSettingsPanel, type RuntimeSettingsValue } from './runtime-settings-panel';
+
+const AUTO_PLACEMENT: ModelGpuPlacement = { mode: 'auto', gpuIndices: [] };
 
 function CapabilityPills({
   provider,
@@ -91,9 +92,6 @@ export function ProviderModelsCard({
 }) {
   const [pullInput, setPullInput] = useState('');
   const [agentId, setAgentId] = useState('');
-  const [runtimeSettings, setRuntimeSettings] = useState<RuntimeSettingsValue>({
-    gpuPlacement: { mode: 'auto', gpuIndices: [] },
-  });
   const providerActionsDisabled = !mutationsEnabled || busy || provider.availability !== 'online';
   const [importRuntime, setImportRuntime] = useState<LocalAiProviderId>('unsloth');
 
@@ -116,7 +114,7 @@ export function ProviderModelsCard({
   const subtitle = `${runningCount} running · ${provider.models.length} installed${provider.endpoint ? ` · ${provider.endpoint}` : ''}`;
 
   function triggerLoad(model: LocalAiModelRecord) {
-    const assessment = assessVramSubscription(telemetry, model, runtimeSettings.gpuPlacement);
+    const assessment = assessVramSubscription(telemetry, model, AUTO_PLACEMENT);
     onRequestConfirm({
       title: `Load ${model.name}?`,
       description: `Loads ${model.name} on ${provider.label}; runtime settings are controlled on the host.`,
@@ -125,8 +123,8 @@ export function ProviderModelsCard({
       destructive: assessment.severity === 'critical',
       onConfirm: () => onLoadModel(provider.id, {
         modelId: model.id,
-        contextLength: runtimeSettings.contextLengthOverride ?? model.contextLength,
-        gpuPlacement: runtimeSettings.gpuPlacement,
+        contextLength: model.contextLength,
+        gpuPlacement: AUTO_PLACEMENT,
         confirmed: true,
       }),
     });
@@ -174,13 +172,6 @@ export function ProviderModelsCard({
       {provider.detail ? <Text style={{ color: palette.muted, fontSize: 12 }}>{provider.detail}</Text> : null}
 
       <CapabilityPills provider={provider} palette={palette} />
-      <RuntimeSettingsPanel
-        capabilities={provider.capabilities}
-        telemetry={telemetry}
-        palette={palette}
-        disabled={providerActionsDisabled}
-        onChange={setRuntimeSettings}
-      />
 
       {assignments.map((assignment) => (
         <Text key={assignment.agentId} style={{ color: palette.muted, fontSize: 12 }}>
@@ -208,7 +199,7 @@ export function ProviderModelsCard({
         </Text>
       ) : (
         provider.models.map((model) => {
-          const assessment = assessVramSubscription(telemetry, model, runtimeSettings.gpuPlacement);
+          const assessment = assessVramSubscription(telemetry, model, AUTO_PLACEMENT);
           return (
             <View
               key={model.id}
@@ -262,8 +253,8 @@ export function ProviderModelsCard({
                           onAssignModel(selectedAgent, {
                             provider: provider.id,
                             modelId: model.id,
-                            contextLength: runtimeSettings.contextLengthOverride ?? model.contextLength,
-                            gpuPlacement: runtimeSettings.gpuPlacement,
+                            contextLength: model.contextLength,
+                            gpuPlacement: AUTO_PLACEMENT,
                           }),
                       });
                     }}>
