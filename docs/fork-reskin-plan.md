@@ -42,8 +42,10 @@ Constraints from the fork's AGENTS.md, binding for every fork edit:
 - Checks: `bun run check` at the root; `bun typecheck` from the affected package directory;
   tests run from package directories after reading `.opencode/skills`.
 
-Open scope questions for the owner: TUI ANSI theme in or out? scheme switcher (the eight
-phone presets) or one fixed palette? desktop window chrome included?
+Scope decided by the owner (2026-12-11): one fixed palette, the `portal` scheme (accent
+`#ff7a45`); no scheme switcher; TUI ANSI theme out; native desktop window controls out
+(the titlebar is drawn by the app and inherits the tokens). Tasks: P7.1 to P7.22 in
+`docs/PRODUCTION.md`.
 
 ## Phase 0 — ground truth (½ day)
 
@@ -53,13 +55,14 @@ phone presets) or one fixed palette? desktop window chrome included?
   tokens? Record which one drives `packages/ui` and `packages/web`.
 - Screenshot every surface (web routes, desktop shell, settings, chat, composer, session-ui)
   at the current look into `docs/reskin/before/` for later diffs.
-- Decide scope questions with the owner: TUI ANSI palette in or out? scheme switcher
-  (8 presets like the phone app) or single fixed palette? desktop window chrome included?
+- Scope questions decided 2026-12-11 (see above): fixed `portal` palette, TUI out,
+  native window controls out.
 
 ## Phase 1 — token bridge (1 day)
 
-- Port the Agent Portal palette into `packages/theme` as `portal-tokens`: base/mid/accent per
-  scheme, `chrome` (surface/raised/border/muted), bubble user/assistant fills + borders,
+- Port the Agent Portal `portal` palette into `packages/ui/src/theme/themes/portal.json`
+  (`packages/theme` holds TUI themes only): base/mid/accent, `chrome`
+  (surface/raised/border/muted), bubble user/assistant fills + borders,
   `scrim` (alpha ≥ 0.5), slate `toolPanel` family (#1e293b-family, neutral to scheme).
 - Expose as CSS variables on `:root` + `[data-theme=dark]`, plus tailwind theme extension if
   the fork uses tailwind. One source of truth; surfaces never hardcode hex.
@@ -81,10 +84,12 @@ Port these Agent Portal components, adapting RN primitives to web/DOM:
 
 ## Phase 3 — surface sweep ("the whole app") (2 days)
 
-- `packages/web`: apply tokens to routes, chat, settings, approvals, projects.
-- `packages/desktop`: window chrome + menu inherit the same variables.
+- `packages/app`: apply tokens to routes, chat, settings, approvals, projects (`packages/web`
+  is the marketing site).
+- `packages/desktop`: app-drawn titlebar + menu inherit the same variables; native window
+  controls stay default (out of scope).
 - `packages/session-ui` + `packages/console`: token-driven touches only.
-- `packages/tui`: optional; if in scope, map the slate palette to ANSI 16/256 colors.
+- `packages/tui`: out of scope (owner decision, 2026-12-11).
 - Keep every change inside `theme`/`ui`/CSS-variable layers so upstream merges stay clean.
 
 ## Phase 4 — validation & release (1 day)
@@ -92,7 +97,7 @@ Port these Agent Portal components, adapting RN primitives to web/DOM:
 - Screenshot diff `docs/reskin/before/` vs `after/` per surface; owner eyeballs each.
 - Run the fork's own checks (turbo build, its test suite) and any Playwright specs; add
   testIDs where the phone app has them so the same selectors work.
-- Commit per phase on `reskin/portal-style`; open one PR into the fork's `dev`; release via
+- Commit per phase on `reskin-portal-style`; open one PR into the fork's `dev`; release via
   the fork's existing pipeline.
 
 ## Risks
