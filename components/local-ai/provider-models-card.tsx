@@ -16,6 +16,8 @@ import { assessVramSubscription, formatMbAsGb } from '@/lib/local-ai/vram';
 
 import { LocalAiCollapsibleCard, type LocalAiPalette, type PendingConfirmAction } from './local-ai-card';
 
+const AUTO_PLACEMENT: ModelGpuPlacement = { mode: 'auto', gpuIndices: [] };
+
 function CapabilityPills({
   provider,
   palette,
@@ -65,8 +67,24 @@ export function ProviderModelsCard({
   busy: boolean;
   palette: LocalAiPalette;
   assignments: AgentModelAssignment[];
-  onAssignModel?: (agentId: string, provider: LocalAiProviderId, modelId: string) => void;
-  onLoadModel: (provider: LocalAiProviderId, modelId: string, contextLength: number, placement: ModelGpuPlacement, confirmed?: boolean) => void;
+  onAssignModel?: (
+    agentId: string,
+    payload: {
+      provider: LocalAiProviderId;
+      modelId: string;
+      contextLength?: number;
+      gpuPlacement: ModelGpuPlacement;
+    },
+  ) => void;
+  onLoadModel: (
+    provider: LocalAiProviderId,
+    payload: {
+      modelId: string;
+      contextLength?: number;
+      gpuPlacement: ModelGpuPlacement;
+      confirmed?: boolean;
+    },
+  ) => void;
   onUnloadModel: (provider: LocalAiProviderId, modelId: string) => void;
   onPullModel: (provider: LocalAiProviderId, modelId: string, sourceRepo?: string, targetRuntime?: LocalAiProviderId) => void;
   onCancelOperation: (operationId: string, providerId: LocalAiProviderId, action: 'pause' | 'cancel') => void;
@@ -95,17 +113,20 @@ export function ProviderModelsCard({
   const runningCount = provider.models.filter((m) => m.status === 'running').length;
   const subtitle = `${runningCount} running · ${provider.models.length} installed${provider.endpoint ? ` · ${provider.endpoint}` : ''}`;
 
-  const currentPlacement: ModelGpuPlacement = { mode: 'auto', gpuIndices: [] };
-
   function triggerLoad(model: LocalAiModelRecord) {
-    const assessment = assessVramSubscription(telemetry, model, currentPlacement);
+    const assessment = assessVramSubscription(telemetry, model, AUTO_PLACEMENT);
     onRequestConfirm({
       title: `Load ${model.name}?`,
       description: `Loads ${model.name} on ${provider.label}; runtime settings are controlled on the host.`,
       warning: assessment.reason,
       confirmLabel: 'Load Model',
       destructive: assessment.severity === 'critical',
-      onConfirm: () => onLoadModel(provider.id, model.id, model.contextLength ?? 0, currentPlacement, true),
+      onConfirm: () => onLoadModel(provider.id, {
+        modelId: model.id,
+        contextLength: model.contextLength,
+        gpuPlacement: AUTO_PLACEMENT,
+        confirmed: true,
+      }),
     });
   }
 
@@ -152,10 +173,6 @@ export function ProviderModelsCard({
 
       <CapabilityPills provider={provider} palette={palette} />
 
-      <Text style={{ color: palette.muted, fontSize: 12 }}>
-        Context length and GPU placement are controlled on the host; this gateway cannot apply them.
-      </Text>
-
       {assignments.map((assignment) => (
         <Text key={assignment.agentId} style={{ color: palette.muted, fontSize: 12 }}>
           Saved assignment: {assignment.agentLabel} · {assignment.modelId}
@@ -182,7 +199,7 @@ export function ProviderModelsCard({
         </Text>
       ) : (
         provider.models.map((model) => {
-          const assessment = assessVramSubscription(telemetry, model, currentPlacement);
+          const assessment = assessVramSubscription(telemetry, model, AUTO_PLACEMENT);
           return (
             <View
               key={model.id}
@@ -232,7 +249,13 @@ export function ProviderModelsCard({
                         description: 'The gateway checks available VRAM, loads the model and saves the assignment.',
                         warning: assessment.reason,
                         confirmLabel: 'Assign Model',
-                        onConfirm: () => onAssignModel(selectedAgent, provider.id, model.id),
+                        onConfirm: () =>
+                          onAssignModel(selectedAgent, {
+                            provider: provider.id,
+                            modelId: model.id,
+                            contextLength: model.contextLength,
+                            gpuPlacement: AUTO_PLACEMENT,
+                          }),
                       });
                     }}>
                     Assign

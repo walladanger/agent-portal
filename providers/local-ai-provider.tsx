@@ -312,7 +312,6 @@ export function LocalAiProvider({ children }: PropsWithChildren) {
           tls: endpointSecurity.tlsLabel,
           allowLanFallback: preferences.allowLanFallback,
           hasCustomToken: Boolean(customToken),
-          usePairedCredentials: preferences.usePairedCredentials,
           consecutiveFailures: lifecycle.consecutiveFailures,
           lastErrorCode: lifecycle.lastErrorCode ?? null,
           lastError: lifecycle.lastErrorMessage ?? null,

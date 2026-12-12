@@ -77,7 +77,6 @@ export function sanitizeLocalAiPreferences(raw: unknown): LocalAiConnectionPrefe
     cloudflareUrl: sanitizeRouteUrl(record.cloudflareUrl),
     lanUrl: sanitizeRouteUrl(record.lanUrl),
     allowLanFallback: Boolean(record.allowLanFallback),
-    usePairedCredentials: typeof record.usePairedCredentials === 'boolean' ? record.usePairedCredentials : false,
   };
 }
 
