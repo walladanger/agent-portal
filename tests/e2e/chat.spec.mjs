@@ -301,11 +301,8 @@ test('overlay sheets dismiss on a downward header swipe', async ({ page, request
   await openChatLibrary(page);
   const library = page.getByTestId('chat-library');
   await expect(library).toBeVisible();
-  // The sheet carries the title as its accessible name and renders its header
-  // (the drag zone) at the top of the panel.
   const sheet = page.getByLabel('Chats', { exact: true });
-  await expect(sheet).toBeVisible();
-  await swipeSheetHeaderDown(page, sheet);
+  await swipeSheetHeaderDown(page, sheet.getByText('Chats', { exact: true }));
   await expect(library).toBeHidden();
 });
 
@@ -316,7 +313,7 @@ test('modal bottom sheets dismiss on a downward header swipe', async ({ page, re
   await page.getByTestId('chat-model-picker-trigger').click();
   const picker = page.getByTestId('chat-model-picker');
   await expect(picker).toBeVisible();
-  await swipeSheetHeaderDown(page, picker);
+  await swipeSheetHeaderDown(page, picker.getByText('Choose model', { exact: true }));
   await expect(picker).toBeHidden();
   await openChatOptions(page);
   await expect(page.getByTestId('chat-model-picker-trigger')).toBeVisible();

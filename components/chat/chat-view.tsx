@@ -82,185 +82,190 @@ export function ChatView() {
           usage={header.currentUsage}
         />
 
-        <View style={styles.chatArea}>
-          <TranscriptList
-            positions={presentation}
-            positionKey={`scroll:${JSON.stringify([content.workspaceId, content.currentSessionId])}`}
-            awaitingUserInput={content.awaitingUserInput}
-            connection={header.connection}
-            copiedMessageId={content.copiedMessageId}
-            currentActivityLabel={content.currentActivityLabel}
-            currentSessionId={content.currentSessionId}
-            transcriptRows={content.transcriptRows}
-            flatTranscript={composer.chatPreferences.flatTranscript === true}
-            hasMessages={content.hasTranscriptMessages}
-            hasOlderMessages={content.transcriptPaging.hasOlder}
-            isLoadingOlderMessages={content.transcriptPaging.isLoadingOlder}
-            isRefreshingMessages={content.isRefreshingMessages}
-            onCopyMessage={(entry) => void actions.handleCopyMessage(entry)}
-            onForkMessage={(messageId) => {
-              if (!content.currentSessionId) return;
-              void actions.forkSession(content.currentSessionId, messageId).catch((error) => actions.setSendFeedback(error instanceof Error ? error.message : t('chat:view.couldNotFork')));
-            }}
-            onLoadOlderMessages={() => {
-              if (!content.currentSessionId || content.transcriptPaging.isLoadingOlder || !content.transcriptPaging.hasOlder) return;
-              void content.transcriptPaging.loadOlder(content.currentSessionId);
-            }}
-            onReviewChanges={actions.handleReviewChanges}
-            onRevertMessage={(messageId) => {
-              const sessionId = content.currentSessionId;
-              if (!sessionId) return;
-              if (Platform.OS === 'web') {
-                if (globalThis.confirm(t('chat:view.revertConfirm'))) {
-                  void actions.handleRevertMessage(sessionId, messageId).catch((error) => actions.setSendFeedback(error instanceof Error ? error.message : t('chat:view.couldNotRevert')));
+        <View style={styles.chatBody}>
+          <View style={styles.chatArea}>
+            <TranscriptList
+              positions={presentation}
+              positionKey={`scroll:${JSON.stringify([content.workspaceId, content.currentSessionId])}`}
+              awaitingUserInput={content.awaitingUserInput}
+              connection={header.connection}
+              copiedMessageId={content.copiedMessageId}
+              currentActivityLabel={content.currentActivityLabel}
+              currentSessionId={content.currentSessionId}
+              transcriptRows={content.transcriptRows}
+              flatTranscript={composer.chatPreferences.flatTranscript === true}
+              hasMessages={content.hasTranscriptMessages}
+              hasOlderMessages={content.transcriptPaging.hasOlder}
+              isLoadingOlderMessages={content.transcriptPaging.isLoadingOlder}
+              isRefreshingMessages={content.isRefreshingMessages}
+              onCopyMessage={(entry) => void actions.handleCopyMessage(entry)}
+              onForkMessage={(messageId) => {
+                if (!content.currentSessionId) return;
+                void actions.forkSession(content.currentSessionId, messageId).catch((error) => actions.setSendFeedback(error instanceof Error ? error.message : t('chat:view.couldNotFork')));
+              }}
+              onLoadOlderMessages={() => {
+                if (!content.currentSessionId || content.transcriptPaging.isLoadingOlder || !content.transcriptPaging.hasOlder) return;
+                void content.transcriptPaging.loadOlder(content.currentSessionId);
+              }}
+              onReviewChanges={actions.handleReviewChanges}
+              onRevertMessage={(messageId) => {
+                const sessionId = content.currentSessionId;
+                if (!sessionId) return;
+                if (Platform.OS === 'web') {
+                  if (globalThis.confirm(t('chat:view.revertConfirm'))) {
+                    void actions.handleRevertMessage(sessionId, messageId).catch((error) => actions.setSendFeedback(error instanceof Error ? error.message : t('chat:view.couldNotRevert')));
+                  }
+                  return;
                 }
-                return;
-              }
-              const release = block();
-              Alert.alert(t('chat:view.revertTitle'), t('chat:view.revertMessage'), [
-                { text: t('common:actions.cancel'), style: 'cancel', onPress: release },
-                { text: t('chat:view.revert'), style: 'destructive', onPress: () => void actions.handleRevertMessage(sessionId, messageId).catch((error) => actions.setSendFeedback(error instanceof Error ? error.message : t('chat:view.couldNotRevert'))).finally(release) },
-              ], { cancelable: true, onDismiss: release });
-            }}
-            onSelectStarterPrompt={(prompt) => actions.setDraft(prompt)}
-            startPanel={(
-              <StartPanel
-                mode={panelMode}
-                palette={palette}
-                projectLabel={activeProject?.label}
-                connecting={header.connection.status === 'connecting'}
-                connectionMessage={header.connection.status === 'error' ? header.connection.message : undefined}
-                onBrowseFiles={() => { if (panelMode === 'ready') setFilesVisible(true); }}
-                onReconnect={() => { void connect().catch((error) => actions.setSendFeedback(error instanceof Error ? error.message : String(error))); }}
-                onOpenSettings={() => router.navigate('/settings')}
-                onChooseProject={() => { if (panelMode === 'choose-project') setPickerVisible(true); else router.navigate('/projects'); }}
-                onSelectStarterPrompt={(prompt) => actions.setDraft(prompt)}
-              />
-            )}
-            onToggleSpeak={(entry) => void actions.handleSpeakEntry(entry)}
-            palette={palette}
-            pendingInteractions={content.pendingInteractions}
-            retryAttempt={content.retryAttempt}
-            running={content.running}
-            speakingMessageId={content.speakingMessageId}
-            slim={header.slim}
-            transcriptFontSize={normalizeTranscriptFontSize(composer.chatPreferences.transcriptFontSize)}
-          />
-          {/* Progressive blur where the transcript meets the header and composer. */}
-          <BlurRamp edge="top" testID="chat-blur-ramp-top" />
+                const release = block();
+                Alert.alert(t('chat:view.revertTitle'), t('chat:view.revertMessage'), [
+                  { text: t('common:actions.cancel'), style: 'cancel', onPress: release },
+                  { text: t('chat:view.revert'), style: 'destructive', onPress: () => void actions.handleRevertMessage(sessionId, messageId).catch((error) => actions.setSendFeedback(error instanceof Error ? error.message : t('chat:view.couldNotRevert'))).finally(release) },
+                ], { cancelable: true, onDismiss: release });
+              }}
+              onSelectStarterPrompt={(prompt) => actions.setDraft(prompt)}
+              startPanel={(
+                <StartPanel
+                  mode={panelMode}
+                  palette={palette}
+                  projectLabel={activeProject?.label}
+                  connecting={header.connection.status === 'connecting'}
+                  connectionMessage={header.connection.status === 'error' ? header.connection.message : undefined}
+                  onBrowseFiles={() => { if (panelMode === 'ready') setFilesVisible(true); }}
+                  onReconnect={() => { void connect().catch((error) => actions.setSendFeedback(error instanceof Error ? error.message : String(error))); }}
+                  onOpenSettings={() => router.navigate('/settings')}
+                  onChooseProject={() => { if (panelMode === 'choose-project') setPickerVisible(true); else router.navigate('/projects'); }}
+                  onSelectStarterPrompt={(prompt) => actions.setDraft(prompt)}
+                />
+              )}
+              onToggleSpeak={(entry) => void actions.handleSpeakEntry(entry)}
+              palette={palette}
+              pendingInteractions={content.pendingInteractions}
+              retryAttempt={content.retryAttempt}
+              running={content.running}
+              speakingMessageId={content.speakingMessageId}
+              slim={header.slim}
+              transcriptFontSize={normalizeTranscriptFontSize(composer.chatPreferences.transcriptFontSize)}
+            />
+            {/* Progressive blur where the transcript meets the header and composer. */}
+            <BlurRamp edge="top" testID="chat-blur-ramp-top" />
+            <ChangesOverlay
+              changesVisible={content.changesVisible && !content.awaitingUserInput}
+              connection={header.connection}
+              currentDiffScope={content.currentDiffScope}
+              currentDiffs={content.currentDiffs}
+              currentSessionId={content.currentSessionId}
+              diffCount={content.diffCount}
+              diffDetails={content.diffDetails}
+              diffTurns={content.diffTurns}
+              expandedDiffId={content.expandedDiffId}
+              onCloseChanges={() => actions.setChangesVisible(false)}
+              onExpandDiff={actions.setExpandedDiffId}
+              onSelectDiffMessage={actions.selectDiffMessage}
+              onSelectDiffScope={actions.setDiffScope}
+              palette={palette}
+              selectedDiffMessageId={content.selectedDiffMessageId}
+            />
+            <PendingInteractions
+              changesVisible={content.changesVisible && !content.awaitingUserInput}
+              currentPendingPermissions={content.currentPendingPermissions}
+              currentPendingQuestions={content.currentPendingQuestions}
+              currentTodos={content.currentTodos}
+              diffCount={content.diffCount}
+              onCloseProgress={() => actions.setProgressVisible(false)}
+              onRejectQuestion={(requestId) => actions.rejectQuestion(requestId).catch((error) => { actions.setSendFeedback(error instanceof Error ? error.message : t('chat:view.couldNotRejectQuestion')); throw error; })}
+              onReplyToPermission={(requestId, reply) => actions.replyToPermission(requestId, reply).catch((error) => { actions.setSendFeedback(error instanceof Error ? error.message : t('chat:view.couldNotReplyPermission')); })}
+              onReplyToQuestion={(requestId, answers) => actions.replyToQuestion(requestId, answers).catch((error) => { actions.setSendFeedback(error instanceof Error ? error.message : t('chat:view.couldNotAnswerQuestion')); throw error; })}
+              palette={palette}
+              progressAction={progressAction}
+              progressVisible={content.progressVisible}
+            />
+          </View>
+
+          {overlay.sendErrorMessage ? (
+            <Card mode="contained" style={[styles.sendErrorCard, { backgroundColor: `${palette.danger}14` }]}>
+              <Card.Content style={styles.sendErrorContent}>
+                <Text variant="titleSmall" style={{ color: palette.danger }}>{t('chat:view.actionFailed')}</Text>
+                <Text selectable variant="bodySmall" style={{ color: palette.text }}>{overlay.sendErrorMessage}</Text>
+                <View style={styles.sendErrorActions}>
+                  {overlay.hasFailedInput ? <Button compact onPress={actions.recoverFailedInput}>{t('chat:view.restoreFailedInput')}</Button> : null}
+                  <Button compact onPress={() => {
+                    void Clipboard.setStringAsync(actions.buildSendErrorDetails()).then(() => actions.setCopiedMessageId('__send-error__'));
+                  }}>{t('chat:view.copyDetails')}</Button>
+                  <Button compact onPress={() => {
+                    actions.setSendFeedback(undefined);
+                    actions.dismissFailedInput();
+                    actions.clearPromptError();
+                  }}>{t('common:actions.dismiss')}</Button>
+                </View>
+              </Card.Content>
+            </Card>
+          ) : null}
+
+          {overlay.approvals.mcpAuth ? (
+            <Card mode="contained" style={[styles.sendErrorCard, { backgroundColor: `${palette.warning}14` }]}>
+              <Card.Content style={styles.sendErrorContent}>
+                <Text variant="titleSmall" style={{ color: palette.warning }}>{t('chat:approvals.mcpAuthTitle')}</Text>
+                <Text selectable variant="bodySmall" style={{ color: palette.text }}>{t('chat:approvals.mcpAuthNeeded', { name: overlay.approvals.mcpAuth.mcpName })}</Text>
+                <View style={styles.sendErrorActions}>
+                  <Button compact icon="open-in-new" onPress={() => {
+                    const url = overlay.approvals.mcpAuth?.url;
+                    if (url) {
+                      void Linking.openURL(url).catch(() => undefined);
+                    }
+                  }}>{t('chat:approvals.openAuthLink')}</Button>
+                  <Button compact onPress={overlay.approvals.dismissMcpAuth}>{t('common:actions.dismiss')}</Button>
+                </View>
+              </Card.Content>
+            </Card>
+          ) : null}
+
+          {content.diffCount > 0 ? (
+            <View style={styles.changesChipRow}>
+              {progressAction ? <View style={styles.progressSpacer} /> : null}
+              <View style={styles.changesChipCenter}>
+                <Pressable
+                  testID="chat-changes-chip"
+                  accessibilityRole="button"
+                  accessibilityLabel={`${t('chat:cards.reviewChanges')}. ${content.currentDiffs.length > 0
+                    ? t('chat:diff.filesChangedCompact', { files: content.diffCount, count: content.diffCount, additions: content.diffAdditions, deletions: content.diffDeletions })
+                    : t('chat:diff.filesChangedSimple', { files: content.diffCount, count: content.diffCount })}`}
+                  onPress={() => { Keyboard.dismiss(); actions.setChangesVisible(true); }}
+                  style={({ pressed }) => [styles.changesChip, { backgroundColor: palette.chromeAlt, borderColor: palette.chromeAltBorder, borderWidth: palette.chromeAltBorderWidth, opacity: pressed ? 0.75 : 1 }]}>
+                  <Text variant="labelLarge" style={{ color: palette.onChrome }}>{t('chat:diff.filesChangedSimple', { files: content.diffCount, count: content.diffCount })}</Text>
+                  {content.currentDiffs.length > 0 ? <>
+                    <Text variant="labelLarge" style={{ color: palette.success }}>+{content.diffAdditions}</Text>
+                    <Text variant="labelLarge" style={{ color: palette.danger }}>−{content.diffDeletions}</Text>
+                  </> : null}
+                </Pressable>
+              </View>
+              {progressAction}
+            </View>
+          ) : null}
+
+          {content.activeSession?.revert ? (
+            <RevertNotice
+              busy={content.isCancelingRevert}
+              onCancel={() => {
+                const sessionId = content.currentSessionId;
+                if (!sessionId) return;
+                void actions.handleCancelRevert(sessionId).catch((error) => actions.setSendFeedback(error instanceof Error ? error.message : t('chat:view.couldNotRestore')));
+              }}
+            />
+          ) : null}
+          {/* Bottom ramp lives above the composer but under the pending prompts,
+              so it spans the changes-chip gap and fades content toward the composer. */}
           <BlurRamp edge="bottom" testID="chat-blur-ramp-bottom" />
-          <ChangesOverlay
-            changesVisible={content.changesVisible && !content.awaitingUserInput}
-            connection={header.connection}
-            currentDiffScope={content.currentDiffScope}
-            currentDiffs={content.currentDiffs}
-            currentSessionId={content.currentSessionId}
-            diffCount={content.diffCount}
-            diffDetails={content.diffDetails}
-            diffTurns={content.diffTurns}
-            expandedDiffId={content.expandedDiffId}
-            onCloseChanges={() => actions.setChangesVisible(false)}
-            onExpandDiff={actions.setExpandedDiffId}
-            onSelectDiffMessage={actions.selectDiffMessage}
-            onSelectDiffScope={actions.setDiffScope}
-            palette={palette}
-            selectedDiffMessageId={content.selectedDiffMessageId}
-          />
-          <PendingInteractions
-            changesVisible={content.changesVisible && !content.awaitingUserInput}
-            currentPendingPermissions={content.currentPendingPermissions}
-            currentPendingQuestions={content.currentPendingQuestions}
-            currentTodos={content.currentTodos}
-            diffCount={content.diffCount}
-            onCloseProgress={() => actions.setProgressVisible(false)}
-            onRejectQuestion={(requestId) => actions.rejectQuestion(requestId).catch((error) => { actions.setSendFeedback(error instanceof Error ? error.message : t('chat:view.couldNotRejectQuestion')); throw error; })}
-            onReplyToPermission={(requestId, reply) => actions.replyToPermission(requestId, reply).catch((error) => { actions.setSendFeedback(error instanceof Error ? error.message : t('chat:view.couldNotReplyPermission')); })}
-            onReplyToQuestion={(requestId, answers) => actions.replyToQuestion(requestId, answers).catch((error) => { actions.setSendFeedback(error instanceof Error ? error.message : t('chat:view.couldNotAnswerQuestion')); throw error; })}
-            palette={palette}
-            progressAction={progressAction}
-            progressVisible={content.progressVisible}
+          <PendingPrompts
+            key={content.currentSessionId}
+            cancelingId={content.cancelingPromptId}
+            onCancel={(prompt) => {
+              void actions.handleCancelPendingPrompt(prompt).catch((error) => actions.setSendFeedback(error instanceof Error ? error.message : t('chat:view.couldNotCancelPending')));
+            }}
+            prompts={content.pendingPrompts}
           />
         </View>
 
-        {overlay.sendErrorMessage ? (
-          <Card mode="contained" style={[styles.sendErrorCard, { backgroundColor: `${palette.danger}14` }]}>
-            <Card.Content style={styles.sendErrorContent}>
-              <Text variant="titleSmall" style={{ color: palette.danger }}>{t('chat:view.actionFailed')}</Text>
-              <Text selectable variant="bodySmall" style={{ color: palette.text }}>{overlay.sendErrorMessage}</Text>
-              <View style={styles.sendErrorActions}>
-                {overlay.hasFailedInput ? <Button compact onPress={actions.recoverFailedInput}>{t('chat:view.restoreFailedInput')}</Button> : null}
-                <Button compact onPress={() => {
-                  void Clipboard.setStringAsync(actions.buildSendErrorDetails()).then(() => actions.setCopiedMessageId('__send-error__'));
-                }}>{t('chat:view.copyDetails')}</Button>
-                <Button compact onPress={() => {
-                  actions.setSendFeedback(undefined);
-                  actions.dismissFailedInput();
-                  actions.clearPromptError();
-                }}>{t('common:actions.dismiss')}</Button>
-              </View>
-            </Card.Content>
-          </Card>
-        ) : null}
-
-        {overlay.approvals.mcpAuth ? (
-          <Card mode="contained" style={[styles.sendErrorCard, { backgroundColor: `${palette.warning}14` }]}>
-            <Card.Content style={styles.sendErrorContent}>
-              <Text variant="titleSmall" style={{ color: palette.warning }}>{t('chat:approvals.mcpAuthTitle')}</Text>
-              <Text selectable variant="bodySmall" style={{ color: palette.text }}>{t('chat:approvals.mcpAuthNeeded', { name: overlay.approvals.mcpAuth.mcpName })}</Text>
-              <View style={styles.sendErrorActions}>
-                <Button compact icon="open-in-new" onPress={() => {
-                  const url = overlay.approvals.mcpAuth?.url;
-                  if (url) {
-                    void Linking.openURL(url).catch(() => undefined);
-                  }
-                }}>{t('chat:approvals.openAuthLink')}</Button>
-                <Button compact onPress={overlay.approvals.dismissMcpAuth}>{t('common:actions.dismiss')}</Button>
-              </View>
-            </Card.Content>
-          </Card>
-        ) : null}
-
-        {content.diffCount > 0 ? (
-          <View style={styles.changesChipRow}>
-            {progressAction ? <View style={styles.progressSpacer} /> : null}
-            <View style={styles.changesChipCenter}>
-              <Pressable
-                testID="chat-changes-chip"
-                accessibilityRole="button"
-                accessibilityLabel={`${t('chat:cards.reviewChanges')}. ${content.currentDiffs.length > 0
-                  ? t('chat:diff.filesChangedCompact', { files: content.diffCount, count: content.diffCount, additions: content.diffAdditions, deletions: content.diffDeletions })
-                  : t('chat:diff.filesChangedSimple', { files: content.diffCount, count: content.diffCount })}`}
-                onPress={() => { Keyboard.dismiss(); actions.setChangesVisible(true); }}
-                style={({ pressed }) => [styles.changesChip, { backgroundColor: palette.chromeAlt, borderColor: palette.chromeAltBorder, borderWidth: palette.chromeAltBorderWidth, opacity: pressed ? 0.75 : 1 }]}>
-                <Text variant="labelLarge" style={{ color: palette.onChrome }}>{t('chat:diff.filesChangedSimple', { files: content.diffCount, count: content.diffCount })}</Text>
-                {content.currentDiffs.length > 0 ? <>
-                  <Text variant="labelLarge" style={{ color: palette.success }}>+{content.diffAdditions}</Text>
-                  <Text variant="labelLarge" style={{ color: palette.danger }}>−{content.diffDeletions}</Text>
-                </> : null}
-              </Pressable>
-            </View>
-            {progressAction}
-          </View>
-        ) : null}
-
-        {content.activeSession?.revert ? (
-          <RevertNotice
-            busy={content.isCancelingRevert}
-            onCancel={() => {
-              const sessionId = content.currentSessionId;
-              if (!sessionId) return;
-              void actions.handleCancelRevert(sessionId).catch((error) => actions.setSendFeedback(error instanceof Error ? error.message : t('chat:view.couldNotRestore')));
-            }}
-          />
-        ) : null}
-        <PendingPrompts
-          key={content.currentSessionId}
-          cancelingId={content.cancelingPromptId}
-          onCancel={(prompt) => {
-            void actions.handleCancelPendingPrompt(prompt).catch((error) => actions.setSendFeedback(error instanceof Error ? error.message : t('chat:view.couldNotCancelPending')));
-          }}
-          prompts={content.pendingPrompts}
-        />
         <ChatComposer
           key={`${content.currentSessionId}:${content.currentPendingPermissions.map((item) => item.id).join()}:${content.currentPendingQuestions.map((item) => item.id).join()}`}
           attachments={composer.attachments}

@@ -53,26 +53,29 @@ export async function openChatLibrary(page) {
   await expect(page.getByTestId('chat-library')).toBeVisible();
 }
 
-// Drag a bottom sheet's header straight down until it dismisses. The transparent
-// modal sheets slide in over ~250ms, so wait for the measured top to settle
-// before starting the drag; otherwise the pointer lands mid-sheet.
-export async function swipeSheetHeaderDown(page, locator) {
-  await expect.poll(async () => {
-    const first = await locator.boundingBox();
-    await page.waitForTimeout(50);
-    const second = await locator.boundingBox();
-    return Boolean(first && second && Math.abs(first.y - second.y) < 1);
-  }).toBe(true);
-  const bounds = await locator.boundingBox();
+export async function swipeSheetHeaderDown(page, header) {
+  // The modal's slide is applied above the sheet. Wait for it to finish
+  // before measuring the title inside the gesture handler's hit area.
+  await expect.poll(() => header.evaluate((element) => {
+    for (let parent = element; parent; parent = parent.parentElement) {
+      if (parent.getAnimations().some((animation) => animation.pending || animation.playState === 'running')) {
+        return false;
+      }
+    }
+    return true;
+  })).toBe(true);
+  await header.hover();
+  const bounds = await header.boundingBox();
   expect(bounds).not.toBeNull();
   const startX = bounds.x + bounds.width / 2;
-  const startY = bounds.y + 24;
+  const startY = bounds.y + bounds.height / 2;
   await page.mouse.move(startX, startY);
   await page.mouse.down();
-  for (let step = 1; step <= 8; step += 1) {
-    await page.mouse.move(startX, startY + step * 40);
+  try {
+    await page.mouse.move(startX, startY + 320, { steps: 24 });
+  } finally {
+    await page.mouse.up();
   }
-  await page.mouse.up();
 }
 
 export async function closeSettingsOverlay(page) {

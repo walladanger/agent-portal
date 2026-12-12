@@ -92,7 +92,7 @@ export function ColorPickerModal({ title, value, onChange, onClose, palette, sam
       if (px && px.length >= 3) {
         const scale = px instanceof Float32Array ? 255 : 1;
         const hex = rgbBytesToHex(px[0] * scale, px[1] * scale, px[2] * scale);
-        commit(hexToHsv(hex));
+        commit(hexToHsv(parseHex(hex) ?? '#000000'));
       }
     } catch {
       // Snapshot unavailable (e.g. web): keep the current color.
