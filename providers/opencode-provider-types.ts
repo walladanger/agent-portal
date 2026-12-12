@@ -245,7 +245,7 @@ export type ProjectFilesContextValue = {
   projectFileStatuses: File[];
   selectedProjectFile?: { path: string; content: FileContent };
   vcsInfo?: VcsInfo;
-  openProjectFile: (path: string) => Promise<void>;
+  openProjectFile: (path: string) => Promise<boolean>;
   saveProjectFile: (path: string, expectedContent: string, content: string) => Promise<void>;
   worktrees: WorktreeCatalog;
   refreshWorktrees: () => Promise<void>;

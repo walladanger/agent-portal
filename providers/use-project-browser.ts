@@ -24,6 +24,7 @@ export function useProjectBrowser({ client, isCurrentClient }: {
   const [state, setState] = useState({ client, browser: emptyBrowser });
   const directoryRequest = useRef(0);
   const searchRequest = useRef(0);
+  const activeQuery = useRef<string | undefined>(undefined);
   const browser = state.client === client ? state.browser : emptyBrowser;
   const update = useCallback((change: Partial<ProjectBrowserState>) => {
     setState((current) => ({ client, browser: { ...(current.client === client ? current.browser : emptyBrowser), ...change } }));
@@ -33,12 +34,15 @@ export function useProjectBrowser({ client, isCurrentClient }: {
     const path = projectPath(requestedPath, client.__opencode.directory || '', true);
     const request = ++directoryRequest.current;
     searchRequest.current += 1;
+    activeQuery.current = undefined;
     update({ path, entries: [], initialized: true, loading: true, searching: false, query: undefined, results: [], error: undefined });
     try {
       const entries = await listFiles(client, path);
       if (isCurrentClient(client) && request === directoryRequest.current) update({ entries, loading: false });
     } catch (reason) {
-      if (isCurrentClient(client) && request === directoryRequest.current) update({ loading: false, error: reason instanceof Error ? reason.message : 'Could not list this folder.' });
+      if (isCurrentClient(client) && request === directoryRequest.current) {
+        update({ loading: false, ...(activeQuery.current ? {} : { error: reason instanceof Error ? reason.message : 'Could not list this folder.' }) });
+      }
     }
   }, [client, isCurrentClient, update]);
 
@@ -46,6 +50,7 @@ export function useProjectBrowser({ client, isCurrentClient }: {
     projectPath('', client.__opencode.directory || '', true);
     const request = ++searchRequest.current;
     const trimmed = query.trim();
+    activeQuery.current = trimmed || undefined;
     update({ query: trimmed || undefined, results: [], searching: Boolean(trimmed), error: undefined });
     if (!trimmed) return;
     try {

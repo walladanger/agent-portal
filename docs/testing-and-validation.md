@@ -883,8 +883,10 @@ content for projects and worktrees, and retain owning project identity for
 worktree directories outside the main checkout. Self-tests exercise the installed
 V2 SDK's filesystem and worktree operations. Protocol tests cover safe relative
 paths, folder-first sorting, directory-only inventory and binary decoding. Provider
-runtime tests cover competing directory/search requests and switching servers
-with identical paths. Web flows cover initial folder lists, breadcrumbs, search
+runtime tests cover competing directory/search requests, late directory failures
+during search, and switching servers with identical paths. The Files panel test
+verifies that search remains available during a slow directory load and displays
+completed matches independently. Web flows cover initial folder lists, breadcrumbs, search
 across subfolders, preview/back, binary rejection, capability-gated editing,
 worktree selection/reload/removal, Terminal/Chat continuity, discard confirmation
 and recoverable save conflicts.

@@ -2,6 +2,36 @@ import { describe, expect, it, vi } from 'vitest';
 import { hookRuntime, loadTs } from '../helpers/runtime.mjs';
 
 describe('project file list', () => {
+  it('keeps project-wide search usable while a directory listing is pending', async () => {
+    const runtime = hookRuntime();
+    const search = vi.fn();
+    const element = (type: unknown, props: any) => ({ type, props });
+    const { FilesPanel } = await loadTs('components/project/files-panel.tsx', {
+      react: runtime.react, 'react/jsx-runtime': { jsx: element, jsxs: element }, '@shopify/flash-list': { FlashList: 'FlashList' },
+      'react-i18next': { useTranslation: () => ({ t: (key: string) => key }) }, 'react-native': { View: 'View' },
+      'react-native-paper': { ActivityIndicator: 'Spinner', Button: 'Button', Divider: 'Divider', List: { Item: 'Item', Icon: 'Icon' }, Text: 'Text', TextInput: { Icon: 'InputIcon' } },
+      '@/components/ui/text-input': { TextInput: 'Input' }, '@/constants/theme': { Colors: { light: {} } }, '@/hooks/use-color-scheme': { useColorScheme: () => 'light' },
+    });
+    const browser = { initialized: true, path: 'src', entries: [], results: [], loading: true, searching: false, openDirectory: vi.fn(), search };
+    runtime.mount(FilesPanel, { browser, statuses: [], projectLabel: 'Repo', onOpen: vi.fn() });
+    let list = runtime.value;
+    let input = list.props.ListHeaderComponent.props.children.find((child: any) => child?.type === 'Input');
+    input.props.onChangeText('Needle');
+    runtime.flush();
+    list = runtime.value;
+    input = list.props.ListHeaderComponent.props.children.find((child: any) => child?.type === 'Input');
+    expect(input.props.right.props.disabled).toBe(false);
+    input.props.onSubmitEditing();
+    expect(search).toHaveBeenCalledWith('Needle');
+
+    runtime.update({ browser: { ...browser, query: 'Needle', results: ['src/Needle.md'] } });
+    list = runtime.value;
+    expect(list.props.data).toHaveLength(1);
+    expect(list.props.data[0].entry.path).toBe('src/Needle.md');
+    expect(list.props.ListHeaderComponent.props.children.some((child: any) => child?.type === 'Spinner')).toBe(false);
+    runtime.unmount();
+  });
+
   it('defers 1,000 file rows to one list and preserves row navigation and changed-file states', async () => {
     const runtime = hookRuntime(), createdItems = vi.fn();
     const element = (type: unknown, props: any) => { if (type === 'Item') createdItems(); return { type, props }; };

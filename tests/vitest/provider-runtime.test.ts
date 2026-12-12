@@ -107,9 +107,19 @@ directoryReads.get('src').resolve([{ path: 'src/old.ts', name: 'old.ts', type: '
 browserRuntime.flush();
 assert.equal(browserRuntime.value.path, 'docs');
 assert.equal(browserRuntime.value.entries[0].path, 'docs/guide.md');
+const pendingDirectoryFailure = browserRuntime.value.openDirectory('slow');
+const searchDuringDirectory = browserRuntime.value.search('needle');
+reads.get('needle').resolve(['src/needle.ts']); await searchDuringDirectory; browserRuntime.flush();
+directoryReads.get('slow').reject(new Error('folder offline')); await pendingDirectoryFailure; browserRuntime.flush();
+assert.equal(browserRuntime.value.error, undefined, 'a late directory failure cannot hide successful active search results');
+assert.deepEqual(Array.from(browserRuntime.value.results), ['src/needle.ts']);
+await browserRuntime.value.search(''); browserRuntime.flush();
+const failedDirectory = browserRuntime.value.openDirectory('failed');
+directoryReads.get('failed').reject(new Error('folder offline')); await failedDirectory; browserRuntime.flush();
+assert.equal(browserRuntime.value.error, 'Could not list this folder.', 'directory errors remain visible when search is inactive');
 await assert.rejects(browserRuntime.value.openDirectory('../outside'), /Invalid project path/);
 await searchFiles(''); browserRuntime.flush();
-assert.equal(browserRuntime.value.path, 'docs', 'clearing search retains the browsed directory');
+assert.equal(browserRuntime.value.path, 'failed', 'clearing search retains the browsed directory');
 
 // The picker renders the projects opened on this connection; the server
 // catalog seeds and validates them. A path the server still resolves (a
@@ -199,9 +209,9 @@ assert.deepEqual([...removedLast.opened.scope], [], 'closing the last project le
 assert.equal(removedLast.activePath, undefined, 'closing the last project clears the active selection');
 
 const olderFile = actions.openProjectFile('selection-first'), newerFile = actions.openProjectFile('selection-last');
-fileReads.get('selection-last').resolve({ type: 'text', content: 'latest selection' }); await newerFile;
-fileReads.get('selection-first').resolve({ type: 'text', content: 'obsolete selection' });
-await assert.rejects(olderFile, /superseded/);
+fileReads.get('selection-last').resolve({ type: 'text', content: 'latest selection' }); assert.equal(await newerFile, true);
+fileReads.get('selection-first').reject(new Error('obsolete read failed'));
+assert.equal(await olderFile, false, 'a failed superseded read cannot open or report an obsolete selection');
 assert.equal(selected.path, 'selection-last');
 const staleSearch = searchFiles('old-server');
 const staleDirectory = browserRuntime.value.openDirectory('old-server');
@@ -214,7 +224,7 @@ await staleDirectory; browserRuntime.flush();
 assert.equal(browserRuntime.value.initialized, false, 'a stale folder response cannot initialize the new server browser');
 reads.get('old-server').resolve(['wrong-server.ts']); fileGate.resolve({ type: 'text', content: 'wrong server' }); saveGate.resolve({ type: 'text', content: 'original' });
 await staleSearch;
-await assert.rejects(staleFile, /superseded/); await assert.rejects(staleSave, /project changed/);
+assert.equal(await staleFile, false, 'a read from a replaced connection is ignored'); await assert.rejects(staleSave, /project changed/);
 browserRuntime.update({ client: active });
 assert.equal(browserRuntime.value.initialized, false, 'a different server with the same path resets the browser');
 assert.deepEqual(Array.from(browserRuntime.value.results), []); assert.equal(selected.path, 'selection-last'); assert.equal(patches, 0);
