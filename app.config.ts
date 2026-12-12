@@ -21,7 +21,7 @@ const developmentAndroidPackage = env('EXPO_ANDROID_PACKAGE_DEV') ?? `${releaseA
 const androidPackage = isDevelopmentVariant ? developmentAndroidPackage : releaseAndroidPackage;
 const appVersion = env('EXPO_APP_VERSION') ?? '1.1.1';
 const parsedVersionCode = Number(env('EXPO_ANDROID_VERSION_CODE'));
-const appVersionCode = Number.isInteger(parsedVersionCode) && parsedVersionCode > 0 ? parsedVersionCode : 93;
+const appVersionCode = Number.isInteger(parsedVersionCode) && parsedVersionCode > 0 ? parsedVersionCode : 99;
 const buildPropertiesPlugin: [string, {
   android?: {
     enableMinifyInReleaseBuilds: boolean;
