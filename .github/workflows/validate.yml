@@ -3,6 +3,7 @@ name: Validate
 # Single source of truth for the pre-release gate. Called by pr-validate.yml,
 # build.yml, and ios-release.yml so the checks cannot drift apart.
 on:
+  workflow_dispatch:
   workflow_call:
     inputs:
       ref:
