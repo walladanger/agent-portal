@@ -83,9 +83,9 @@ export function ToolTile({ icon, label, hint, value, testID, accessibilityLabel,
       ]}>
       <View style={styles.tileTop}>
         <View style={[styles.iconChip, dense && styles.iconChipDense, panel && styles.iconChipPanel, { backgroundColor: active ? `${colors.tint}26` : colors.surface, borderColor: colors.border }]}>
-          <MaterialCommunityIcons name={icon} size={panel ? 30 : dense ? 20 : 24} color={active ? colors.text : colors.tint} />
+          <MaterialCommunityIcons name={icon} size={panel ? 42 : dense ? 20 : 24} color={active ? colors.text : colors.tint} />
         </View>
-        <MaterialCommunityIcons name="chevron-right" size={panel ? 22 : 18} color={colors.muted} />
+        <MaterialCommunityIcons name="chevron-right" size={panel ? 26 : 18} color={colors.muted} />
       </View>
       <View style={styles.tileBody}>
         <Text numberOfLines={dense || panel ? 2 : 1} style={[styles.label, dense && styles.labelDense, panel && styles.labelPanel, { color: colors.text }]}>{label}</Text>
@@ -133,21 +133,21 @@ const styles = StyleSheet.create({
   tile: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 22, overflow: 'hidden', padding: 14, justifyContent: 'space-between', gap: 12 },
   tileRoom: { minHeight: 126 },
   tileDense: { minHeight: 92, borderRadius: 18, padding: 12, gap: 8 },
-  tilePanel: { minHeight: 150, borderRadius: 24, padding: 18, gap: 16 },
+  tilePanel: { minHeight: 180, borderRadius: 28, padding: 22, gap: 18 },
   tileActive: { borderWidth: 1 },
   tileDisabled: { opacity: 0.45 },
   tilePressed: { opacity: 0.78 },
   tileTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 },
   iconChip: { width: 44, height: 44, borderRadius: 15, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
   iconChipDense: { width: 36, height: 36, borderRadius: 12 },
-  iconChipPanel: { width: 58, height: 58, borderRadius: 19 },
+  iconChipPanel: { width: 76, height: 76, borderRadius: 24 },
   tileBody: { gap: 3, minWidth: 0 },
   label: { fontSize: 17, fontWeight: '700' },
   labelDense: { fontSize: 15, fontWeight: '600' },
-  labelPanel: { fontSize: 19 },
+  labelPanel: { fontSize: 22 },
   value: { fontSize: 12, fontWeight: '600' },
   hint: { fontSize: 12.5, lineHeight: 17 },
   hintDense: { fontSize: 11, lineHeight: 14 },
-  hintPanel: { fontSize: 12.5, lineHeight: 17 },
+  hintPanel: { fontSize: 14, lineHeight: 20 },
   wide: { flexBasis: '100%', flexGrow: 0, minWidth: '100%' },
 });
