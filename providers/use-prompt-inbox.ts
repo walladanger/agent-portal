@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 
 import type { ScopedOpencodeClient } from '@/lib/opencode/client';
 import type { SessionMessageRecord } from '@/lib/opencode/format';
-import type { PendingPrompt, PromptDelivery, PromptInput } from '@/lib/opencode/prompt-inbox';
+import { promptInputFromPending, type PendingPrompt, type PromptDelivery, type PromptInput } from '@/lib/opencode/prompt-inbox';
 import type { TranscriptRefreshMode } from '@/providers/opencode-provider-types';
 import { getSessionInbox } from '@/providers/services/session-service';
 
@@ -15,6 +15,7 @@ export function usePromptInbox({ client, isCurrentClient, refreshMessages: readM
 }) {
   const [snapshot, setSnapshot] = useState<{ client: object; prompts: Record<string, PendingPrompt[]> }>({ client, prompts: {} });
   const revisions = useRef<Record<string, number>>({});
+  const reordering = useRef<Record<string, boolean>>({});
   const counter = useRef(0);
   const pendingPromptsBySession = snapshot.client === client ? snapshot.prompts : EMPTY_PROMPTS;
 
@@ -34,7 +35,7 @@ export function usePromptInbox({ client, isCurrentClient, refreshMessages: readM
     // in the following transcript snapshot. Failed inbox reads retain the stack.
     const pending = await getSessionInbox(client, sessionId).catch(() => undefined);
     const records = await readMessages(sessionId, silent, options);
-    if (pending && revisions.current[sessionId] === revision) {
+    if (pending && revisions.current[sessionId] === revision && !reordering.current[sessionId]) {
       const delivered = new Set(records.map((record) => record.info.id));
       update(sessionId, (previous) => [
         ...previous.filter((prompt) => prompt.state === 'sending'),
@@ -77,5 +78,84 @@ export function usePromptInbox({ client, isCurrentClient, refreshMessages: readM
     update(sessionId, (previous) => previous.filter((prompt) => prompt.id !== promptId));
   }, [client, isCurrentClient, update]);
 
-  return { pendingPromptsBySession, refreshMessages, submitPrompt, cancelPrompt };
+  // Native inboxes are FIFO without a reorder operation. Re-admitting a
+  // canceled prompt appends it to the tail, so move the waiting suffix from
+  // the first changed position through the end; untouched prefix prompts keep
+  // their server admission state.
+  const reorderPrompts = useCallback(async (sessionId: string, orderedIds: string[]) => {
+    if (!client.promptInbox) {
+      throw new Error('Prompt reordering is unavailable.');
+    }
+    if (reordering.current[sessionId]) return;
+    const inbox = client.promptInbox;
+    const current = pendingPromptsBySession[sessionId] ?? [];
+    const waiting = current.filter((prompt) => prompt.state === 'waiting');
+    if (!waiting.length || !orderedIds.length) return;
+    const wanted = new Set(orderedIds);
+    const waitingById = new Map(waiting.map((prompt) => [prompt.id, prompt]));
+    const orderedWaiting = [
+      ...orderedIds.map((id) => waitingById.get(id)).filter((prompt): prompt is PendingPrompt => Boolean(prompt)),
+      ...waiting.filter((prompt) => !wanted.has(prompt.id)),
+    ];
+    let start = 0;
+    while (start < waiting.length && waiting[start].id === orderedWaiting[start].id) start += 1;
+    if (start === waiting.length) return;
+    const affected = waiting.slice(start);
+    const replacement = orderedWaiting.slice(start);
+
+    let waitingIndex = 0;
+    const optimistic = current.map((prompt) => {
+      if (prompt.state !== 'waiting') return prompt;
+      const next = orderedWaiting[waitingIndex] ?? prompt;
+      waitingIndex += 1;
+      return next;
+    });
+    reordering.current[sessionId] = true;
+    revisions.current[sessionId] = (revisions.current[sessionId] ?? 0) + 1;
+    update(sessionId, () => optimistic);
+
+    const reconcile = async () => {
+      const pending = await getSessionInbox(client, sessionId).catch(() => undefined);
+      if (!pending || !isCurrentClient(client)) return;
+      revisions.current[sessionId] = (revisions.current[sessionId] ?? 0) + 1;
+      update(sessionId, (previous) => [
+        ...previous.filter((prompt) => prompt.state === 'sending'),
+        ...pending,
+      ].sort((a, b) => a.createdAt - b.createdAt));
+    };
+
+    const admitted: PendingPrompt[] = [];
+    try {
+      for (const prompt of affected) {
+        await inbox.cancel(sessionId, prompt.id);
+      }
+      for (const prompt of replacement) {
+        admitted.push(await inbox.submit(promptInputFromPending(prompt), prompt.delivery));
+      }
+    } catch (error) {
+      // Best effort: remove any replacement accepted before the failure and the
+      // remaining originals, then re-admit the original suffix in order.
+      for (const prompt of affected) {
+        await inbox.cancel(sessionId, prompt.id).catch(() => undefined);
+      }
+      for (const prompt of admitted) {
+        await inbox.cancel(sessionId, prompt.id).catch(() => undefined);
+      }
+      for (const prompt of affected) {
+        await inbox.submit(promptInputFromPending(prompt), prompt.delivery).catch(() => undefined);
+      }
+      reordering.current[sessionId] = false;
+      revisions.current[sessionId] = (revisions.current[sessionId] ?? 0) + 1;
+      update(sessionId, () => current);
+      await reconcile();
+      throw error;
+    }
+
+    const admittedByOriginal = new Map(replacement.map((prompt, index) => [prompt.id, admitted[index]]));
+    reordering.current[sessionId] = false;
+    revisions.current[sessionId] = (revisions.current[sessionId] ?? 0) + 1;
+    update(sessionId, (previous) => previous.map((prompt) => admittedByOriginal.get(prompt.id) ?? prompt));
+  }, [client, isCurrentClient, pendingPromptsBySession, update]);
+
+  return { pendingPromptsBySession, refreshMessages, submitPrompt, cancelPrompt, reorderPrompts };
 }

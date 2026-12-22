@@ -79,6 +79,9 @@ and limits, native temporary-file cleanup, V2 file mapping, file-only messages,
 delivery preferences, inbox events and provider admission/reconciliation races.
 The fake V2 server exposes deterministic inbox step/completion controls plus
 list/cancel/delivery changes; its self-test checks delivery IDs and file bytes.
+`pending-prompts.test.ts`, `pending-prompt-actions.test.ts` and
+`message-card.test.ts` cover reorder gestures, delivery indicators, the pending
+and message overflow menus, session-guarded edit restoration and turn-off-queueing.
 Web flows cover square previews, document downloads, sent-file placement and
 reload, Steer/Append selection, multiple waiting messages, inbox recovery,
 polling delivery and rejected-send draft retention. Browser review also checks
@@ -457,7 +460,7 @@ The Playwright flow specs (`tests/e2e/*.spec.mjs`) encode these supported-contra
 - send a prompt
 - wait for finished assistant text
 - verify the resulting chat appears in the Projects tab
-- verify a deterministic assistant response renders a horizontally scrollable aligned GFM table, an ordered list, a tappable link, and subtly shaded monospace inline code
+- verify a deterministic assistant response renders a horizontally scrollable aligned GFM table, an ordered list, a tappable link, and unboxed inline code in a soft accent-tinted shade with a monospace face
 
 ### Permission Blocking Flow
 

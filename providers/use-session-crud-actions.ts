@@ -4,6 +4,7 @@ import { useCallback } from 'react';
 import type { Session } from '@/lib/opencode/types';
 import { getSelectedModelParts, getSelectedModelVariant } from '@/providers/opencode-model-selection';
 import {
+  activateSkill as svcActivateSkill,
   archiveSession as svcArchiveSession,
   deleteSession as svcDeleteSession,
   executeCommand as svcExecuteCommand,
@@ -216,6 +217,11 @@ export function useSessionCrudActions({
     await Promise.all([refreshMessages(sessionId, true), refreshSessions(true)]).catch(() => undefined);
   }, [availableModels, chatPreferences.mode, chatPreferences.modelId, chatPreferences.modelVariantSelections, client, refreshMessages, refreshSessions, sessions]);
 
+  const activateSkill = useCallback(async (sessionId: string, skillId: string) => {
+    await svcActivateSkill(client, sessionId, skillId);
+    await Promise.all([refreshMessages(sessionId, true), refreshSessions(true)]).catch(() => undefined);
+  }, [client, refreshMessages, refreshSessions]);
+
   const summarizeSessionTitle = useCallback(
     async (sessionId: string, knownSessions?: Session[]) => {
       const existingSession = (knownSessions || sessions).find((session) => session.id === sessionId);
@@ -249,6 +255,7 @@ export function useSessionCrudActions({
     revertSession,
     unrevertSession,
     executeCommand,
+    activateSkill,
     summarizeSessionTitle,
   };
 }

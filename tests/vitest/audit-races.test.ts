@@ -101,11 +101,13 @@ describe('prompt submission ownership', () => {
     const refresh = vi.fn(async () => []);
     const preferences = await loadTs('providers/opencode-preferences.ts');
     const models = await loadTs('providers/opencode-model-selection.ts', { '@/providers/opencode-preferences': preferences });
+    const failover = await loadTs('providers/model-failover.ts');
     const scopes = await loadTs('lib/connection-scope.ts', { 'base-64': { encode: (value: string) => Buffer.from(value, 'binary').toString('base64') } });
     const { usePromptLifecycle } = await loadTs('providers/use-prompt-lifecycle.ts', {
       react: runtime.react, '@/providers/services/session-service': { interruptSession: async () => {}, readSessionSettlement: async () => ({ state: 'finished' }) },
       '@/lib/notification-pending': { pendingNotificationKey: (scope: string, id: string) => `${scope}:${id}` },
       '@/lib/notifications': notifications, '@/providers/opencode-preferences': preferences, '@/providers/opencode-model-selection': models,
+      '@/providers/model-failover': failover,
       '@/lib/connection-scope': scopes,
     });
     const client = {}, currentClient = { current: client }, submission = { current: { active: false } };
@@ -116,6 +118,7 @@ describe('prompt submission ownership', () => {
       setSelectedDiffMessageBySession: vi.fn(), fetchSessions: refresh, refreshSessions: refresh, refreshMessages: refresh,
       refreshSessionDiff: refresh, refreshSessionTodos: refresh, scheduleSessionRefresh: vi.fn(), summarizeSessionTitle: vi.fn(),
       submitPrompt: vi.fn().mockReturnValueOnce(a.promise).mockReturnValueOnce(b.promise),
+      updateChatPreferences: vi.fn(),
     };
     runtime.mount(usePromptLifecycle, input);
     return { runtime, a, b, notifications, submission, input, currentClient, scopes };

@@ -26,12 +26,16 @@ export function parseChatPreferences(raw: string): Partial<ChatPreferences> {
   for (const key of ['mode', 'providerId', 'modelId', 'language', 'speechLocale', 'speechVoiceId']) {
     if (typeof value[key] === 'string') preferences[key] = value[key];
   }
-  for (const key of ['flatTranscript', 'slimInterface', 'autoApprove', 'autoPlayAssistantReplies', 'preferOnDeviceRecognition', 'resumeListeningAfterReply', 'workingSoundEnabled', 'includeNextActions', 'hideSubagentChats', 'showWidgetPreviews']) {
+  for (const key of ['flatTranscript', 'slimInterface', 'autoApprove', 'autoPlayAssistantReplies', 'preferOnDeviceRecognition', 'resumeListeningAfterReply', 'workingSoundEnabled', 'includeNextActions', 'hideSubagentChats', 'showWidgetPreviews', 'askBeforeModelSwitch']) {
     if (typeof value[key] === 'boolean') preferences[key] = value[key];
   }
   for (const key of ['enabledModelIds', 'recentModelIds']) {
     const entries = value[key];
     if (Array.isArray(entries) && entries.every((entry) => typeof entry === 'string')) preferences[key] = [...entries];
+  }
+  // Backup models are ordered and capped at three (first, second, third choice).
+  if (Array.isArray(value.backupModelIds) && value.backupModelIds.every((entry) => typeof entry === 'string')) {
+    preferences.backupModelIds = [...value.backupModelIds].slice(0, 3);
   }
   const selections = value.providerModelSelections;
   if (selections && typeof selections === 'object' && !Array.isArray(selections) && Object.values(selections).every((entry) => typeof entry === 'string')) {

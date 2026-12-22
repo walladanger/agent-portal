@@ -94,6 +94,7 @@ export type ProviderValuesInput = ActionInputs & {
   currentSessionId?: string;
   pendingPromptsBySession: Record<string, PendingPrompt[]>;
   cancelPrompt: (sessionId: string, promptId: string) => Promise<void>;
+  reorderPrompts: (sessionId: string, orderedIds: string[]) => Promise<void>;
   messagesBySession: Record<string, SessionMessageRecord[]>;
   diffScopeBySession: Record<string, DiffScope>;
   diffsBySession: Record<string, FileDiff[]>;

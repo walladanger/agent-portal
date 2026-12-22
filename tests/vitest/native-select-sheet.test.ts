@@ -19,7 +19,7 @@ async function mountSelect(insets = { top: 47, bottom: 34 }) {
     'react/jsx-runtime': { jsx: el, jsxs: el, Fragment: 'Fragment' },
     '@expo/vector-icons': { MaterialCommunityIcons: 'Icon' },
     'react-i18next': { useTranslation: () => ({ t: (key: string) => key }) },
-    'react-native': { ActionSheetIOS: {}, Modal: 'Modal', Platform: { OS: 'android' }, Pressable: 'Pressable', ScrollView: 'ScrollView', StyleSheet: { create: (s: unknown) => s, absoluteFill: {} }, Text: 'Text', View: 'View' },
+    'react-native': { ActionSheetIOS: {}, Modal: 'Modal', Platform: { OS: 'android' }, Pressable: 'Pressable', ScrollView: 'ScrollView', StyleSheet: { create: (s: unknown) => s, absoluteFill: {} }, Text: 'Text', useWindowDimensions: () => ({ fontScale: 1, height: 844 }), View: 'View' },
     'react-native-gesture-handler': { GestureDetector: 'GestureDetector', GestureHandlerRootView: 'Root' },
     'react-native-reanimated': { __esModule: true, default: { View: 'AnimatedView' } },
     'react-native-safe-area-context': { useSafeAreaInsets: () => insets },

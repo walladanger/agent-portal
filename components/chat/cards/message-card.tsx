@@ -3,7 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { memo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
-import { Chip, IconButton, Surface, Text } from 'react-native-paper';
+import { Chip, Divider, IconButton, Menu, Surface, Text } from 'react-native-paper';
 
 import { AttachmentStrip } from '@/components/chat/attachment-strip';
 import { MarkdownText } from '@/components/chat/chat-markdown';
@@ -21,11 +21,13 @@ type TranscriptMessageProps = {
   flat?: boolean;
   fontSize: number;
   onCopy: () => void;
+  onEdit?: () => void;
   onJumpToMessage?: (messageId: string, edge: 'top' | 'bottom') => void;
   onReviewChanges?: (messageId: string) => void;
   onFork?: () => void;
   onRevert?: () => void;
   onToggleSpeak: () => void;
+  onTurnOffQueueing?: () => void;
   slim?: boolean;
   speaking?: boolean;
 };
@@ -37,11 +39,13 @@ function TranscriptMessageImpl({
   flat = false,
   fontSize,
   onCopy,
+  onEdit,
   onJumpToMessage,
   onReviewChanges,
   onFork,
   onRevert,
   onToggleSpeak,
+  onTurnOffQueueing,
   slim = false,
   speaking = false,
 }: TranscriptMessageProps) {
@@ -49,6 +53,7 @@ function TranscriptMessageImpl({
   const colorScheme = useColorScheme() ?? 'light';
   const palette = Colors[colorScheme];
   const [tall, setTall] = useState(false);
+  const [menuVisible, setMenuVisible] = useState(false);
   const isUser = entry.role === 'user';
   const attachments = entry.details.filter((detail) => detail.kind === 'file').map((detail) => ({ uri: detail.uri || '', mime: detail.mime, filename: detail.filename || detail.label }));
   const summaryDetails = entry.details.filter((detail) => detail.kind === 'patch' || detail.kind === 'file' || detail.kind === 'retry');
@@ -172,6 +177,60 @@ function TranscriptMessageImpl({
               <Text numberOfLines={1} variant="labelSmall" style={{ color: metaColor, opacity: isUser && !flat ? 0.82 : 1, flexShrink: 1 }}>
                 {formatTimestamp(entry.createdAt)}
               </Text>
+              <Menu
+                visible={menuVisible}
+                onDismiss={() => setMenuVisible(false)}
+                anchorPosition="bottom"
+                contentStyle={[styles.messageMenu, { backgroundColor: palette.sheet, borderColor: palette.border }]}
+                anchor={(
+                  <IconButton
+                    testID={`transcript-message-menu-${entry.id}`}
+                    accessibilityLabel={t('chat:pendingPrompts.actions')}
+                    icon="dots-horizontal"
+                    size={slim ? 14 : 16}
+                    style={styles.messageActionButton}
+                    iconColor={flat ? palette.muted : metaColor}
+                    onPress={() => setMenuVisible(true)}
+                  />
+                )}>
+                {isUser && onEdit ? (
+                  <Menu.Item
+                    testID={`transcript-message-edit-${entry.id}`}
+                    leadingIcon={(props) => <MaterialCommunityIcons name="pencil-outline" size={props.size} color={palette.muted} />}
+                    title={t('chat:pendingPrompts.edit')}
+                    titleStyle={{ color: palette.text }}
+                    onPress={() => {
+                      setMenuVisible(false);
+                      onEdit();
+                    }}
+                  />
+                ) : null}
+                <Menu.Item
+                  testID={`transcript-message-copy-${entry.id}`}
+                  leadingIcon={(props) => <MaterialCommunityIcons name="content-copy" size={props.size} color={palette.muted} />}
+                  title={t('chat:pendingPrompts.copy')}
+                  titleStyle={{ color: palette.text }}
+                  onPress={() => {
+                    setMenuVisible(false);
+                    onCopy();
+                  }}
+                />
+                {onTurnOffQueueing ? (
+                  <>
+                    <Divider style={{ backgroundColor: palette.border }} />
+                    <Menu.Item
+                      testID={`transcript-message-turn-off-queueing-${entry.id}`}
+                      leadingIcon={(props) => <MaterialCommunityIcons name="playlist-remove" size={props.size} color={palette.muted} />}
+                      title={t('chat:pendingPrompts.turnOffQueueing')}
+                      titleStyle={{ color: palette.text }}
+                      onPress={() => {
+                        setMenuVisible(false);
+                        onTurnOffQueueing();
+                      }}
+                    />
+                  </>
+                ) : null}
+              </Menu>
             </View>
           </View>
         </Surface>
@@ -192,7 +251,9 @@ function areTranscriptMessagePropsEqual(prev: TranscriptMessageProps, next: Tran
     prev.speaking === next.speaking &&
     prev.canSpeak === next.canSpeak &&
     prev.onReviewChanges === next.onReviewChanges &&
-    prev.onJumpToMessage === next.onJumpToMessage
+    prev.onJumpToMessage === next.onJumpToMessage &&
+    prev.onEdit === next.onEdit &&
+    prev.onTurnOffQueueing === next.onTurnOffQueueing
   );
 }
 
@@ -230,6 +291,7 @@ const styles = StyleSheet.create({
   messageMeta: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12, rowGap: 4 },
   messageMetaRight: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', alignItems: 'center', gap: 6, rowGap: 4, flexShrink: 1, minWidth: 0, marginLeft: 'auto' },
   messageActionButton: { margin: 0 },
+  messageMenu: { borderRadius: 12, borderWidth: 1 },
   jumpButton: { width: 26, height: 26, borderRadius: 13, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
   copiedPill: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 4 },
   summaryRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

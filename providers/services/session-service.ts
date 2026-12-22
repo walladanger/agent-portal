@@ -266,6 +266,10 @@ export async function listSkills(client: ScopedOpencodeClient): Promise<SkillInf
     path: skill.path,
   }));
 }
+export async function activateSkill(client: ScopedOpencodeClient, sessionId: string, skillId: string) {
+  if (client.compatibility) return;
+  await client.api!.session.skill({ sessionID: sessionId, id: skillId });
+}
 export async function listPlugins(client: ScopedOpencodeClient): Promise<PluginInfo[]> {
   if (client.compatibility) return [];
   const result = await client.api!.plugin.list({ location: { directory: client.__opencode.directory } });

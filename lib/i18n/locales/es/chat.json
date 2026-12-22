@@ -29,6 +29,7 @@
     "couldNotRevert": "No se pudo revertir la sesión.",
     "couldNotRestore": "No se pudo restaurar la sesión.",
     "couldNotCancelPending": "No se pudo descartar ese mensaje pendiente.",
+    "couldNotReorderPending": "No se pudieron reordenar los mensajes pendientes.",
     "couldNotUpdateAutoApprove": "No se pudo actualizar la aprobación automática.",
     "sendError": {
       "title": "Error de envío de OpenCode",
@@ -233,6 +234,24 @@
     "noMatchingModels": "No hay modelos coincidentes",
     "emptyHint": "Prueba con un nombre de modelo o proveedor."
   },
+  "backupModels": {
+    "title": "Modelos de respaldo",
+    "description": "Hasta tres respaldos. Si el modelo principal no est? disponible, asume el primer respaldo disponible en este orden.",
+    "ask": "Preguntar antes de cambiar",
+    "order": "Orden",
+    "add": "A?adir modelo de respaldo",
+    "addTitle": "Elegir un modelo de respaldo",
+    "empty": "A?n no hay modelos de respaldo",
+    "entry": "Modelos de respaldo",
+    "entryValue_one": "{{count}} respaldo",
+    "entryValue_many": "{{count}} respaldos",
+    "entryValue_other": "{{count}} respaldos",
+    "unavailable": "No disponible",
+    "moveUp": "Mover {{name}} hacia arriba",
+    "moveDown": "Mover {{name}} hacia abajo",
+    "remove": "Eliminar {{name}}",
+    "hint": "Cuando un error del proveedor o un l?mite de uso detiene el modelo principal, asume el primer respaldo disponible. El cambio se mantiene hasta que elijas otro modelo."
+  },
   "starter": {
     "title": "Iniciar una nueva tarea",
     "description": "Sé específico con la instrucción y OpenCode inspeccionará el proyecto, mostrará el progreso y transmitirá los cambios en los archivos.",
@@ -287,6 +306,19 @@
     "filesChangedCompact_many": "{{files}} archivos cambiados, +{{additions}} / -{{deletions}}",
     "filesChangedCompact_other": "{{files}} archivos cambiados, +{{additions}} / -{{deletions}}"
   },
+  "pills": {
+    "diff": "Diff",
+    "prs": "PRs",
+    "artifacts": "Artefactos",
+    "prsTitle": "Pull requests",
+    "artifactsTitle": "Artefactos",
+    "openPrs": "Pull requests vinculadas a esta sesión: {{total}}",
+    "openArtifacts": "Artefactos de la sesión: {{total}}",
+    "noPrs": "No hay pull requests vinculadas en esta sesión.",
+    "noArtifacts": "No hay artefactos en esta sesión.",
+    "openPullRequest": "Abrir {{label}} en GitHub",
+    "openArtifact": "Abrir {{name}}"
+  },
   "session": {
     "chooseProject": "Elegir un proyecto",
     "selectProject": "Selecciona un proyecto en la pestaña Proyectos para abrir su contexto de chat.",
@@ -311,7 +343,12 @@
   "pendingPrompts": {
     "sending": "Enviando…",
     "waiting": "Esperando a que se use…",
-    "cancel": "Descartar mensaje pendiente"
+    "cancel": "Descartar mensaje pendiente",
+    "dragToReorder": "Arrastra para reordenar",
+    "edit": "Editar mensaje",
+    "copy": "Copiar mensaje",
+    "turnOffQueueing": "Desactivar la cola",
+    "actions": "Acciones del mensaje"
   },
   "revertNotice": {
     "title": "Revertido desde este mensaje",

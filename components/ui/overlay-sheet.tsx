@@ -50,6 +50,9 @@ export function OverlaySheet({ visible, title, onClose, children, headerAction, 
     visible,
     enabled: dismissible,
     onDismiss: onClose,
+    // Menus that rest partway up the screen can be swiped up to the top edge.
+    // Full-height sheets already span the screen and keep the single dismiss swipe.
+    expandedHeight: fitContent || compact ? Math.max(0, height - insets.top - 8) : undefined,
   });
 
   if (!visible) {

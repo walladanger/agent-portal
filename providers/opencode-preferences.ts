@@ -35,6 +35,12 @@ export type ChatPreferences = {
   language?: string;
   providerId?: string;
   modelId?: string;
+  // Ordered backup models (composite provider/model ids). When the primary is
+  // unavailable or a provider error stops it before the prompt is accepted, the
+  // first available backup takes over.
+  backupModelIds: string[];
+  // When true, the app surfaces the failure instead of switching automatically.
+  askBeforeModelSwitch: boolean;
   enabledModelIds: string[];
   providerModelSelections: Record<string, string>;
   modelVariantSelections: Record<string, string | null>;
@@ -66,6 +72,8 @@ export const defaultChatPreferences: ChatPreferences = {
   flatTranscript: false,
   transcriptVerbosity: 'basic',
   slimInterface: false,
+  backupModelIds: [],
+  askBeforeModelSwitch: false,
   enabledModelIds: [],
   providerModelSelections: {},
   modelVariantSelections: {},

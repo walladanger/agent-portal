@@ -52,6 +52,7 @@ type TranscriptListProps = {
   isLoadingOlderMessages: boolean;
   isRefreshingMessages: boolean;
   onCopyMessage: (entry: TranscriptEntry) => void;
+  onEditMessage?: (entry: TranscriptEntry) => void;
   onForkMessage: (messageId: string) => void;
   onLoadOlderMessages: () => void;
   onReviewChanges: (messageId: string) => void;
@@ -60,6 +61,7 @@ type TranscriptListProps = {
   /** Replaces the default starter card for an empty chat (files, connect and project states). */
   startPanel?: ReactElement;
   onToggleSpeak: (entry: TranscriptEntry) => void;
+  onTurnOffQueueing?: () => void;
   palette: Palette;
   pendingInteractions: number;
   retryAttempt?: number;
@@ -83,6 +85,7 @@ export function TranscriptList({
   isLoadingOlderMessages,
   isRefreshingMessages,
   onCopyMessage,
+  onEditMessage,
   onForkMessage,
   onLoadOlderMessages,
   onReviewChanges,
@@ -90,6 +93,7 @@ export function TranscriptList({
   onSelectStarterPrompt,
   startPanel,
   onToggleSpeak,
+  onTurnOffQueueing,
   palette,
   pendingInteractions,
   retryAttempt,
@@ -190,7 +194,10 @@ export function TranscriptList({
     void transcriptRef.current?.scrollToIndex({ index, viewPosition: edge === 'top' ? 0 : 1, animated: true });
   }, []);
 
-  const extraData = useMemo(() => ({ copiedMessageId, speakingMessageId, onReviewChanges }), [copiedMessageId, speakingMessageId, onReviewChanges]);
+  const extraData = useMemo(
+    () => ({ copiedMessageId, speakingMessageId, onReviewChanges, onEditMessage, onTurnOffQueueing }),
+    [copiedMessageId, speakingMessageId, onReviewChanges, onEditMessage, onTurnOffQueueing],
+  );
 
   return (
     <FlashList
@@ -242,10 +249,12 @@ export function TranscriptList({
               slim={slim}
               onReviewChanges={onReviewChanges}
               onCopy={() => onCopyMessage(entry)}
+              onEdit={entry.role === 'user' && onEditMessage ? () => onEditMessage(entry) : undefined}
               onJumpToMessage={jumpToMessage}
               onFork={entry.role === 'user' ? () => onForkMessage(entry.id) : undefined}
               onRevert={entry.role === 'user' ? () => onRevertMessage(entry.id) : undefined}
               onToggleSpeak={() => onToggleSpeak(entry)}
+              onTurnOffQueueing={onTurnOffQueueing}
               speaking={speakingMessageId === entry.id}
             />
           </View>

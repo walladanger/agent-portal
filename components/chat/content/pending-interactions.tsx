@@ -17,12 +17,12 @@ type PendingInteractionsProps = {
   currentPendingPermissions: PendingPermission[];
   currentPendingQuestions: PendingQuestion[];
   currentTodos: Todo[];
-  diffCount: number;
   onCloseProgress: () => void;
   onRejectQuestion: (requestId: string) => Promise<void>;
   onReplyToPermission: (requestId: string, reply: 'once' | 'always' | 'reject') => Promise<void>;
   onReplyToQuestion: (requestId: string, answers: PendingQuestionAnswer[]) => Promise<void>;
   palette: Palette;
+  pillsVisible: boolean;
   progressAction?: ReactNode;
   progressVisible: boolean;
 };
@@ -32,12 +32,12 @@ export function PendingInteractions({
   currentPendingPermissions,
   currentPendingQuestions,
   currentTodos,
-  diffCount,
   onCloseProgress,
   onRejectQuestion,
   onReplyToPermission,
   onReplyToQuestion,
   palette,
+  pillsVisible,
   progressAction,
   progressVisible,
 }: PendingInteractionsProps) {
@@ -75,7 +75,7 @@ export function PendingInteractions({
           </Card.Content>
         </Card>
       ) : null}
-      {diffCount === 0 ? progressAction : null}
+      {pillsVisible ? null : progressAction}
       <OverlaySheet visible={!changesVisible && !currentQuestion && currentPendingPermissions.length === 0 && progressVisible} testID="progress-overlay" title={t('chat:content.progress')} fitContent onClose={onCloseProgress}>
         {currentTodos.map((todo, index) => <View key={`${todo.content}-${index}`} style={styles.todoItemRow}>
           <IconButton icon={todo.status === 'completed' ? 'check-circle' : todo.status === 'in_progress' ? 'progress-clock' : 'circle-outline'} size={20} disabled style={styles.todoStatusIcon} />

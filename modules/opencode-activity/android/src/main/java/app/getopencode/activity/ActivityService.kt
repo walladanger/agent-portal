@@ -7,6 +7,7 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
@@ -125,6 +126,8 @@ class ActivityService : HeadlessJsTaskService() {
         .setAutoCancel(!content.active)
         .setRequestPromotedOngoing(content.active)
         .setShortCriticalText(if (content.active) content.chip else null)
+      // Match the notification tint to the user's selected theme accent.
+      runCatching { Color.parseColor(content.color) }.getOrNull()?.let { builder.setColor(it) }
       if (content.active) builder.addAction(0, content.stopLabel, deleteIntent)
       return builder.build()
     }

@@ -296,7 +296,11 @@ export type SessionLibraryContextValue = {
 
 export type ChatContextValue = {
   pendingPrompts: PendingPrompt[];
-  cancelPrompt: (sessionId: string, promptId: string) => Promise<void>;
+  // Grouped so cancel and drag-reorder share one context member.
+  pendingPromptActions: {
+    cancel: (sessionId: string, promptId: string) => Promise<void>;
+    reorder: (sessionId: string, orderedIds: string[]) => Promise<void>;
+  };
   currentMessages: SessionMessageRecord[];
   currentTranscript: TranscriptEntry[];
   currentUsage: SessionUsage;
@@ -328,6 +332,7 @@ export type ChatContextValue = {
   skills: SkillInfo[];
   plugins: PluginInfo[];
   executeCommand: (sessionId: string, command: string, args: string) => Promise<void>;
+  activateSkill: (sessionId: string, skillId: string) => Promise<void>;
   sendPrompt: (sessionId: string, prompt: string, attachments?: { uri: string; mime?: string; filename?: string }[]) => Promise<boolean>;
   abortSession: (sessionId: string) => Promise<void>;
   setAutoApprove: (enabled: boolean) => Promise<void>;

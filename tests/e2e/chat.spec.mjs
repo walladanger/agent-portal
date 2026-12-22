@@ -237,7 +237,8 @@ test('chat renders GFM tables, ordered lists, and tappable links', async ({ page
   await expect(link).toHaveCSS('text-decoration-line', 'underline');
   const inlineCode = page.locator('code').filter({ hasText: '<text>' });
   await expect(inlineCode).toHaveCount(1);
-  await expect(inlineCode).toHaveCSS('background-color', 'rgba(255, 122, 69, 0.32)');
+  await expect(inlineCode).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(inlineCode).toHaveCSS('color', 'rgb(244, 188, 166)');
 });
 
 test('changes chip preserves the composer and hides for an empty scope', async ({ page, request }) => {
