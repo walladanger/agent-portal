@@ -140,13 +140,153 @@ describe('feed attachments', () => {
 describe('provider-owned prompt inbox', () => {
   async function mount(client: any, readMessages = vi.fn(async () => [] as any[])) {
     const runtime = hookRuntime();
+    const promptInbox = await loadTs('lib/opencode/prompt-inbox.ts', {});
     const { usePromptInbox } = await loadTs('providers/use-prompt-inbox.ts', {
       react: runtime.react,
+      '@/lib/opencode/prompt-inbox': promptInbox,
       '@/providers/services/session-service': { getSessionInbox: (candidate: any, id: string) => candidate.promptInbox.list(id) },
     });
     runtime.mount(usePromptInbox, { client, isCurrentClient: (candidate: any) => candidate === client, refreshMessages: readMessages });
     return runtime;
   }
+
+  const waitingPrompt = (id: string, overrides: Record<string, unknown> = {}) => ({
+    id,
+    sessionId: 's',
+    text: `text ${id}`,
+    createdAt: Number(id.replace(/\D/g, '')) || 1,
+    attachments: [{ uri: `file:///${id}.txt`, mime: 'text/plain', filename: `${id}.txt` }],
+    delivery: 'steer' as const,
+    state: 'waiting' as const,
+    ...overrides,
+  });
+
+  function createInboxServer(initial: ReturnType<typeof waitingPrompt>[]) {
+    let queue = initial.map((item) => ({ ...item }));
+    let sequence = 0;
+    const canceled: string[] = [];
+    const submitted: { input: any; delivery: 'steer' | 'queue' }[] = [];
+    const client = {
+      promptInbox: {
+        list: vi.fn(async () => queue.map((item) => ({ ...item }))),
+        cancel: vi.fn(async (_sessionId: string, inboxID: string) => {
+          if (!queue.some((item) => item.id === inboxID)) throw new Error('unknown prompt');
+          canceled.push(inboxID);
+          queue = queue.filter((item) => item.id !== inboxID);
+        }),
+        submit: vi.fn(async (input: any, delivery: 'steer' | 'queue') => {
+          const text = (input.parts ?? []).filter((part: any) => part.type === 'text').map((part: any) => part.text).join('\n\n');
+          const attachments = (input.parts ?? []).filter((part: any) => part.type === 'file')
+            .map((part: any) => ({ uri: part.url, mime: part.mime, filename: part.filename }));
+          submitted.push({ input, delivery });
+          const created = { id: `new-${++sequence}`, sessionId: input.sessionID, createdAt: 100 + sequence, text, attachments, delivery, state: 'waiting' as const };
+          queue.push(created);
+          return created;
+        }),
+      },
+    };
+    return { client, canceled, submitted, queue: () => queue };
+  }
+
+  it('reorders the waiting suffix with cancel/resubmit, preserves inputs, and ignores stale refreshes', async () => {
+    const first = waitingPrompt('m1');
+    const second = waitingPrompt('m2', { delivery: 'queue' });
+    const third = waitingPrompt('m3');
+    const server = createInboxServer([first, second, third]);
+    const readMessages = vi.fn(async () => [] as any[]);
+    const runtime = await mount(server.client, readMessages);
+    await runtime.value.refreshMessages('s'); runtime.flush();
+    expect(runtime.value.pendingPromptsBySession.s.map((item: any) => item.id)).toEqual(['m1', 'm2', 'm3']);
+
+    const gate = deferred();
+    const originalSubmit = server.client.promptInbox.submit.getMockImplementation()!;
+    server.client.promptInbox.submit.mockImplementationOnce(async (input: any, delivery: any) => {
+      await gate.promise;
+      return originalSubmit(input, delivery);
+    });
+    const reorder = runtime.value.reorderPrompts('s', ['m1', 'm3', 'm2']);
+    runtime.flush();
+    expect(runtime.value.pendingPromptsBySession.s.map((item: any) => item.id)).toEqual(['m1', 'm3', 'm2']);
+    while (server.canceled.length < 2) await Promise.resolve();
+    await Promise.resolve();
+    expect(server.canceled).toEqual(['m2', 'm3']);
+
+    const stale = runtime.value.refreshMessages('s');
+    await stale; runtime.flush();
+    expect(runtime.value.pendingPromptsBySession.s.map((item: any) => item.id)).toEqual(['m1', 'm3', 'm2']);
+
+    gate.resolve();
+    await reorder; runtime.flush();
+    const result = runtime.value.pendingPromptsBySession.s;
+    expect(result.map((item: any) => item.id)).toEqual(['m1', 'new-1', 'new-2']);
+    expect(result.map((item: any) => item.text)).toEqual(['text m1', 'text m3', 'text m2']);
+    expect(result.map((item: any) => item.delivery)).toEqual(['steer', 'steer', 'queue']);
+    expect(result[1].attachments).toEqual(third.attachments);
+    expect(server.submitted.map((entry) => entry.delivery)).toEqual(['steer', 'queue']);
+    expect(server.submitted[0].input.parts.filter((part: any) => part.type === 'text')).toEqual([{ type: 'text', text: 'text m3' }]);
+    expect(server.submitted[0].input.parts.filter((part: any) => part.type === 'file')).toEqual([
+      { type: 'file', url: third.attachments[0].uri, mime: 'text/plain', filename: 'm3.txt' },
+    ]);
+  });
+
+  it('leaves sending prompts in place while reordering waiting prompts', async () => {
+    const server = createInboxServer([waitingPrompt('m1'), waitingPrompt('m2')]);
+    const runtime = await mount(server.client);
+    await runtime.value.refreshMessages('s'); runtime.flush();
+    const gate = deferred();
+    const originalSubmit = server.client.promptInbox.submit.getMockImplementation()!;
+    server.client.promptInbox.submit.mockImplementationOnce(async (input: any, delivery: any) => {
+      await gate.promise;
+      return originalSubmit(input, delivery);
+    });
+    const sending = runtime.value.submitPrompt({ sessionID: 's', parts: [{ type: 'text', text: 'fresh' }] }, 'queue');
+    runtime.flush();
+    expect(runtime.value.pendingPromptsBySession.s.map((item: any) => item.state)).toEqual(['waiting', 'waiting', 'sending']);
+
+    const reorder = runtime.value.reorderPrompts('s', ['m2', 'm1']);
+    await reorder; runtime.flush();
+    expect(runtime.value.pendingPromptsBySession.s.map((item: any) => item.id)).toEqual(['new-1', 'new-2', 'sending-1']);
+    expect(runtime.value.pendingPromptsBySession.s[2]).toMatchObject({ state: 'sending', text: 'fresh' });
+    expect(server.canceled).toEqual(['m1', 'm2']);
+
+    gate.resolve(); await sending; runtime.flush();
+    expect(runtime.value.pendingPromptsBySession.s.map((item: any) => item.text)).toEqual(['text m2', 'text m1', 'fresh']);
+  });
+
+  it('rolls back through cancel and re-admission when resubmission fails', async () => {
+    const server = createInboxServer([waitingPrompt('m1'), waitingPrompt('m2', { delivery: 'queue' }), waitingPrompt('m3')]);
+    const readMessages = vi.fn(async () => [] as any[]);
+    const runtime = await mount(server.client, readMessages);
+    await runtime.value.refreshMessages('s'); runtime.flush();
+    const originalSubmit = server.client.promptInbox.submit.getMockImplementation()!;
+    let submits = 0;
+    server.client.promptInbox.submit.mockImplementation(async (input: any, delivery: any) => {
+      submits += 1;
+      if (submits === 2) throw new Error('submit failed');
+      return originalSubmit(input, delivery);
+    });
+    await expect(runtime.value.reorderPrompts('s', ['m3', 'm2', 'm1'])).rejects.toThrow('submit failed');
+    runtime.flush();
+    expect(server.canceled).toEqual(['m1', 'm2', 'm3', 'new-1']);
+    const result = runtime.value.pendingPromptsBySession.s;
+    expect(result.map((item: any) => item.text)).toEqual(['text m1', 'text m2', 'text m3']);
+    expect(result.map((item: any) => item.delivery)).toEqual(['steer', 'queue', 'steer']);
+    expect(result.map((item: any) => item.id)).toEqual(['new-2', 'new-3', 'new-4']);
+    expect(server.submitted.map((entry) => entry.input.parts[0].text)).toEqual(['text m3', 'text m1', 'text m2', 'text m3']);
+  });
+
+  it('skips no-op reorders and rejects when reordering is unavailable', async () => {
+    const server = createInboxServer([waitingPrompt('m1'), waitingPrompt('m2')]);
+    const runtime = await mount(server.client);
+    await runtime.value.refreshMessages('s'); runtime.flush();
+    await runtime.value.reorderPrompts('s', ['m1', 'm2']);
+    await runtime.value.reorderPrompts('s', ['m1']);
+    await runtime.value.reorderPrompts('s', ['unknown']);
+    expect(server.canceled).toEqual([]);
+    expect(server.submitted).toEqual([]);
+    const unavailable = await mount({});
+    await expect(unavailable.value.reorderPrompts('s', ['m1', 'm2'])).rejects.toThrow('Prompt reordering is unavailable.');
+  });
 
   it('pins submissions, keeps confirmed inbox state on failure, and removes delivered duplicates', async () => {
     const admission = deferred();

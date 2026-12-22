@@ -1,16 +1,20 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
+import { BlurTargetView } from 'expo-blur';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useTranslation } from 'react-i18next';
-import { Alert, Keyboard, KeyboardAvoidingView, Linking, Platform, Pressable, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Linking, Platform, View } from 'react-native';
 import { Button, Card, FAB, Snackbar, Text } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useConnection, useProjects, useUpdates } from '@/providers/opencode-contexts';
-import { BlurRamp } from '@/components/ui/blur-ramp';
+import { useOptionalBackground } from '@/providers/background-context';
+import { BlurRamp, blurRampHeight, canRenderEdgeBlur } from '@/components/ui/blur-ramp';
 import { ChatComposer } from '@/components/chat/chat-composer';
 import { PendingPrompts } from '@/components/chat/pending-prompts';
 import { RevertNotice } from '@/components/chat/revert-notice';
+import { SessionPills } from '@/components/chat/session-pills';
 import { ChatHeader } from '@/components/chat/chat-header';
 import { ChatLibrary } from '@/components/chat/chat-library';
 import { ProjectFilesSheet } from '@/components/chat/project-files-sheet';
@@ -23,6 +27,7 @@ import { ChangesOverlay } from '@/components/chat/content/changes-overlay';
 import { PendingInteractions } from '@/components/chat/content/pending-interactions';
 import { TranscriptList } from '@/components/chat/content/transcript-list';
 import { useChatViewController } from '@/components/chat/use-chat-view-controller';
+import { usePendingPromptActions } from '@/components/chat/use-pending-prompt-actions';
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useWorkspaces } from '@/providers/workspace-context';
@@ -36,6 +41,14 @@ export function ChatView() {
   const insets = useSafeAreaInsets();
   const { presentation } = useWorkspaces();
   const { header, content, composer, overlay, actions } = useChatViewController();
+  const promptActions = usePendingPromptActions({
+    currentSessionId: content.currentSessionId,
+    setAttachments: actions.setAttachments,
+    setCopiedMessageId: actions.setCopiedMessageId,
+    setDraft: actions.setDraft,
+    setSendFeedback: actions.setSendFeedback,
+    t,
+  });
   const [usageVisible, setUsageVisible] = useState(false);
   const router = useRouter();
   const { connect } = useConnection();
@@ -44,6 +57,30 @@ export function ChatView() {
   const [pickerVisible, setPickerVisible] = useState(false);
   const [attachedNotice, setAttachedNotice] = useState<string>();
   const panelMode = startPanelMode(header.connection.status, Boolean(activeProject));
+  const pillsVisible = content.diffCount > 0 || content.linkedPullRequests.length > 0 || content.sessionArtifacts.length > 0;
+  const blurTargetRef = useRef<View>(null);
+  const [headerHeight, setHeaderHeight] = useState(0);
+  const [composerHeight, setComposerHeight] = useState(0);
+  const background = useOptionalBackground();
+  const edgeBlurAmount = background ? (background.appearance.edgeBlurMuted ? 0 : background.appearance.edgeBlur) : 60;
+  const edgeBlurEnabled = edgeBlurAmount > 0 && canRenderEdgeBlur();
+  const topRampHeight = blurRampHeight('top', edgeBlurAmount);
+  const bottomRampHeight = blurRampHeight('bottom', edgeBlurAmount);
+  const washStrength = Math.min(1, edgeBlurAmount / 60);
+  const topWashColors = [
+    `rgba(0, 0, 0, ${(0.45 * washStrength).toFixed(3)})`,
+    `rgba(0, 0, 0, ${(0.32 * washStrength).toFixed(3)})`,
+    `rgba(0, 0, 0, ${(0.16 * washStrength).toFixed(3)})`,
+    `rgba(0, 0, 0, ${(0.04 * washStrength).toFixed(3)})`,
+    'rgba(0, 0, 0, 0)',
+  ] as const;
+  const bottomWashColors = [
+    'rgba(0, 0, 0, 0)',
+    `rgba(0, 0, 0, ${(0.12 * washStrength).toFixed(3)})`,
+    `rgba(0, 0, 0, ${(0.42 * washStrength).toFixed(3)})`,
+    `rgba(0, 0, 0, ${Math.min(0.95, 0.78 * washStrength).toFixed(3)})`,
+    `rgba(0, 0, 0, ${Math.min(0.97, 0.95 * washStrength).toFixed(3)})`,
+  ] as const;
 
   const progressAction = !content.awaitingUserInput && content.currentTodos.length > 0 ? (
     <FAB
@@ -52,7 +89,7 @@ export function ChatView() {
       icon={content.progressIcon}
       accessibilityLabel={t('chat:content.openProgressLabel', { completed: content.completedTodoCount, total: content.currentTodos.length })}
       onPress={() => actions.setProgressVisible(true)}
-      style={[styles.progressFab, content.diffCount > 0 && styles.progressFabInline, { backgroundColor: palette.chromeAlt, borderColor: palette.chromeAltBorder, borderWidth: palette.chromeAltBorderWidth }]}
+      style={[styles.progressFab, pillsVisible && styles.progressFabInline, { backgroundColor: palette.chromeAlt, borderColor: palette.chromeAltBorder, borderWidth: palette.chromeAltBorderWidth }]}
       color={palette.chromeIcon}
     />
   ) : null;
@@ -62,29 +99,32 @@ export function ChatView() {
       <KeyboardAvoidingView
         style={[styles.screen, { backgroundColor: palette.background }]}
         behavior="padding">
-        <ChatHeader
-          connectionStatus={header.connection.status}
-          conversation={header.conversation}
-          contextLimit={header.contextModel?.contextLimit}
-          contextTokens={header.contextTokens}
-          insetsTop={insets.top}
-          isCreatingSession={composer.isCreatingSession}
-          onConfirmStopConversation={actions.handleConfirmStopConversation}
-          onCreateSession={() => void actions.handleNewSession()}
-          onOpenSessionMenu={() => actions.setSessionMenuVisible(true)}
-          onOpenSettings={() => router.navigate('/settings')}
-          usageVisible={usageVisible}
-          onCloseUsage={() => setUsageVisible(false)}
-          palette={palette}
-          selectedSession={header.selectedSession}
-          latestAssistantTurnUsage={header.latestAssistantTurnUsage}
-          slim={header.slim}
-          usage={header.currentUsage}
-        />
+        <View style={styles.headerLayer} onLayout={(event) => setHeaderHeight(event.nativeEvent.layout.height)}>
+          <ChatHeader
+            connectionStatus={header.connection.status}
+            conversation={header.conversation}
+            contextLimit={header.contextModel?.contextLimit}
+            contextTokens={header.contextTokens}
+            insetsTop={insets.top}
+            isCreatingSession={composer.isCreatingSession}
+            onConfirmStopConversation={actions.handleConfirmStopConversation}
+            onCreateSession={() => void actions.handleNewSession()}
+            onOpenSessionMenu={() => actions.setSessionMenuVisible(true)}
+            onOpenSettings={() => router.navigate('/settings')}
+            usageVisible={usageVisible}
+            onCloseUsage={() => setUsageVisible(false)}
+            palette={palette}
+            selectedSession={header.selectedSession}
+            latestAssistantTurnUsage={header.latestAssistantTurnUsage}
+            slim={header.slim}
+            usage={header.currentUsage}
+          />
+        </View>
 
         <View style={styles.chatBody}>
           <View style={styles.chatArea}>
-            <TranscriptList
+            <BlurTargetView ref={blurTargetRef} style={styles.blurTarget}>
+              <TranscriptList
               positions={presentation}
               positionKey={`scroll:${JSON.stringify([content.workspaceId, content.currentSessionId])}`}
               awaitingUserInput={content.awaitingUserInput}
@@ -99,6 +139,7 @@ export function ChatView() {
               isLoadingOlderMessages={content.transcriptPaging.isLoadingOlder}
               isRefreshingMessages={content.isRefreshingMessages}
               onCopyMessage={(entry) => void actions.handleCopyMessage(entry)}
+              onEditMessage={promptActions.editMessage}
               onForkMessage={(messageId) => {
                 if (!content.currentSessionId) return;
                 void actions.forkSession(content.currentSessionId, messageId).catch((error) => actions.setSendFeedback(error instanceof Error ? error.message : t('chat:view.couldNotFork')));
@@ -139,6 +180,7 @@ export function ChatView() {
                 />
               )}
               onToggleSpeak={(entry) => void actions.handleSpeakEntry(entry)}
+              onTurnOffQueueing={promptActions.turnOffQueueing}
               palette={palette}
               pendingInteractions={content.pendingInteractions}
               retryAttempt={content.retryAttempt}
@@ -146,9 +188,10 @@ export function ChatView() {
               speakingMessageId={content.speakingMessageId}
               slim={header.slim}
               transcriptFontSize={normalizeTranscriptFontSize(composer.chatPreferences.transcriptFontSize)}
-            />
+              />
+            </BlurTargetView>
             {/* Progressive blur where the transcript meets the header and composer. */}
-            <BlurRamp edge="top" testID="chat-blur-ramp-top" />
+            <BlurRamp edge="top" blurTarget={blurTargetRef} testID="chat-blur-ramp-top" />
             <ChangesOverlay
               changesVisible={content.changesVisible && !content.awaitingUserInput}
               connection={header.connection}
@@ -171,8 +214,8 @@ export function ChatView() {
               currentPendingPermissions={content.currentPendingPermissions}
               currentPendingQuestions={content.currentPendingQuestions}
               currentTodos={content.currentTodos}
-              diffCount={content.diffCount}
               onCloseProgress={() => actions.setProgressVisible(false)}
+              pillsVisible={pillsVisible}
               onRejectQuestion={(requestId) => actions.rejectQuestion(requestId).catch((error) => { actions.setSendFeedback(error instanceof Error ? error.message : t('chat:view.couldNotRejectQuestion')); throw error; })}
               onReplyToPermission={(requestId, reply) => actions.replyToPermission(requestId, reply).catch((error) => { actions.setSendFeedback(error instanceof Error ? error.message : t('chat:view.couldNotReplyPermission')); })}
               onReplyToQuestion={(requestId, answers) => actions.replyToQuestion(requestId, answers).catch((error) => { actions.setSendFeedback(error instanceof Error ? error.message : t('chat:view.couldNotAnswerQuestion')); throw error; })}
@@ -220,28 +263,19 @@ export function ChatView() {
             </Card>
           ) : null}
 
-          {content.diffCount > 0 ? (
-            <View style={styles.changesChipRow}>
-              {progressAction ? <View style={styles.progressSpacer} /> : null}
-              <View style={styles.changesChipCenter}>
-                <Pressable
-                  testID="chat-changes-chip"
-                  accessibilityRole="button"
-                  accessibilityLabel={`${t('chat:cards.reviewChanges')}. ${content.currentDiffs.length > 0
-                    ? t('chat:diff.filesChangedCompact', { files: content.diffCount, count: content.diffCount, additions: content.diffAdditions, deletions: content.diffDeletions })
-                    : t('chat:diff.filesChangedSimple', { files: content.diffCount, count: content.diffCount })}`}
-                  onPress={() => { Keyboard.dismiss(); actions.setChangesVisible(true); }}
-                  style={({ pressed }) => [styles.changesChip, { backgroundColor: palette.chromeAlt, borderColor: palette.chromeAltBorder, borderWidth: palette.chromeAltBorderWidth, opacity: pressed ? 0.75 : 1 }]}>
-                  <Text variant="labelLarge" style={{ color: palette.onChrome }}>{t('chat:diff.filesChangedSimple', { files: content.diffCount, count: content.diffCount })}</Text>
-                  {content.currentDiffs.length > 0 ? <>
-                    <Text variant="labelLarge" style={{ color: palette.success }}>+{content.diffAdditions}</Text>
-                    <Text variant="labelLarge" style={{ color: palette.danger }}>−{content.diffDeletions}</Text>
-                  </> : null}
-                </Pressable>
-              </View>
-              {progressAction}
-            </View>
-          ) : null}
+          <SessionPills
+            artifacts={content.sessionArtifacts}
+            blocked={content.awaitingUserInput}
+            currentSessionId={content.currentSessionId}
+            diffAdditions={content.diffAdditions}
+            diffCount={content.diffCount}
+            diffDeletions={content.diffDeletions}
+            hasDiffTotals={content.currentDiffs.length > 0}
+            linkedPullRequests={content.linkedPullRequests}
+            onOpenDiff={() => actions.setChangesVisible(true)}
+            palette={palette}
+            progressAction={progressAction}
+          />
 
           {content.activeSession?.revert ? (
             <RevertNotice
@@ -255,17 +289,50 @@ export function ChatView() {
           ) : null}
           {/* Bottom ramp lives above the composer but under the pending prompts,
               so it spans the changes-chip gap and fades content toward the composer. */}
-          <BlurRamp edge="bottom" testID="chat-blur-ramp-bottom" />
+          <BlurRamp edge="bottom" blurTarget={blurTargetRef} testID="chat-blur-ramp-bottom" />
           <PendingPrompts
             key={content.currentSessionId}
             cancelingId={content.cancelingPromptId}
             onCancel={(prompt) => {
               void actions.handleCancelPendingPrompt(prompt).catch((error) => actions.setSendFeedback(error instanceof Error ? error.message : t('chat:view.couldNotCancelPending')));
             }}
+            onCopy={(prompt) => { void promptActions.copyPendingPrompt(prompt).catch(() => undefined); }}
+            onEdit={(prompt) => {
+              void promptActions.editPendingPrompt(prompt).catch((error) => actions.setSendFeedback(error instanceof Error ? error.message : t('chat:view.couldNotCancelPending')));
+            }}
+            onReorder={promptActions.reorderPrompts}
+            onTurnOffQueueing={promptActions.turnOffQueueing}
             prompts={content.pendingPrompts}
           />
         </View>
 
+        {edgeBlurEnabled ? (
+          <>
+            {/* The blur strips live over the transcript target; these washes span
+                the header/composer too so the transition has no hard edge and the
+                bottom dissolves to near black under the composer. */}
+            <LinearGradient
+              pointerEvents="none"
+              testID="chat-edge-wash-top"
+              colors={[...topWashColors]}
+              locations={[0, 0.28, 0.56, 0.82, 1]}
+              start={{ x: 0.5, y: 0 }}
+              end={{ x: 0.5, y: 1 }}
+              style={[styles.edgeWashTop, { height: Math.max(120, headerHeight + topRampHeight) }]}
+            />
+            <LinearGradient
+              pointerEvents="none"
+              testID="chat-edge-wash-bottom"
+              colors={[...bottomWashColors]}
+              locations={[0, 0.24, 0.52, 0.8, 1]}
+              start={{ x: 0.5, y: 0 }}
+              end={{ x: 0.5, y: 1 }}
+              style={[styles.edgeWashBottom, { height: Math.max(180, composerHeight + bottomRampHeight) }]}
+            />
+          </>
+        ) : null}
+
+        <View style={styles.composerLayer} onLayout={(event) => setComposerHeight(event.nativeEvent.layout.height)}>
         <ChatComposer
           key={`${content.currentSessionId}:${content.currentPendingPermissions.map((item) => item.id).join()}:${content.currentPendingQuestions.map((item) => item.id).join()}`}
           attachments={composer.attachments}
@@ -292,6 +359,7 @@ export function ChatView() {
             actions.setDraft(value);
           }}
           onCommandSelect={(command) => actions.setDraft(`/${command} `)}
+          onSkillSelect={(skill) => { void actions.handleActivateSkill(skill); }}
           onRemoveAttachment={(index) => {
             actions.setSendFeedback(undefined);
             actions.setAttachments((current) => current.filter((_, itemIndex) => itemIndex !== index));
@@ -328,6 +396,7 @@ export function ChatView() {
           updateChatPreferences={actions.updateChatPreferences}
           visibleModels={composer.visibleModels}
         />
+        </View>
       </KeyboardAvoidingView>
 
       <ChatLibrary visible={overlay.sessionMenuVisible} onClose={() => actions.setSessionMenuVisible(false)} />

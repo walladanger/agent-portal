@@ -3,10 +3,15 @@ import { StyleSheet } from 'react-native';
 import { Fonts } from '@/constants/theme';
 
 export const styles = StyleSheet.create({
-  screen: { flex: 1 },
+  screen: { flex: 1, position: 'relative' },
+  headerLayer: { position: 'relative', zIndex: 3 },
   // Content above the composer: owns the transcript plus the footer chips.
   // The bottom blur ramp anchors to this box, so it stays just above the composer.
-  chatBody: { flex: 1, minHeight: 0, position: 'relative' },
+  chatBody: { flex: 1, minHeight: 0, position: 'relative', zIndex: 0 },
+  composerLayer: { position: 'relative', zIndex: 3 },
+  blurTarget: { flex: 1 },
+  edgeWashTop: { position: 'absolute', left: 0, right: 0, top: 0, zIndex: 2 },
+  edgeWashBottom: { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 2 },
   header: { elevation: 0 },
   headerMain: { flex: 1, minWidth: 0, alignSelf: 'stretch', justifyContent: 'center' },
   headerActions: { flexDirection: 'row', alignItems: 'center', flexShrink: 0 },
@@ -21,11 +26,7 @@ export const styles = StyleSheet.create({
   usageModel: { gap: 4, paddingLeft: 8 },
   usageRow: { alignItems: 'center', flexDirection: 'row', gap: 12, justifyContent: 'space-between' },
   contextProgress: { borderRadius: 999, height: 8 },
-  changesChipRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 8 },
-  changesChipCenter: { flex: 1, alignItems: 'center', minWidth: 0 },
-  progressSpacer: { width: 48 },
   progressFabInline: { position: 'relative', right: 0, bottom: 0 },
-  changesChip: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: 12, borderRadius: 999, minHeight: 44, maxWidth: '100%', paddingHorizontal: 18, paddingVertical: 10 },
   chatArea: { flex: 1, position: 'relative' },
   scroll: { flex: 1 },
   content: { padding: 12, gap: 12, paddingBottom: 20 },

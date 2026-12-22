@@ -15,7 +15,7 @@ import { isValidServerUrl, stripServerUrlCredentials } from '@/lib/opencode/clie
 // are stored per profile in SecureStore and are never part of this model.
 type ProfileModelPreferences = Pick<
   ChatPreferences,
-  'providerId' | 'modelId' | 'enabledModelIds' | 'providerModelSelections' | 'recentModelIds'
+  'providerId' | 'modelId' | 'backupModelIds' | 'askBeforeModelSwitch' | 'enabledModelIds' | 'providerModelSelections' | 'recentModelIds'
 >;
 
 export type ConnectionProfile = {
@@ -41,6 +41,8 @@ export function pickModelPreferences(preferences: ChatPreferences): ProfileModel
   return {
     providerId: preferences.providerId,
     modelId: preferences.modelId,
+    backupModelIds: [...preferences.backupModelIds],
+    askBeforeModelSwitch: preferences.askBeforeModelSwitch,
     enabledModelIds: [...preferences.enabledModelIds],
     providerModelSelections: { ...preferences.providerModelSelections },
     recentModelIds: [...preferences.recentModelIds],
@@ -84,16 +86,20 @@ export function toConnectionProfile(value: unknown): ConnectionProfile | undefin
   let parsedPreferences: Partial<ProfileModelPreferences> | undefined;
   if (modelPreferences !== undefined && modelPreferences !== null) {
     if (!isRecord(modelPreferences)) return undefined;
-    const { providerId, modelId, enabledModelIds, providerModelSelections, recentModelIds } = modelPreferences;
+    const { providerId, modelId, backupModelIds, askBeforeModelSwitch, enabledModelIds, providerModelSelections, recentModelIds } = modelPreferences;
     if (providerId !== undefined && typeof providerId !== 'string') return undefined;
     if (modelId !== undefined && typeof modelId !== 'string') return undefined;
+    if (askBeforeModelSwitch !== undefined && typeof askBeforeModelSwitch !== 'boolean') return undefined;
+    const backups = toStringArrayOrNull(backupModelIds);
     const enabled = toStringArrayOrNull(enabledModelIds);
     const recent = toStringArrayOrNull(recentModelIds);
     const selections = toStringRecordOrNull(providerModelSelections);
-    if (enabled === null || recent === null || selections === null) return undefined;
+    if (backups === null || enabled === null || recent === null || selections === null) return undefined;
     const partial: Partial<ProfileModelPreferences> = {};
     if (providerId !== undefined) partial.providerId = providerId;
     if (modelId !== undefined) partial.modelId = modelId;
+    if (backups !== undefined) partial.backupModelIds = backups.slice(0, 3);
+    if (askBeforeModelSwitch !== undefined) partial.askBeforeModelSwitch = askBeforeModelSwitch;
     if (enabled !== undefined) partial.enabledModelIds = enabled;
     if (selections !== undefined) partial.providerModelSelections = selections;
     if (recent !== undefined) partial.recentModelIds = recent;

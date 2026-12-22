@@ -8,8 +8,10 @@ function createPanMock() {
   const pan: Record<string, unknown> = {};
   pan.enabled = () => pan;
   pan.activeOffsetY = () => pan;
+  pan.onBegin = (fn: unknown) => { pan.begin = fn; return pan; };
   pan.onUpdate = (fn: unknown) => { pan.update = fn; return pan; };
   pan.onEnd = (fn: unknown) => { pan.end = fn; return pan; };
+  pan.onFinalize = (fn: unknown) => { pan.finalize = fn; return pan; };
   return pan;
 }
 
@@ -19,7 +21,9 @@ async function loadSwipeDismiss() {
   const runtime = hookRuntime();
   // `useSharedValue` is backed by a real ref slot so the value persists across
   // renders, matching Reanimated instead of resetting on every render.
-  const shared: { translateY?: Shared; dismissing?: Shared } = {};
+  const shared: { translateY?: Shared; dismissing?: Shared; expanded?: Shared; height?: Shared } = {};
+  let numbers = 0;
+  let booleans = 0;
   const { useSwipeDismiss } = await loadTs('components/ui/use-swipe-dismiss.ts', {
     react: runtime.react,
     'react-native-gesture-handler': { Gesture: { Pan: createPanMock } },
@@ -29,8 +33,15 @@ async function loadSwipeDismiss() {
       useAnimatedStyle: () => ({}),
       useSharedValue: (value: unknown) => {
         const held = runtime.react.useRef({ value }).current as Shared;
-        if (typeof value === 'number') shared.translateY = held;
-        else shared.dismissing = held;
+        if (typeof value === 'number') {
+          numbers += 1;
+          if (numbers === 1) shared.translateY = held;
+          else if (numbers === 2) shared.height = held;
+        } else {
+          booleans += 1;
+          if (booleans === 1) shared.dismissing = held;
+          else if (booleans === 2) shared.expanded = held;
+        }
         return held;
       },
       withSpring: (value: unknown) => value,
@@ -45,7 +56,12 @@ async function loadSwipeDismiss() {
 
 type Handlers = {
   handleSheetLayout: (event: { nativeEvent: { layout: { height: number } } }) => void;
-  pan: { update: (event: { translationY: number }) => void; end: (event: { velocityY: number }) => void };
+  pan: {
+    begin?: () => void;
+    update: (event: { translationY: number }) => void;
+    end: (event: { translationY: number; velocityY: number }) => void;
+    finalize?: () => void;
+  };
 };
 
 // Mount, measure the sheet, and return the handlers from the render that has the
@@ -55,8 +71,9 @@ function mountSheet(
   useSwipeDismiss: unknown,
   onDismiss: () => void,
   height = 400,
+  expandedHeight?: number,
 ) {
-  runtime.mount(useSwipeDismiss, { visible: true, enabled: true, onDismiss });
+  runtime.mount(useSwipeDismiss, { visible: true, enabled: true, onDismiss, expandedHeight });
   (runtime.value as unknown as Handlers).handleSheetLayout({ nativeEvent: { layout: { height } } });
   runtime.flush();
   return runtime.value as unknown as Handlers;
@@ -69,7 +86,7 @@ describe('useSwipeDismiss', () => {
     const sheet = mountSheet(runtime, useSwipeDismiss, onDismiss);
 
     sheet.pan.update({ translationY: 200 });
-    sheet.pan.end({ velocityY: 0 });
+    sheet.pan.end({ translationY: 200, velocityY: 0 });
 
     expect(onDismiss).toHaveBeenCalledTimes(1);
     runtime.unmount();
@@ -81,7 +98,7 @@ describe('useSwipeDismiss', () => {
     const sheet = mountSheet(runtime, useSwipeDismiss, onDismiss);
 
     sheet.pan.update({ translationY: 20 });
-    sheet.pan.end({ velocityY: 1000 });
+    sheet.pan.end({ translationY: 20, velocityY: 1000 });
 
     expect(onDismiss).toHaveBeenCalledTimes(1);
     runtime.unmount();
@@ -93,7 +110,7 @@ describe('useSwipeDismiss', () => {
     const sheet = mountSheet(runtime, useSwipeDismiss, onDismiss);
 
     sheet.pan.update({ translationY: 40 });
-    sheet.pan.end({ velocityY: 0 });
+    sheet.pan.end({ translationY: 40, velocityY: 0 });
 
     expect(onDismiss).not.toHaveBeenCalled();
     runtime.unmount();
@@ -105,7 +122,7 @@ describe('useSwipeDismiss', () => {
     const sheet = mountSheet(runtime, useSwipeDismiss, onDismiss);
 
     sheet.pan.update({ translationY: 200 });
-    sheet.pan.end({ velocityY: 0 });
+    sheet.pan.end({ translationY: 200, velocityY: 0 });
     expect(onDismiss).toHaveBeenCalledTimes(1);
     expect(shared.translateY?.value).toBe(520);
 
@@ -119,6 +136,36 @@ describe('useSwipeDismiss', () => {
     runtime.update({ visible: true });
     expect(shared.translateY?.value).toBe(0);
     expect(shared.dismissing?.value).toBe(false);
+    runtime.unmount();
+  });
+
+  it('expands upward, collapses to resting height on the next downward swipe, then dismisses', async () => {
+    const { runtime, useSwipeDismiss, shared } = await loadSwipeDismiss();
+    const onDismiss = vi.fn();
+    const sheet = mountSheet(runtime, useSwipeDismiss, onDismiss, 400, 800);
+
+    sheet.pan.begin?.();
+    sheet.pan.update({ translationY: -200 });
+    expect(shared.height?.value).toBe(600);
+    sheet.pan.end({ translationY: -200, velocityY: 0 });
+    sheet.pan.finalize?.();
+    expect(shared.expanded?.value).toBe(true);
+    expect(shared.height?.value).toBe(800);
+    expect(onDismiss).not.toHaveBeenCalled();
+
+    sheet.pan.begin?.();
+    sheet.pan.update({ translationY: 100 });
+    sheet.pan.end({ translationY: 100, velocityY: 0 });
+    sheet.pan.finalize?.();
+    expect(shared.expanded?.value).toBe(false);
+    expect(shared.height?.value).toBe(400);
+    expect(onDismiss).not.toHaveBeenCalled();
+
+    sheet.pan.begin?.();
+    sheet.pan.update({ translationY: 200 });
+    sheet.pan.end({ translationY: 200, velocityY: 0 });
+    sheet.pan.finalize?.();
+    expect(onDismiss).toHaveBeenCalledTimes(1);
     runtime.unmount();
   });
 });

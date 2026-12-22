@@ -17,6 +17,7 @@ import {
 import { readSessionSettlement } from '@/providers/services/session-service';
 import type { ModelOption } from '@/providers/opencode-model-selection';
 import { getSelectedModelParts, getSelectedModelVariant } from '@/providers/opencode-model-selection';
+import { describeAttachmentBlocker, getAttachmentCandidates, getModelCandidates, isModelFailoverError } from '@/providers/model-failover';
 import type { ChatPreferences } from '@/providers/opencode-preferences';
 import { buildSystemPrompt } from '@/providers/opencode-preferences';
 import type { SessionRefreshOptions } from '@/providers/opencode-provider-events';
@@ -32,6 +33,7 @@ type PromptLifecycleInput = {
   sessionStatuses: Record<string, SessionStatus>;
   availableModels: ModelOption[];
   chatPreferences: ChatPreferences;
+  updateChatPreferences: (patch: Partial<ChatPreferences>) => void;
   settingsRef: { current: OpencodeConnectionSettings };
   busyNotificationsRef: { current: Set<string> };
   promptSubmissionRef: { current: { active: boolean; sessionId?: string } };
@@ -55,6 +57,7 @@ export function usePromptLifecycle({
   sessionStatuses,
   availableModels,
   chatPreferences,
+  updateChatPreferences,
   settingsRef,
   busyNotificationsRef,
   promptSubmissionRef,
@@ -125,25 +128,29 @@ export function usePromptLifecycle({
 
         if (!ownsSubmission()) return canceled();
         setSendingState(submission);
-        const selectedModel = availableModels.find((model) => model.id === chatPreferences.modelId);
-        if (attachments?.length && !selectedModel) {
-          throw new Error('Select a model that supports attachments first.');
-        }
-        if (attachments?.length && !selectedModel?.supportsAttachments) {
-          throw new Error(`${selectedModel?.label || 'The selected model'} does not support file attachments.`);
-        }
-        if (attachments?.length && selectedModel?.inputModalities?.length) {
-          const unsupported = attachments.find((attachment) => {
-            const mime = attachment.mime || '';
-            const modality = mime.startsWith('image/') ? 'image'
-              : mime.startsWith('audio/') ? 'audio'
-                : mime.startsWith('video/') ? 'video'
-                  : mime === 'application/pdf' ? 'pdf'
-                    : undefined;
-            return modality && !selectedModel.inputModalities.includes(modality);
-          });
-          if (unsupported) {
-            throw new Error(`${selectedModel.label} does not support ${unsupported.mime || 'this attachment type'} input.`);
+        const primaryModel = availableModels.find((model) => model.id === chatPreferences.modelId);
+        const hasBackups = (chatPreferences.backupModelIds?.length ?? 0) > 0;
+        let candidateIds: (string | undefined)[];
+        if (!chatPreferences.modelId && !hasBackups) {
+          if (attachments?.length) {
+            throw new Error(describeAttachmentBlocker(undefined, attachments));
+          }
+          // Preserve the server-default model path when nothing is selected.
+          candidateIds = [undefined];
+        } else {
+          candidateIds = getAttachmentCandidates(
+            getModelCandidates({
+              primaryModelId: chatPreferences.modelId,
+              backupModelIds: chatPreferences.backupModelIds,
+              models: availableModels,
+              allowFailover: !chatPreferences.askBeforeModelSwitch,
+              enabledModelIds: chatPreferences.enabledModelIds,
+            }),
+            availableModels,
+            attachments,
+          );
+          if (!candidateIds.length) {
+            throw new Error(describeAttachmentBlocker(primaryModel, attachments) ?? 'Select a model first.');
           }
         }
 
@@ -187,23 +194,48 @@ export function usePromptLifecycle({
 
         if (!ownsSubmission()) return canceled();
         const isV2 = client.__opencode?.contract === 'v2';
-        const variant = isV2
-          ? getSelectedModelVariant(
-              chatPreferences.modelId,
-              chatPreferences.modelVariantSelections,
-              availableModels,
-              currentSession?.model,
-            )
-          : undefined;
-        await submitPrompt({
-          sessionID: sessionId,
-          agent: chatPreferences.mode,
-          model: getSelectedModelParts(chatPreferences.modelId),
-          system: buildSystemPrompt(chatPreferences, !isV2),
-          variant,
-          parts,
-        }, chatPreferences.promptDelivery ?? 'steer');
-        promptAccepted = true;
+        let acceptedModelId: string | undefined;
+        for (let index = 0; index < candidateIds.length; index += 1) {
+          const candidateModelId = candidateIds[index];
+          const variant = isV2 && candidateModelId
+            ? getSelectedModelVariant(
+                candidateModelId,
+                chatPreferences.modelVariantSelections,
+                availableModels,
+                currentSession?.model,
+              )
+            : undefined;
+          try {
+            await submitPrompt({
+              sessionID: sessionId,
+              agent: chatPreferences.mode,
+              model: getSelectedModelParts(candidateModelId),
+              system: buildSystemPrompt(chatPreferences, !isV2),
+              variant,
+              parts,
+            }, chatPreferences.promptDelivery ?? 'steer');
+            acceptedModelId = candidateModelId;
+            promptAccepted = true;
+            break;
+          } catch (error) {
+            const message = error instanceof Error ? error.message : String(error);
+            const hasNextCandidate = index < candidateIds.length - 1;
+            // Only retry failures that a different model can plausibly survive,
+            // and only before the server accepted the prompt. A network timeout
+            // may already have been admitted, so it must not be replayed.
+            if (!hasNextCandidate || chatPreferences.askBeforeModelSwitch || !isModelFailoverError(message)) {
+              throw error;
+            }
+            if (!ownsSubmission()) throw error;
+          }
+        }
+        if (promptAccepted && acceptedModelId && acceptedModelId !== chatPreferences.modelId) {
+          const accepted = availableModels.find((model) => model.id === acceptedModelId);
+          updateChatPreferences({
+            providerId: accepted?.providerID ?? acceptedModelId.split('/')[0],
+            modelId: acceptedModelId,
+          });
+        }
         const owned = ownsSubmission();
         if (owned) promptSubmissionRef.current = { active: false };
         if (!isCurrentClient(client)) {
@@ -285,7 +317,7 @@ export function usePromptLifecycle({
         ));
       }
     },
-    [activeProjectPath, availableModels, busyNotificationsRef, chatPreferences, client, connectionScope, fetchSessions, isCurrentClient, promptSubmissionRef, refreshMessages, refreshSessionDiff, refreshSessionTodos, scheduleSessionRefresh, sessions, setPromptError, setSelectedDiffMessageBySession, settingsRef, submitPrompt, summarizeSessionTitle],
+    [activeProjectPath, availableModels, busyNotificationsRef, chatPreferences, client, connectionScope, fetchSessions, isCurrentClient, promptSubmissionRef, refreshMessages, refreshSessionDiff, refreshSessionTodos, scheduleSessionRefresh, sessions, setPromptError, setSelectedDiffMessageBySession, settingsRef, submitPrompt, summarizeSessionTitle, updateChatPreferences],
   );
 
   const abortSession = useCallback(

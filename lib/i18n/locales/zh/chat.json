@@ -29,6 +29,7 @@
     "couldNotRevert": "无法回退会话。",
     "couldNotRestore": "无法恢复会话。",
     "couldNotCancelPending": "无法丢弃该待处理消息。",
+    "couldNotReorderPending": "????????????",
     "couldNotUpdateAutoApprove": "无法更新自动批准设置。",
     "sendError": {
       "title": "OpenCode 发送失败",
@@ -233,6 +234,24 @@
     "noMatchingModels": "没有匹配的模型",
     "emptyHint": "试试模型或提供商名称。"
   },
+  "backupModels": {
+    "title": "????",
+    "description": "???????????????????????????????????????",
+    "ask": "?????",
+    "order": "??",
+    "add": "??????",
+    "addTitle": "??????",
+    "empty": "???????",
+    "entry": "????",
+    "entryValue_one": "{{count}} ???",
+    "entryValue_many": "{{count}} ???",
+    "entryValue_other": "{{count}} ???",
+    "unavailable": "???",
+    "moveUp": "? {{name}} ??",
+    "moveDown": "? {{name}} ??",
+    "remove": "?? {{name}}",
+    "hint": "??????????????????????????????????????????????????"
+  },
   "starter": {
     "title": "开始新任务",
     "description": "保持提示词具体，OpenCode 会检查项目、显示进度，并流式返回文件更改。",
@@ -287,6 +306,19 @@
     "filesChangedCompact_many": "{{files}} 个文件已更改 · +{{additions}} / -{{deletions}}",
     "filesChangedCompact_other": "{{files}} 个文件已更改 · +{{additions}} / -{{deletions}}"
   },
+  "pills": {
+    "diff": "Diff",
+    "prs": "PR",
+    "artifacts": "产物",
+    "prsTitle": "拉取请求",
+    "artifactsTitle": "产物",
+    "openPrs": "此会话关联的拉取请求：{{total}}",
+    "openArtifacts": "会话产物：{{total}}",
+    "noPrs": "此会话中没有关联的拉取请求。",
+    "noArtifacts": "此会话中没有产物。",
+    "openPullRequest": "在 GitHub 上打开 {{label}}",
+    "openArtifact": "打开 {{name}}"
+  },
   "session": {
     "chooseProject": "选择项目",
     "selectProject": "在项目标签页中选择一个项目，以打开其聊天上下文。",
@@ -311,7 +343,12 @@
   "pendingPrompts": {
     "sending": "正在发送…",
     "waiting": "等待处理…",
-    "cancel": "丢弃待处理消息"
+    "cancel": "丢弃待处理消息",
+    "dragToReorder": "???????",
+    "edit": "????",
+    "copy": "????",
+    "turnOffQueueing": "????",
+    "actions": "????"
   },
   "revertNotice": {
     "title": "已从此消息回退",

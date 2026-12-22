@@ -4,11 +4,13 @@ import { Platform } from 'react-native';
 
 import { i18n } from '@/lib/i18n';
 import { buildSessionLink } from '@/lib/session-link';
+import { palette } from '@/theme/tokens';
 
 type ActivityContent = {
   title: string;
   body: string;
   link: string;
+  color: string;
   chip: string;
   stopLabel: string;
   channelLabel: string;
@@ -63,6 +65,7 @@ function renderActivity(input: ActivityInput) {
     title: input.active && input.count > 1 ? i18n.t('notifications:activity.tasks', { count: input.count }) : title,
     body: input.active && input.count > 1 ? `${title} · ${input.action}` : input.action,
     link, key: input.key, active: input.active,
+    color: palette.primary,
     chip: i18n.t('notifications:activity.working'),
     stopLabel: i18n.t('notifications:activity.stopMonitoring'),
     channelLabel: i18n.t('notifications:activity.channel'),

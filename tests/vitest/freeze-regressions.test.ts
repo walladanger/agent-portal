@@ -21,6 +21,7 @@ async function mountPromptLifecycle() {
   };
   const preferences = await loadTs('providers/opencode-preferences.ts');
   const models = await loadTs('providers/opencode-model-selection.ts', { '@/providers/opencode-preferences': preferences });
+  const failover = await loadTs('providers/model-failover.ts');
   const scopes = await loadTs('lib/connection-scope.ts', { 'base-64': { encode: (value: string) => Buffer.from(value, 'binary').toString('base64') } });
   const { usePromptLifecycle } = await loadTs('providers/use-prompt-lifecycle.ts', {
     react: runtime.react,
@@ -29,6 +30,7 @@ async function mountPromptLifecycle() {
     '@/lib/notifications': notifications,
     '@/providers/opencode-preferences': preferences,
     '@/providers/opencode-model-selection': models,
+    '@/providers/model-failover': failover,
     '@/lib/connection-scope': scopes,
   });
   const client = {};
@@ -56,6 +58,7 @@ async function mountPromptLifecycle() {
     scheduleSessionRefresh: vi.fn(),
     summarizeSessionTitle: vi.fn(),
     submitPrompt: vi.fn(async () => {}),
+    updateChatPreferences: vi.fn(),
   };
   runtime.mount(usePromptLifecycle, input);
   return { runtime, input, submission, currentClient };

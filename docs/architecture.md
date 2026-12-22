@@ -218,6 +218,9 @@ The completion version, preference schema and first-run migration are unchanged.
 - `providers/use-prompt-inbox.ts`
   OpenCode 2 prompt admission and session-scoped pending messages. Wraps the
   existing transcript refresh to reconcile inbox delivery through SSE and polling.
+  Reordering uses optimistic local order plus cancel/re-submit of the changed
+  waiting suffix (native inboxes have no reorder endpoint), preserves delivery
+  and attachments, and rolls back on failure while stale refreshes are held off.
 - `providers/use-capabilities-actions.ts`
   Chat capability discovery, provider auth/OAuth, and auto-approve.
 - `providers/use-connection-actions.ts`
@@ -325,6 +328,8 @@ into the right layer and, if needed, lower the number in the same change.
   App-owned transcript, capability, session summary and diagnostics models. Protocol helpers and provider selectors derive these views; screens and presentation components never parse wire records. Persisted DTOs and storage keys remain stable.
 - `lib/opencode/diff.ts`
   Normalizes session diffs across contracts. Native v2 serves a unified `patch`; v1 (and some v2 responses) serve whole-file `before`/`after` contents. The helper rebuilds a single-hunk patch from the contents so the viewer renders changed lines instead of a filename with an empty body, and keeps the server's reported totals.
+- `lib/opencode/session-links.ts`
+  Derives composer pill metadata from loaded transcript records: unique GitHub pull-request links found in message parts, and session-produced artifacts from completed tool attachments and assistant file parts. It does not fetch, persist, or parse protocol wire shapes.
 
 Native v2 editing uses `vcs.status` and `file.write`. The provider compares the server text with the editor baseline before writing, verifies the saved text afterward, and refreshes file/VCS state. Drafts remain local on failure. The comparison cannot prevent a concurrent edit between the read and write because v2 has no conditional-write API.
 
@@ -677,7 +682,7 @@ Responsibilities:
 - send prompts and attachments
 - suggest and execute server-provided slash commands
 - fork from or revert to a user message; a staged revert pre-fills the composer, and its notice can cancel the revert
-- discard waiting steer/queue prompts, restoring their text when the composer is empty
+- discard waiting steer/queue prompts, restoring their text when the composer is empty; drag-reorder waiting prompts, edit or copy pending prompts, and edit/copy user messages, with overflow-menu actions to turn off queueing
 - toggle auto-approve
 - select agent/model/reasoning
 - start/stop microphone dictation for the draft box
@@ -769,9 +774,15 @@ This is one of the densest parts of the architecture and would need careful pari
   model picker) cannot use `KeyboardAvoidingView` and instead consume
   `hooks/use-keyboard-height.ts` and apply the inset as padding. Neither uses
   `behavior="height"`. All bottom-sheet overlays dismiss on a downward header
-  drag through `components/ui/use-swipe-dismiss.ts`; the `Modal` sheets wrap
-  their content in `GestureHandlerRootView` so the gesture is recognized inside
-  the native `Modal` window.
+  drag through `components/ui/use-swipe-dismiss.ts`; expandable menus share the
+  same helper's second snap point (resting height ↔ near top of the screen)
+  before a downward drag dismisses them. The `Modal` sheets wrap their content
+  in `GestureHandlerRootView` so the gesture is recognized inside the native
+  `Modal` window.
+- The chat transcript is wrapped in an expo-blur `BlurTargetView`; the
+  top/bottom `BlurRamp` strips pass its ref so Android 12+ renders real blur
+  instead of the flat fallback tint. Full-edge washes above the header and
+  composer smooth the transitions, with the bottom wash resolving to near black.
 - The app uses custom theme tokens from `constants/theme.ts` and maps them into React Native Paper in `constants/paper-theme.ts`.
 - Markdown rendering is intentionally narrow and custom, not library-based.
 - Diff rendering is custom and optimized for readable in-app inspection, not full git-style fidelity.
@@ -791,6 +802,10 @@ stay mechanical so orchestration pressure is visible in one file.
 ### Prompt lifecycle
 
 `sendPrompt()`, notification tracking, session refresh, summarization, attachment capability checks, and attachment encoding are tightly coupled.
+
+### Model failover
+
+`providers/model-failover.ts` holds the pure rules: an ordered candidate list starts with the primary (only if the server still lists it) and then the configured backups, attachment support filters the list, and only provider/usage-classified errors may be retried. `sendPrompt` walks the candidates, retrying the same submitted parts on the next model only while the server has not accepted the prompt, then persists the successful model through `updateChatPreferences`. "Ask before switching" reduces the candidate list to the primary so the failure surfaces instead. Generic network failures are never replayed because the request may already have been admitted.
 
 ### Conversation mode
 

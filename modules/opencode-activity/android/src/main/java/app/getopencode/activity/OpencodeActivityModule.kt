@@ -10,6 +10,7 @@ class ActivityContent : Record {
   @Field var title: String = ""
   @Field var body: String = ""
   @Field var link: String = ""
+  @Field var color: String = ""
   @Field var chip: String = ""
   @Field var stopLabel: String = ""
   @Field var channelLabel: String = ""

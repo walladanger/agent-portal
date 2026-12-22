@@ -29,6 +29,7 @@
     "couldNotRevert": "Impossible de revenir en arrière sur la session.",
     "couldNotRestore": "Impossible de restaurer la session.",
     "couldNotCancelPending": "Impossible d'abandonner ce message en attente.",
+    "couldNotReorderPending": "Impossible de r?ordonner les messages en attente.",
     "couldNotUpdateAutoApprove": "Impossible de mettre à jour l'approbation automatique.",
     "sendError": {
       "title": "Échec de l'envoi par OpenCode",
@@ -233,6 +234,24 @@
     "noMatchingModels": "Aucun modèle correspondant",
     "emptyHint": "Essaie un nom de modèle ou de fournisseur."
   },
+  "backupModels": {
+    "title": "Mod?les de secours",
+    "description": "Jusqu?? trois sauvegardes. Si le mod?le principal est indisponible, la premi?re sauvegarde disponible prend le relais dans cet ordre.",
+    "ask": "Demander avant de changer",
+    "order": "Ordre",
+    "add": "Ajouter un mod?le de secours",
+    "addTitle": "Choisir un mod?le de secours",
+    "empty": "Aucun mod?le de secours",
+    "entry": "Mod?les de secours",
+    "entryValue_one": "{{count}} sauvegarde",
+    "entryValue_many": "{{count}} sauvegardes",
+    "entryValue_other": "{{count}} sauvegardes",
+    "unavailable": "Indisponible",
+    "moveUp": "D?placer {{name}} vers le haut",
+    "moveDown": "D?placer {{name}} vers le bas",
+    "remove": "Supprimer {{name}}",
+    "hint": "Lorsqu?une erreur du fournisseur ou une limite d?usage arr?te le mod?le principal, la premi?re sauvegarde disponible prend le relais. Le changement reste jusqu?? ce que vous choisissiez un autre mod?le."
+  },
   "starter": {
     "title": "Démarrer une nouvelle tâche",
     "description": "Garde la consigne précise et OpenCode inspectera le projet, affichera la progression et diffusera les modifications de fichiers.",
@@ -287,6 +306,19 @@
     "filesChangedCompact_many": "{{files}} fichiers modifiés, +{{additions}} / -{{deletions}}",
     "filesChangedCompact_other": "{{files}} fichiers modifiés, +{{additions}} / -{{deletions}}"
   },
+  "pills": {
+    "diff": "Diff",
+    "prs": "PRs",
+    "artifacts": "Artefacts",
+    "prsTitle": "Pull requests",
+    "artifactsTitle": "Artefacts",
+    "openPrs": "Pull requests liées à cette session : {{total}}",
+    "openArtifacts": "Artefacts de la session : {{total}}",
+    "noPrs": "Aucune pull request liée dans cette session.",
+    "noArtifacts": "Aucun artefact dans cette session.",
+    "openPullRequest": "Ouvrir {{label}} sur GitHub",
+    "openArtifact": "Ouvrir {{name}}"
+  },
   "session": {
     "chooseProject": "Choisis un projet",
     "selectProject": "Sélectionne un projet dans l'onglet Projets pour ouvrir son contexte de chat.",
@@ -311,7 +343,12 @@
   "pendingPrompts": {
     "sending": "Envoi…",
     "waiting": "En attente de prise en compte…",
-    "cancel": "Abandonner le message en attente"
+    "cancel": "Abandonner le message en attente",
+    "dragToReorder": "Glisser pour r?ordonner",
+    "edit": "Modifier le message",
+    "copy": "Copier le message",
+    "turnOffQueueing": "D?sactiver la mise en file d'attente",
+    "actions": "Actions du message"
   },
   "revertNotice": {
     "title": "Annulé depuis ce message",

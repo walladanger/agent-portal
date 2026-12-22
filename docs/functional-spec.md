@@ -133,6 +133,7 @@ The Chat screen shows:
 - transcript messages
 - inline running status text while OpenCode is active
 - floating permission actions or a full-screen question flow if OpenCode is blocked waiting for the user
+- a pills row above the composer with Diff, PRs, and Artifacts counters when present
 - a changes tab with current file diffs
 - todos when provided by the server
 
@@ -175,6 +176,9 @@ Behavior:
 - when the selected turn has no structured turn diff, that turn's transcript patch details render as a plain changed-files list with a note that diff lines are unavailable; the list is scoped to the selected turn and never aggregates other turns
 - per-scope empty states: `No file changes yet.`, `No uncommitted changes.`, `No changes against the default branch.`
 - VCS scopes have no SSE event and are refreshed on demand (a scope change or a project file save while a VCS scope is active)
+- the compact Diff pill above the composer mirrors the selected scope's totals and opens the same Files changed overlay
+- the PRs pill lists unique GitHub pull-request links found in the loaded transcript and opens a row's PR on GitHub; the Artifacts pill lists completed tool attachments and assistant file parts and opens the shared attachment preview
+- each pill hides when its count is zero, and the task-progress FAB shares the row when it is visible
 
 ### 8. Manage Sessions in the Chat Library
 
@@ -206,6 +210,9 @@ Additional session actions are available in Chat:
 - send the edited prompt to commit the staged revert and continue from that point
 - discard the current revert from the composer notice; an unchanged reverted prompt is cleared from the composer
 - discard a waiting steer/queue prompt; when the composer is empty, its text is restored for editing
+- drag a waiting prompt by its six-dot grip to reorder the waiting queue (sending prompts stay in place), with a hover "Drag to reorder" tooltip and failure feedback
+- open a pending prompt's ellipsis menu to edit it (cancel and restore text and attachments to the composer), copy its text, or turn off queueing (switch prompt delivery back to Steer)
+- open a user message's ellipsis menu to edit it from the transcript, copy its text, or turn off queueing; assistant messages keep copy only
 
 ### 9. Inspect And Edit Project Files
 
@@ -244,7 +251,7 @@ When a session has no display transcript yet, the user sees:
 
 Overlays are dismissible with the platform back action. On Android, pressing the hardware back button while an overlay is open dismisses that overlay and keeps the current screen in place; a second back press then performs the underlying navigation. Overlay sheets (chat library, session usage, project and terminal pickers) share this behavior through `OverlaySheet`, and the conversation-mode overlay stops the mode on back. Native modal surfaces (dialogs, model picker, file details, select pickers) follow the same dismiss-first rule through their own back handling.
 
-Overlay sheets also dismiss on a downward drag of their header (the grabber/title strip), which uses `react-native-gesture-handler` and honors the same `dismissible` flag as the backdrop. The bottom-sheet style is consistent: the shared `OverlaySheet` and the transparent `Modal` sheets (model picker, select pickers) all share one `useSwipeDismiss` gesture, sheet-height measurement, and threshold set. Scrollable sheet content keeps its own scroll gesture, so dragging the list does not dismiss. There is no pull-to-refresh anywhere in the app; the project keeps its header refresh button, and the transcript and diff views rely on SSE/polling updates.
+Overlay sheets also dismiss on a downward drag of their header (the grabber/title strip), which uses `react-native-gesture-handler` and honors the same `dismissible` flag as the backdrop. The bottom-sheet style is consistent: the shared `OverlaySheet` and the transparent `Modal` sheets (model picker, select pickers) all share one `useSwipeDismiss` gesture, sheet-height measurement, and threshold set. Menus that open at a resting height (the `+` options, skills/plugins, prompt picker, model picker, and select sheets) can be swiped up once more to expand to the top of the screen; from the expanded state one downward header swipe returns them to the resting height and a second downward swipe dismisses them. Scrollable sheet content keeps its own scroll gesture, so dragging the list does not dismiss. There is no pull-to-refresh anywhere in the app; the project keeps its header refresh button, and the transcript and diff views rely on SSE/polling updates.
 
 ## Transcript Behavior
 
@@ -295,8 +302,11 @@ Slash command behavior:
 The composer's + menu exposes a Skills & plugins panel. On OpenCode 2 it lists the
 server-reported skills (name and description) and plugins (label plus active or
 failed state with the failure detail). OpenCode 1 has no equivalent endpoints, so
-the panel shows an explicit empty state for each section. Nothing is persisted
-locally; the lists refresh with the project's server features.
+the panel shows an explicit empty state for each section. Tapping anywhere on a
+skill row activates that skill for the active session through the native
+`session.skill` endpoint (creating a session first if needed); plugins remain
+read-only status rows. Nothing is persisted locally; the lists refresh with the
+project's server features.
 
 ## Abort Behavior
 
@@ -339,6 +349,16 @@ Behavior:
 - OpenCode 2 preserves server-reported model variant IDs, shows `Default` plus the selected model's variants, and applies a selected variant before each prompt or command; models without variants hide the selector
 - variant choices persist per model, stale variants fall back to `Default`, and a matching active session's valid server variant is used when that model has no saved choice
 - on OpenCode 1, the existing Low/Default/High reasoning control continues to affect the generated system prompt; OpenCode 2 reasoning selection is a server model variant, not a prompt hint
+
+### Backup Models And Automatic Failover
+
+The model picker contains an ordered **Backup models** editor (first, second, third choice). It stores up to three composite model IDs on the connection's chat preferences and offers "Ask before switching", which is off by default. When a prompt is sent:
+
+- the primary is tried first when the catalog still lists it; otherwise the first listed backup is used
+- attachment support filters the candidate order, so a backup that cannot accept the files is skipped
+- a provider/usage-classified rejection before the server accepts the prompt retries the same parts on the next candidate; generic network failures are never replayed
+- the model that accepted the prompt is written back as the selected model, so later turns start there
+- with "Ask before switching" on, the candidate list stays at the primary and the normal failure card is shown instead of switching silently
 
 ## Session Title Summarization
 

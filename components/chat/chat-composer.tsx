@@ -12,6 +12,7 @@ import { ToolTile } from '@/components/ui/tile-grid';
 import { renderProviderIcon } from '@/components/ui/provider-icon';
 import { NativeSelect } from '@/components/ui/native-select';
 import { AttachmentStrip } from '@/components/chat/attachment-strip';
+import { ComposerSkillsPanel } from '@/components/chat/composer-skills';
 import { ModelPicker } from '@/components/chat/model-picker';
 import { PromptPicker } from '@/components/chat/prompt-picker';
 import { resolvePromptLibrary } from '@/lib/chat-prompts';
@@ -60,6 +61,7 @@ type ChatComposerProps = {
   skills: SkillInfo[];
   plugins: PluginInfo[];
   onCommandSelect: (command: string) => void;
+  onSkillSelect?: (skill: SkillInfo) => void;
 };
 
 export function ChatComposer({
@@ -82,6 +84,7 @@ export function ChatComposer({
   onAttach,
   onOpenUsage,
   onCommandSelect,
+  onSkillSelect,
   onDraftChange,
   onRemoveAttachment,
   onSend,
@@ -181,6 +184,10 @@ export function ChatComposer({
       disabled={visibleModels.length === 0}
       models={visibleModels}
       onSelect={(model) => updateChatPreferences({ providerId: model.providerID, modelId: model.id })}
+      backupModelIds={chatPreferences.backupModelIds}
+      askBeforeModelSwitch={chatPreferences.askBeforeModelSwitch}
+      onUpdateBackupModels={(backupModelIds) => updateChatPreferences({ backupModelIds })}
+      onAskBeforeModelSwitchChange={(askBeforeModelSwitch) => updateChatPreferences({ askBeforeModelSwitch })}
       recentModelIds={chatPreferences.recentModelIds}
       selectedModelId={chatPreferences.modelId}
       slim={slim}
@@ -203,7 +210,7 @@ export function ChatComposer({
         </View>
       ) : null}
 
-      {attachments.length > 0 ? <AttachmentStrip attachments={attachments} onRemove={onRemoveAttachment} /> : null}
+      <AttachmentStrip attachments={attachments} onRemove={onRemoveAttachment} collapsible collapseWhen={draft.trim().length > 0} />
 
       {draft.startsWith('/') && !draft.includes(' ') && commands.length > 0 ? (
         <View style={styles.attachmentRow}>
@@ -384,24 +391,15 @@ export function ChatComposer({
         </View>
       </OverlaySheet>
       <OverlaySheet visible={skillsVisible} compact fitContent title={t('chat:composer.skillsPlugins')} testID="chat-skills-plugins" onClose={() => setSkillsVisible(false)}>
-        <View style={toolStyles.stack}>
-          <Text style={[toolStyles.sectionHeader, { color: palette.muted }]}>{t('chat:composer.skills')}</Text>
-          {skills.length > 0 ? skills.map((skill) => (
-            <View key={skill.id} style={[toolStyles.skillRow, { borderColor: palette.border, backgroundColor: palette.surfaceAlt }]}>
-              <Text style={[toolStyles.commandName, { color: palette.text }]}>{skill.name}</Text>
-              {skill.description ? <Text numberOfLines={3} style={[toolStyles.commandDescription, { color: palette.muted }]}>{skill.description}</Text> : null}
-            </View>
-          )) : <Text style={[toolStyles.emptyText, { color: palette.muted }]}>{t('chat:composer.noSkills')}</Text>}
-          <Text style={[toolStyles.sectionHeader, { color: palette.muted }]}>{t('chat:composer.plugins')}</Text>
-          {plugins.length > 0 ? plugins.map((plugin) => (
-            <View key={plugin.id ?? plugin.label} style={[toolStyles.skillRow, { borderColor: palette.border, backgroundColor: palette.surfaceAlt }]}>
-              <Text style={[toolStyles.commandName, { color: palette.text }]}>{plugin.label}</Text>
-              <Text style={[toolStyles.commandDescription, { color: plugin.state === 'failed' ? palette.danger : palette.muted }]}>
-                {plugin.state === 'failed' ? (plugin.detail ?? t('common:labels.unavailable')) : t('common:labels.active')}
-              </Text>
-            </View>
-          )) : <Text style={[toolStyles.emptyText, { color: palette.muted }]}>{t('chat:composer.noPlugins')}</Text>}
-        </View>
+        <ComposerSkillsPanel
+          skills={skills}
+          plugins={plugins}
+          palette={palette}
+          onSkillSelect={(skill) => {
+            setSkillsVisible(false);
+            onSkillSelect?.(skill);
+          }}
+        />
       </OverlaySheet>
       <PromptPicker
         visible={promptsVisible}
@@ -480,7 +478,4 @@ const toolStyles = StyleSheet.create({
   commandRow: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, gap: 2 },
   commandName: { fontSize: 14, fontWeight: '600' },
   commandDescription: { fontSize: 12 },
-  skillRow: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 12, padding: 12, gap: 3 },
-  sectionHeader: { fontSize: 12, fontWeight: '700', letterSpacing: 0.6, textTransform: 'uppercase', paddingTop: 4 },
-  emptyText: { fontSize: 13, paddingVertical: 4 },
 });

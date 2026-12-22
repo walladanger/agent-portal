@@ -88,6 +88,7 @@ Important behavior:
 - on V2 the server has no todo endpoint, so `currentTodos` derives from the accumulated `todowrite` tool records (`deriveTodosFromMessages`), not just the loaded window; V1 stays server-authoritative
 - permission and question entries are updated by SSE events, replies, and server list refreshes
 - current-session selectors only read the active or relevant session from these maps
+- the composer pill row derives linked pull requests (unique GitHub PR URLs anywhere in loaded message parts) and session artifacts (completed tool attachments and assistant file parts, excluding user uploads) from the loaded transcript window through `lib/opencode/session-links.ts`; it performs no extra server query or persistence and recalculates as loaded messages change
 
 ## Capabilities And Preferences State
 
@@ -589,6 +590,12 @@ Preference reconciliation then determines safe values for:
 - auto-approve UI state
 
 This logic prevents stale persisted provider/model values from breaking the UI when server capabilities change.
+
+## Backup Models And Failover
+
+`ChatPreferences.backupModelIds` stores up to three composite provider/model ids in user order; `askBeforeModelSwitch` gates automatic switching. Both are part of the connection-scoped preference set, persist with the workspace, and are mirrored into connection profiles so switching servers restores them.
+
+On send, `providers/model-failover.ts` builds the ordered candidates from the primary plus the backups. A model is skipped when the loaded catalog no longer lists it or when it cannot accept the current attachments. `sendPrompt` attempts the candidates in order only for provider/usage failures (`isModelFailoverError`) and only before the server accepts the prompt; a network timeout is never replayed. The successful model is written back through `updateChatPreferences`, so the next turn starts from the model that worked. When `askBeforeModelSwitch` is on, the candidate list stays at the primary and the normal failure surface is shown.
 
 ## Notification Tracking Data
 

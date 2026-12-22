@@ -17,9 +17,16 @@ fills the sheet's available height.
 
 `pending-prompts.tsx` renders provider-derived OpenCode 2 sending/waiting entries
 in a bounded, scrollable stack directly above the composer. It does not own
-prompt admission or delivery state. Waiting entries expose a close action that
-cancels the inbox item; when the composer is empty, its text moves back into the
-composer. Sending entries keep the action disabled until admission completes.
+prompt admission or delivery state. Waiting rows show their state and Steer or
+Append delivery label with an arrow/tray icon, a six-dot drag grip with a hover
+"Drag to reorder" tooltip, and a trash action that cancels the inbox item; when
+the composer is empty, its text moves back into the composer. Dragging a waiting
+grip moves it within the waiting suffix (the provider cancels the affected
+range and re-submits it in order with delivery and attachments intact; sending
+entries stay fixed). The ellipsis menu offers Edit message (cancels and restores
+text and attachments to the composer), Copy message, and Turn off queueing
+(sets `promptDelivery` to `steer`). Sending entries keep cancel/edit disabled
+and show a spinner in place of the trash while cancellation is in flight.
 
 `revert-notice.tsx` renders a muted session-level notice above the pending stack
 while a revert is staged. Its close action cancels the revert. The reverted
@@ -46,7 +53,8 @@ The goal is to make it possible to rebuild the UI tree without having to redisco
 - main chat screen controller
 - bridges provider state to presentational chat subcomponents
 - owns local UI state for draft, attachments, menu visibility, speaking state, snackbars, and voice draft capture
-- renders progressive edge-blur ramps: one at the top of the transcript and one anchored to the bottom of the chat body, just above the composer, so content fades gradually across the changes-chip gap
+- wraps the transcript in a `BlurTargetView` and renders overlapping progressive edge-blur strips at the top and bottom of the transcript; expo-blur's Android Dimezis renderer receives the target ref so the ramp actually blurs on Android 12+
+- layers full-edge dark washes above the header and composer (with the bottom wash resolving to near black at the screen bottom) so the blur reads as one smooth transition with no hard edge lines
 - renders the chat approval alert for `approvals.mcpAuth` (MCP authentication required) with Open link and Dismiss actions
 
 ### Important local state
@@ -80,13 +88,14 @@ The goal is to make it possible to rebuild the UI tree without having to redisco
 - route fork, revert, and revert-cancel actions
 - place a reverted user prompt in the composer for editing; sending commits the staged revert
 - discard a waiting steer/queue prompt and move its text into an empty composer
+- offer pending-prompt edit, copy and turn-off-queueing actions, drag reorder and message-card edit/copy/turn-off-queueing actions through `use-pending-prompt-actions.ts`, which owns session-guarded edit restoration, clipboard feedback, reorder error feedback and the queueing preference switch
 
 ### Main child components
 
 - `ChatHeader`
 - `ChatLibrary`
 - `TranscriptList`, `ChangesOverlay`, `PendingInteractions` (from `components/chat/content/`)
-- `PendingPrompts`, `RevertNotice`
+- `PendingPrompts`, `RevertNotice`, `SessionPills`
 - `ChatComposer`
 - `Snackbar`
 
@@ -94,7 +103,7 @@ The goal is to make it possible to rebuild the UI tree without having to redisco
 
 ### Responsibility
 
-- `transcript-list.tsx`: render transcript area, empty states, connection issues, running indicators, and load older history on scroll-up; revert status and cancellation live in the composer notice instead of the transcript footer
+- `transcript-list.tsx`: render transcript area, empty states, connection issues, running indicators, and load older history on scroll-up; thread copy, edit-message and turn-off-queueing callbacks into message rows; revert status and cancellation live in the composer notice instead of the transcript footer
 - `changes-overlay.tsx`: render the Files changed overlay with refresh, scope selection, and diff accordions
 - `pending-interactions.tsx`: render server-owned tasks, permissions, and questions, including the compact progress view
 
@@ -108,7 +117,7 @@ declared once, at the leaves.
 - Chat keeps its transcript and pending cards mounted while changes are reviewed.
 - transcript messages use FlashList virtualization; it starts at the bottom, follows additions only from the bottom, and preserves the visible position otherwise. Because FlashList measures progressively, the tail is re-asserted across a few frames on a session switch or data change, and the list re-applies its tail/offset when the Chat tab regains focus or the app returns to the foreground, so an Android detach or background/lock cannot leave it at the top or undrawn. A starter-prompt card is shown only for a session with no transcript content; the skeleton is shown only for a cold fetch with no held records. The initial pull backfills until 10 entries are displayable at the configured verbosity, so a tool-heavy tail cannot leave the view blank.
 - Transcript verbosity (`basic`/`reasoning`/`verbose`) controls which native timeline records render. Details are first-class rows (`cards/collapsible-detail.tsx`): contiguous same-tool calls (or contiguous reasoning) merge into one collapsible whose content grows as streamed calls arrive, a message bubble breaks the group, and hidden file-mutating tools are skipped before grouping. Non-shell groups use the shared markdown renderer; shell groups render one raw, non-copyable bash block (`$ command` + output per call) with a single-line `Running <command>` header. Group rows use the assistant bubble width. V1-only subtask/step/agent details and the `step-finish` usage marker are never rendered; `edit`/`write`/`multiedit`/`apply_patch` details are hidden.
-- A centered changes chip above the composer shows file count and green additions/red deletions for the selected scope. It hides at zero files and omits line totals for filename-only patches. Tapping opens the shared Files changed overlay with refresh, source selection, and diff accordions. Changes use a compact bottom sheet (55% of the viewport where safe areas permit), a centered file-count title, close icon, and a three-dot source button instead of separate summary/source cards.
+- A centered row of compact pills above the composer summarizes the session: Diff (green additions and red deletions for the selected scope, omitting line totals for filename-only patches), PRs (unique GitHub pull-request links found in the loaded transcript), and Artifacts (completed tool attachments and assistant file parts). Each pill hides at zero; Diff opens the shared Files changed overlay, PRs lists linked pull requests and opens them on GitHub, and Artifacts lists produced files and opens the shared attachment preview. Changes use a compact bottom sheet (55% of the viewport where safe areas permit), a centered file-count title, close icon, and a three-dot source button instead of separate summary/source cards.
 - Changes overlay scopes: `Turn` (per-turn snapshot diff, with a picker when multiple turns have diffs), `Uncommitted`, and `Branch` (VCS working tree / default-branch diffs)
 - displays starter prompts only when the selected session has no transcript content at all
 
@@ -124,7 +133,7 @@ declared once, at the leaves.
 - open the existing agent selector from the mode tile
 - open the model picker from the Model panel, with a reasoning slider above model search
 - the `+` sheet scrolls within the safe-area bounds when its content exceeds the available half-screen height
-- the `+` sheet also hosts a **Slash commands** folder (grouped by the command's agent, or General; tapping a row fills `/{name} `) and a **Skills & plugins** panel listing server-reported skills and plugins. OpenCode 2 reports both; OpenCode 1 reports none, so the panel shows its empty state
+- the `+` sheet also hosts a **Slash commands** folder (grouped by the command's agent, or General; tapping a row fills `/{name} `) and a **Skills & plugins** panel listing server-reported skills and plugins. Each skill row is a full-width pressable that activates the skill for the active session through the native `session.skill` API (creating/selecting a session first when needed). OpenCode 2 reports skills and plugins; OpenCode 1 reports none, so the panel shows its empty state
 - completed assistant bubbles show the output token count and tokens/second derived from step token counts and part timings (a live `~rate tok/s` estimate appears while streaming)
 - dismiss the keyboard when opening selectors while preserving the parent-owned draft; model picker dismisses on Back/Escape or session/tab changes
 - render optional conversation banner
@@ -164,6 +173,7 @@ type ChatComposerProps = {
   updateChatPreferences: (patch: Partial<ChatPreferences>) => void
   commands: Command[]
   onCommandSelect: (command: string) => void
+  onSkillSelect?: (skill: SkillInfo) => void
 }
 ```
 
@@ -172,9 +182,19 @@ type ChatComposerProps = {
 - todos are server-owned and displayed in the chat overlay with disabled status icons; the UI has no todo mutation action
 - typing `/` shows up to six matching server commands; selecting one fills the draft
 - the `+` menu's Slash commands folder lists every server command, grouped by agent, so the full inventory is reachable without typing
-- the `+` menu's Skills & plugins panel lists server-reported skills and plugin states; it is empty on OpenCode 1
+- the `+` menu's Skills & plugins panel lists server-reported skills and plugin states; tapping anywhere on a skill row activates that skill for the current chat, and the panel is empty on OpenCode 1
 - model selection uses a searchable sheet grouped by provider; its reasoning slider shows server variants for the selected OpenCode 2 model, including a synthetic Default, and stays hidden when that model has none; OpenCode 1 retains its legacy Low/Default/High prompt-hint slider
 - the composer trigger includes the selected variant in its accessible name when the model provides variants
+
+## `components/chat/session-pills.tsx`
+
+### Responsibility
+
+- render the compact Diff, PRs, and Artifacts pills directly above the composer, each hidden at zero
+- keep the shared task-progress FAB inline and vertically centered beside the pill row
+- open the existing Files changed overlay from Diff without remounting the composer
+- open lightweight list overlays for linked pull requests and artifacts, and open external GitHub links or the shared attachment preview from a row
+- own only local overlay visibility; counts and items are derived from provider transcript state in `lib/opencode/session-links.ts`
 
 ## `components/chat/model-picker.tsx`
 
@@ -186,6 +206,7 @@ type ChatComposerProps = {
 - own only local modal visibility and search-query state; when the caller passes `open`/`onOpenChange` the modal is controlled (the `+` menu's Model panel drives it), otherwise it is uncontrolled (the composer trigger)
 - return the selected `ModelOption` to the composer, which persists it through the provider
 - render the shared numeric slider for the selected model's server variants, or the legacy Low/Default/High reasoning hint on OpenCode 1
+- open a nested "Backup models" editor from the model list: up to three ordered backups, reorder/remove, add from the same searchable catalog, and an "Ask before switching" toggle. The selection is persisted by the composer/provider; the picker owns only the nested view and query state.
 - the transparent `Modal` sheet wraps its content in `GestureHandlerRootView` and dismisses on a downward header drag via the shared `useSwipeDismiss` helper, matching `OverlaySheet`
 
 ## `components/chat/chat-header.tsx`
@@ -232,6 +253,7 @@ type ChatHeaderProps = {
 - `scrollable={false}` lets embedded virtualized lists own scrolling without a nested ScrollView
 - a full-screen `KeyboardAvoidingView` with `behavior="padding"` contains the sheet; the sheet and its scroll area shrink within the visible space so focused inputs (including the speech locale) stay reachable above the keyboard
 - dismisses on a downward header drag through the shared `useSwipeDismiss` helper, which owns the Pan gesture, threshold set, sheet-height measurement, and backdrop fade; the transparent `Modal` bottom sheets (model picker, select) reuse the same helper
+- content-sized/compact sheets (`fitContent` or `compact`) and the model/select modal sheets can be swiped up from their resting height to near the top of the screen; one downward header swipe returns the sheet to its resting height and a second downward swipe dismisses it
 
 ## `components/ui/tile-grid.tsx`
 
@@ -296,6 +318,7 @@ Responsibility:
 - the role label, timestamp and message tools (copy, read-aloud, fork, revert, jump-to-start/end) render in a meta row at the bottom of the bubble, below the text and summary chips
 - the meta row wraps and shrinks inside the bubble, so long token-rate labels and full timestamps never clip against the bubble edge
 - an explicit copy button keeps copying available without capturing table-scroll gestures; taps still dismiss the keyboard
+- an ellipsis action menu beside the meta row offers Edit message (user messages only; restores text and file attachments to the composer), Copy message, and Turn off queueing (sets `promptDelivery` to `steer`)
 
 ## `components/chat/chat-markdown.tsx`
 
@@ -307,6 +330,7 @@ Responsibility:
 ### Supported formatting
 
 - Transcript Markdown text and line spacing follow the persisted chat text-size preference.
+- Inline code has no highlight box: it renders transparent with a soft shade mixed from the text and accent colors, in the bundled JetBrains Mono code face (when loaded).
 - GitHub-flavored Markdown, including tables, ordered and unordered lists, links, emphasis, blockquotes, and fenced code blocks
 - native text selection and link handling on iOS/Android, plus semantic HTML rendering on web
 
@@ -737,7 +761,9 @@ Behavior:
   and shrinks the sheet/list so long filtered lists stay scrollable
 - the modal sheet wraps its content in `GestureHandlerRootView` and dismisses on
   a downward header drag via the shared `useSwipeDismiss` helper, matching
-  `OverlaySheet`
+  `OverlaySheet`; upward drags expand the sheet to near the top of the screen,
+  a downward drag returns it to its resting height, and a second downward drag
+  dismisses it
 
 ### Prop contract
 
@@ -918,7 +944,7 @@ But parity is easiest if these responsibilities remain separated:
 
 ## UX simplification contracts
 
-- `ChatView` creates the shared task-progress FAB and owns progress-overlay visibility. It renders the FAB beside the changes chip when visible; `PendingInteractions` renders it floating at the bottom-right otherwise and retains the detailed progress overlay. The detailed progress overlay remains available. Patch summary chips open the Files changed overlay and select their parent user turn when that message is present in the current session; otherwise the existing changes scope is retained. `TranscriptMessage` memoization includes the review callback to keep the session mapping current.
+- `ChatView` creates the shared task-progress FAB and owns progress-overlay visibility. It renders the FAB beside the session pills row when any pill is visible; `PendingInteractions` renders it floating at the bottom-right otherwise and retains the detailed progress overlay. The detailed progress overlay remains available. Patch summary chips open the Files changed overlay and select their parent user turn when that message is present in the current session; otherwise the existing changes scope is retained. `TranscriptMessage` memoization includes the review callback to keep the session mapping current.
 - The chat library's connection-wide group is Running & recent, with an explicit Running indicator. Deduplicated chats do not create an empty Chats section. Search-empty copy is distinct from a truly empty library.
 - `components/project/files-panel.tsx` owns one FlashList for browser entries and changed-file rows, with search, breadcrumbs, status and branch/title content in its header. It renders provider-owned changed-file statuses immediately. Added/modified files use the existing reader; deleted rows explain unavailable content. Button and keyboard search share one guarded handler. Query, submitted query, loading, and failure presentation are local and reset with the connection/project key; results remain provider-owned.
 - Setup has one guarded Connect & continue action through `switchConnection`. Input survives failures; connection controls and Skip are disabled while submitting. The shared Scan QR code/Manual chooser precedes the manual form.
@@ -936,7 +962,7 @@ The composer microphone starts direct speech-to-text dictation into the draft, p
 
 Composer spacing uses 8px side margins and 6px top/bottom gaps (6px sides and 4px gaps in slim mode), with 8px/4px card top/bottom padding. It does not add another bottom safe-area inset because the visible tab bar owns that inset. Keyboard avoidance and tab visibility remain unchanged.
 
-Task progress is a 48px Paper FAB. When the changes chip is visible, the FAB sits on its right in the same row, vertically centered; symmetric space on the left keeps the chip centered. Without a changes chip, progress floats at the chat area's bottom-right. Its standard circle-slice icon fills in eight stages from the provider-owned completion ratio, becoming a checkmark when all tasks complete. Its translated accessible name contains completed/total counts. Tapping retains the existing detailed overlay. It hides while a permission/question blocks the chat. Only the chip-visible row reserves layout space; the standalone FAB is positioned absolutely on the right and reserves no transcript row or extra padding. Only blocking-card clearance remains.
+Task progress is a 48px Paper FAB. When the session pills row is visible, the FAB sits on its right in the same row, vertically centered; symmetric space on the left keeps the pills centered. Without the pills row, progress floats at the chat area's bottom-right. Its standard circle-slice icon fills in eight stages from the provider-owned completion ratio, becoming a checkmark when all tasks complete. Its translated accessible name contains completed/total counts. Tapping retains the existing detailed overlay. It hides while a permission/question blocks the chat. Only the pills-visible row reserves layout space; the standalone FAB is positioned absolutely on the right and reserves no transcript row or extra padding. Only blocking-card clearance remains.
 
 Changes review dismisses the keyboard without remounting the transcript or composer. Session changes and blocking permission/question requests close review and its source picker. Switching to an empty scope keeps an already open review available; closing it hides the chip until changes exist.
 

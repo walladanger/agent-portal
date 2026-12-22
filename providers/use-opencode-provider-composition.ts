@@ -225,6 +225,7 @@ export function useOpencodeProviderComposition(input: WorkspaceRuntimeInput) {
     ...project,
     client,
     isCurrentClient,
+    updateChatPreferences: capabilities.updateChatPreferences,
     refreshMessages: inbox.refreshMessages,
     summarizeSessionTitle: sessionActions.summarizeSessionTitle,
   });
@@ -360,6 +361,7 @@ export function useOpencodeProviderComposition(input: WorkspaceRuntimeInput) {
     dismissMcpAuth,
     pendingPromptsBySession: inbox.pendingPromptsBySession,
     cancelPrompt: inbox.cancelPrompt,
+    reorderPrompts: inbox.reorderPrompts,
     ...terminal,
     ...worktree,
     ...mcp,

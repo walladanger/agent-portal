@@ -106,6 +106,7 @@ describe('native input regressions', () => {
       '@/components/chat/prompt-picker': { PromptPicker: 'PromptPicker' },
       '@/lib/chat-prompts': { resolvePromptLibrary: () => [] },
       '@/components/chat/attachment-strip': { AttachmentStrip: 'AttachmentStrip' },
+      '@/components/chat/composer-skills': { ComposerSkillsPanel: 'ComposerSkillsPanel' },
       '@/components/chat/chat-view-styles': { styles, slimStyles: {} },
       '@/components/chat/chat-view-utils': { getAutoApproveIcon: () => 'shield', getModelVariantLabel: () => '', REASONING_OPTIONS: [] },
     });

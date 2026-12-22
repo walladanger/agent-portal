@@ -85,6 +85,11 @@ export function hookRuntime() {
   };
 }
 
+/**
+ * A promise plus its out-of-band resolvers, for tests that need to settle a
+ * promise after mounting a hook.
+ * @returns {{ promise: Promise<unknown>, resolve: (value?: unknown) => void, reject: (reason?: unknown) => void }}
+ */
 export function deferred() {
   let resolve, reject;
   const promise = new Promise((yes, no) => { resolve = yes; reject = no; });

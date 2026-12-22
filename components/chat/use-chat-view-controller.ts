@@ -12,6 +12,7 @@ import { workspaceKey } from '@/providers/workspace-types';
 import { getConnectionScope, getConnectionUiScope } from '@/lib/connection-scope';
 import { type TranscriptEntry } from '@/lib/opencode/format';
 import { buildTranscriptRows, getTurnPatchDetails, getUserTurnForMessage, isTranscriptDisplayMessage } from '@/lib/opencode/transcript';
+import { extractLinkedPullRequests, extractSessionArtifacts } from '@/lib/opencode/session-links';
 import { getLatestContextTokens } from '@/lib/opencode/usage';
 import { openVoiceSettingsAsync } from '@/lib/voice/permissions';
 import { speakText, stopSpeaking } from '@/lib/voice/speech-output';
@@ -47,9 +48,9 @@ export function useChatViewController() {
   const { approvals } = useApprovals();
   const { conversation, clearConversationFeedback, toggleConversationMode } = useConversation();
   const {
-    pendingPrompts, cancelPrompt, abortSession, clearPromptError, commands, skills, plugins, currentDiffs, currentDiffScope, currentMessages,
+    pendingPrompts, pendingPromptActions, abortSession, clearPromptError, commands, skills, plugins, currentDiffs, currentDiffScope, currentMessages,
     currentPendingPermissions, currentPendingQuestions, currentTodos, currentTranscript, currentUsage,
-    diffTurns, executeCommand, isRefreshingDiffs, isRefreshingMessages,
+    diffTurns, executeCommand, activateSkill, isRefreshingDiffs, isRefreshingMessages,
     latestAssistantTurnUsage, promptError, refreshDiffs, rejectQuestion,
     replyToPermission, replyToQuestion, selectDiffMessage, selectedDiffMessageId, sendPrompt,
     sendingState, setAutoApprove, setDiffScope, transcriptPaging, sharedInput,
@@ -61,7 +62,7 @@ export function useChatViewController() {
   const {
     cancelingPromptId, clearRevertPrefill, handleCancelPendingPrompt, handleCancelRevert, handleRevertMessage, isCancelingRevert,
   } = useChatComposerNotices({
-    cancelPrompt,
+    cancelPrompt: pendingPromptActions.cancel,
     currentSessionId,
     inputRef,
     revertSession,
@@ -132,6 +133,8 @@ export function useChatViewController() {
     : 0);
   const diffAdditions = currentDiffs.reduce((sum, diff) => sum + diff.additions, 0);
   const diffDeletions = currentDiffs.reduce((sum, diff) => sum + diff.deletions, 0);
+  const linkedPullRequests = useMemo(() => extractLinkedPullRequests(currentMessages), [currentMessages]);
+  const sessionArtifacts = useMemo(() => extractSessionArtifacts(currentMessages), [currentMessages]);
   const selectedAgentLabel = useMemo(
     () => availableAgents.find((agent) => agent.id === chatPreferences.mode)?.label || chatPreferences.mode,
     [availableAgents, chatPreferences.mode],
@@ -302,6 +305,18 @@ export function useChatViewController() {
     } finally { submittingRef.current = false; }
   }, [activeProject, capture, clearRevertPrefill, commands, connection.status, currentSessionId, ensureActiveSession, executeCommand, sendPrompt, t]);
 
+  const handleActivateSkill = useCallback(async (skill: { id: string }) => {
+    if (!activeProject || connection.status !== 'connected') return;
+    try {
+      setSendFeedback(undefined);
+      const sessionId = currentSessionId || (await ensureActiveSession());
+      if (!sessionId) return;
+      await activateSkill(sessionId, skill.id);
+    } catch (error) {
+      setSendFeedback(error instanceof Error ? error.message : t('chat:view.couldNotSend'));
+    }
+  }, [activateSkill, activeProject, connection.status, currentSessionId, ensureActiveSession, t]);
+
   useEffect(() => {
     Keyboard.dismiss();
     // eslint-disable-next-line react-hooks/set-state-in-effect -- session changes dismiss local review UI.
@@ -454,8 +469,8 @@ export function useChatViewController() {
       currentPendingPermissions, currentPendingQuestions, currentSessionId, currentTodos,
       diffAdditions, diffCount, diffDeletions, diffDetails, diffTurns, transcriptRows,
       expandedDiffId, hasTranscriptMessages, isCancelingRevert, isRefreshingDiffs, isRefreshingMessages,
-      pendingInteractions, pendingPrompts, progressIcon, progressVisible, retryAttempt,
-      running, selectedDiffMessageId, speakingMessageId, transcriptPaging,
+      linkedPullRequests, pendingInteractions, pendingPrompts, progressIcon, progressVisible, retryAttempt,
+      running, selectedDiffMessageId, sessionArtifacts, speakingMessageId, transcriptPaging,
     },
     composer: {
       attachments, availableAgents, chatPreferences, commands, skills, plugins, draft,
@@ -470,7 +485,7 @@ export function useChatViewController() {
     },
     actions: {
       buildSendErrorDetails, clearConversationFeedback, clearPromptError, dismissFailedInput,
-      forkSession, handleAbort, handleAttach, handleCancelPendingPrompt, handleCancelRevert,
+      forkSession, handleAbort, handleActivateSkill, handleAttach, handleCancelPendingPrompt, handleCancelRevert,
       handleConfirmStopConversation, handleCopyMessage, handleNewSession, handleReviewChanges,
       handleRevertMessage, handleSendPrompt, handleSpeakEntry, handleToggleRecording,
       handleVoiceRecovery, recoverFailedInput, refreshDiffs, rejectQuestion, replyToPermission,

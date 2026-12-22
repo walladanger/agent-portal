@@ -9,6 +9,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -74,6 +75,7 @@ export function NativeSelect<T extends string>({
   useUpdateBlocker(visible);
   const keyboardHeight = useKeyboardHeight(visible && searchable);
   const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
 
   const selectedOption = useMemo(
     () => options.find((option) => option.value === selectedValue),
@@ -93,6 +95,7 @@ export function NativeSelect<T extends string>({
     visible,
     enabled: true,
     onDismiss: close,
+    expandedHeight: Math.max(0, windowHeight - insets.top - 8),
   });
 
   const handleSelect = useCallback(

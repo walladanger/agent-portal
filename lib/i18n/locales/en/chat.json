@@ -29,6 +29,7 @@
     "couldNotRevert": "Could not revert session.",
     "couldNotRestore": "Could not restore the session.",
     "couldNotCancelPending": "Could not discard that pending message.",
+    "couldNotReorderPending": "Could not reorder pending messages.",
     "couldNotUpdateAutoApprove": "Could not update auto-approve.",
     "sendError": {
       "title": "OpenCode send failed",
@@ -233,6 +234,24 @@
     "noMatchingModels": "No matching models",
     "emptyHint": "Try a model or provider name."
   },
+  "backupModels": {
+    "title": "Backup models",
+    "description": "Up to three backups. If the primary model is unavailable, the first available backup takes over in this order.",
+    "ask": "Ask before switching",
+    "order": "Order",
+    "add": "Add backup model",
+    "addTitle": "Choose a backup model",
+    "empty": "No backup models yet",
+    "entry": "Backup models",
+    "entryValue_one": "{{count}} backup",
+    "entryValue_many": "{{count}} backups",
+    "entryValue_other": "{{count}} backups",
+    "unavailable": "Unavailable",
+    "moveUp": "Move {{name}} up",
+    "moveDown": "Move {{name}} down",
+    "remove": "Remove {{name}}",
+    "hint": "When a provider error or usage limit stops the primary model, the first available backup takes over. The switch stays until you pick another model."
+  },
   "starter": {
     "title": "Start a new task",
     "description": "Keep the prompt specific and OpenCode will inspect the project, show progress, and stream back file changes.",
@@ -287,6 +306,19 @@
     "filesChangedCompact_many": "{{files}} files changed, +{{additions}} / -{{deletions}}",
     "filesChangedCompact_other": "{{files}} files changed, +{{additions}} / -{{deletions}}"
   },
+  "pills": {
+    "diff": "Diff",
+    "prs": "PRs",
+    "artifacts": "Artifacts",
+    "prsTitle": "Pull requests",
+    "artifactsTitle": "Artifacts",
+    "openPrs": "Pull requests linked in this session: {{total}}",
+    "openArtifacts": "Session artifacts: {{total}}",
+    "noPrs": "No pull requests linked in this session.",
+    "noArtifacts": "No artifacts in this session.",
+    "openPullRequest": "Open {{label}} on GitHub",
+    "openArtifact": "Open {{name}}"
+  },
   "session": {
     "chooseProject": "Choose a project",
     "selectProject": "Select a project in the Projects tab to open its chat context.",
@@ -311,7 +343,12 @@
   "pendingPrompts": {
     "sending": "Sending…",
     "waiting": "Waiting to be used…",
-    "cancel": "Discard pending message"
+    "cancel": "Discard pending message",
+    "dragToReorder": "Drag to reorder",
+    "edit": "Edit message",
+    "copy": "Copy message",
+    "turnOffQueueing": "Turn off queueing",
+    "actions": "Message actions"
   },
   "revertNotice": {
     "title": "Reverted from this message",

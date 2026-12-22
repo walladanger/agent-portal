@@ -89,4 +89,40 @@ describe('transcript empty state', () => {
     const list = update({ hasOlderMessages: false });
     expect(list.props.ListEmptyComponent.type).toBe('Card');
   });
+
+  it('threads message edit and turn-off-queueing callbacks into transcript rows', async () => {
+    const onCopyMessage = vi.fn();
+    const onEditMessage = vi.fn();
+    const onTurnOffQueueing = vi.fn();
+    const { list } = await mountTranscriptList({ onCopyMessage, onEditMessage, onTurnOffQueueing });
+    expect(list.props.extraData).toMatchObject({ onEditMessage, onTurnOffQueueing });
+
+    const messageElement = (node: any): any => {
+      if (!node || typeof node !== 'object') return undefined;
+      if (Array.isArray(node)) {
+        for (const child of node) {
+          const found = messageElement(child);
+          if (found) return found;
+        }
+        return undefined;
+      }
+      if (node.type === 'TranscriptMessage') return node;
+      return messageElement(node.props?.children);
+    };
+    const user = { id: 'm1', role: 'user', text: 'hello', createdAt: 1, details: [] };
+    const userRow = list.props.renderItem({ item: { type: 'message', key: 'message:m1', entry: user } });
+    const userMessage = messageElement(userRow);
+    expect(userMessage?.props.onEdit).toBeTypeOf('function');
+    expect(userMessage?.props.onTurnOffQueueing).toBe(onTurnOffQueueing);
+    userMessage.props.onCopy();
+    expect(onCopyMessage).toHaveBeenCalledWith(user);
+    userMessage.props.onEdit();
+    expect(onEditMessage).toHaveBeenCalledWith(user);
+    userMessage.props.onTurnOffQueueing();
+    expect(onTurnOffQueueing).toHaveBeenCalledOnce();
+
+    const assistantRow = list.props.renderItem({ item: { type: 'message', key: 'message:a1', entry: { ...user, id: 'a1', role: 'assistant' } } });
+    const assistantMessage = messageElement(assistantRow);
+    expect(assistantMessage?.props.onEdit).toBeUndefined();
+  });
 });

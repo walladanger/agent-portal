@@ -29,6 +29,7 @@
     "couldNotRevert": "Die Sitzung konnte nicht zurückgesetzt werden.",
     "couldNotRestore": "Die Sitzung konnte nicht wiederhergestellt werden.",
     "couldNotCancelPending": "Diese ausstehende Nachricht konnte nicht verworfen werden.",
+    "couldNotReorderPending": "Ausstehende Nachrichten konnten nicht umsortiert werden.",
     "couldNotUpdateAutoApprove": "Die automatische Genehmigung konnte nicht aktualisiert werden.",
     "sendError": {
       "title": "Senden in OpenCode fehlgeschlagen",
@@ -233,6 +234,24 @@
     "noMatchingModels": "Keine passenden Modelle",
     "emptyHint": "Versuch einen Modell- oder Anbieternamen."
   },
+  "backupModels": {
+    "title": "Backup-Modelle",
+    "description": "Bis zu drei Backups. Wenn das Hauptmodell nicht verf?gbar ist, ?bernimmt das erste verf?gbare Backup in dieser Reihenfolge.",
+    "ask": "Vor dem Wechsel fragen",
+    "order": "Reihenfolge",
+    "add": "Backup-Modell hinzuf?gen",
+    "addTitle": "Backup-Modell ausw?hlen",
+    "empty": "Noch keine Backup-Modelle",
+    "entry": "Backup-Modelle",
+    "entryValue_one": "{{count}} Backup",
+    "entryValue_many": "{{count}} Backups",
+    "entryValue_other": "{{count}} Backups",
+    "unavailable": "Nicht verf?gbar",
+    "moveUp": "{{name}} nach oben verschieben",
+    "moveDown": "{{name}} nach unten verschieben",
+    "remove": "{{name}} entfernen",
+    "hint": "Wenn ein Anbieterfehler oder ein Nutzungslimit das Hauptmodell stoppt, ?bernimmt das erste verf?gbare Backup. Der Wechsel bleibt, bis du ein anderes Modell w?hlst."
+  },
   "starter": {
     "title": "Neue Aufgabe starten",
     "description": "Formuliere die Eingabeaufforderung konkret, dann untersucht OpenCode den Projekt, zeigt den Fortschritt an und streamt Dateiänderungen zurück.",
@@ -287,6 +306,19 @@
     "filesChangedCompact_many": "{{files}} Dateien geändert, +{{additions}} / -{{deletions}}",
     "filesChangedCompact_other": "{{files}} Dateien geändert, +{{additions}} / -{{deletions}}"
   },
+  "pills": {
+    "diff": "Diff",
+    "prs": "PRs",
+    "artifacts": "Artefakte",
+    "prsTitle": "Pull Requests",
+    "artifactsTitle": "Artefakte",
+    "openPrs": "Mit dieser Sitzung verknüpfte Pull Requests: {{total}}",
+    "openArtifacts": "Sitzungsartefakte: {{total}}",
+    "noPrs": "Keine Pull Requests mit dieser Sitzung verknüpft.",
+    "noArtifacts": "Keine Artefakte in dieser Sitzung.",
+    "openPullRequest": "{{label}} auf GitHub öffnen",
+    "openArtifact": "{{name}} öffnen"
+  },
   "session": {
     "chooseProject": "Projekt wählen",
     "selectProject": "Wähle im Tab Projekte ein Projekt aus, um dessen Chat-Kontext zu öffnen.",
@@ -311,7 +343,12 @@
   "pendingPrompts": {
     "sending": "Wird gesendet…",
     "waiting": "Wartet auf Berücksichtigung…",
-    "cancel": "Ausstehende Nachricht verwerfen"
+    "cancel": "Ausstehende Nachricht verwerfen",
+    "dragToReorder": "Zum Umsortieren ziehen",
+    "edit": "Nachricht bearbeiten",
+    "copy": "Nachricht kopieren",
+    "turnOffQueueing": "Warteschlange deaktivieren",
+    "actions": "Nachrichtenaktionen"
   },
   "revertNotice": {
     "title": "Ab dieser Nachricht zurückgesetzt",
