@@ -65,6 +65,12 @@ jobs:
           ref: ${{ inputs.ref || '' }}
           fetch-depth: 0
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
       - name: Compute version metadata
         id: meta
         shell: bash
@@ -75,7 +81,7 @@ jobs:
           BASE_FLOOR=$(( 89 + ${MAX_TEST:-1} ))
           if [ "$BASE_FLOOR" -lt 91 ]; then BASE_FLOOR=91; fi
           VERSION_CODE=$(( BASE_FLOOR + GITHUB_RUN_NUMBER ))
-          BASE_VERSION="1.1.0"
+          BASE_VERSION="$(node -p "require('./package.json').version")"
           SHORT_SHA="$(git rev-parse --short HEAD)"
           echo "EXPO_APP_VERSION=$BASE_VERSION" >> "$GITHUB_ENV"
           echo "EXPO_ANDROID_VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
@@ -83,12 +89,6 @@ jobs:
           echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
           echo "short_sha=$SHORT_SHA" >> "$GITHUB_OUTPUT"
           echo "Building version $BASE_VERSION (versionCode $VERSION_CODE) @ $SHORT_SHA"
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
 
       - name: Setup Java
         uses: actions/setup-java@v5
