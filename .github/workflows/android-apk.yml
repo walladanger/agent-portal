@@ -214,11 +214,13 @@ jobs:
       - name: Collect and verify APK
         id: apk
         shell: bash
+        env:
+          SIGNING_MODE: ${{ steps.signing.outputs.mode }}
         run: |
           set -eo pipefail
           if [ "$VARIANT" = development ]; then SRC=android/app/build/outputs/apk/debug/app-debug.apk; else SRC=android/app/build/outputs/apk/release/app-release.apk; fi
           SUFFIX=""
-          if [ "${{ steps.signing.outputs.mode }}" = debug ]; then SUFFIX="-debug-signed"; fi
+          if [ "$SIGNING_MODE" = debug ]; then SUFFIX="-debug-signed"; fi
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then LABEL="${GITHUB_REF_NAME}"; else LABEL="$(git rev-parse --short HEAD)"; fi
           if [ -n "$TEST_NUMBER" ]; then
             NAME="agent-portal-test-${TEST_NUMBER}.apk"
@@ -285,19 +287,21 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          APK_PATH: ${{ steps.apk.outputs.path }}
+          TARGET_REF: ${{ inputs.ref || github.ref_name }}
         run: |
           set -eo pipefail
           TAG="agent-portal-test-${TEST_NUMBER}"
           SHA="$(git rev-parse HEAD)"
           NAME="${EXPO_APP_NAME:-Agent Portal}"
           PKG="${EXPO_ANDROID_PACKAGE:-com.walladanger.agentportal}"
-          gh release create "$TAG" "${{ steps.apk.outputs.path }}" --prerelease --target "$SHA" \
+          gh release create "$TAG" "$APK_PATH" --prerelease --target "$SHA" \
             --title "Agent Portal test #${TEST_NUMBER}" \
             --notes "**Agent Portal test #${TEST_NUMBER}**: Android test build. It is not a production release.
 
           - Version **${VERSION_NAME_OVERRIDE}** (versionCode ${VERSION_CODE_OVERRIDE}).
           - Package \`${PKG}\`, display name **${NAME}**.
-          - Built from \`${{ inputs.ref || github.ref_name }}\` @ ${SHA::7}.
+          - Built from \`${TARGET_REF}\` @ ${SHA::7}.
 
           Install: download \`agent-portal-test-${TEST_NUMBER}.apk\` and allow installs from your browser.
 
