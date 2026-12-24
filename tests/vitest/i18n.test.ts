@@ -168,10 +168,12 @@ describe('i18n locale contract', () => {
     // The bundled registry is generated from the folders, so a stale file means a
     // language or namespace changed without regenerating.
     const { buildResourcesSource } = await import(new URL('../../scripts/gen-i18n.mjs', import.meta.url).href);
-    const resourcesSource = await readFile(new URL('lib/i18n/resources.ts', root), 'utf8');
+    // Compare with normalized line endings: on Windows checkouts with
+    // core.autocrlf=true the file has CRLF while the generator emits LF.
+    const resourcesSource = (await readFile(new URL('lib/i18n/resources.ts', root), 'utf8')).replaceAll('\r\n', '\n');
     assert.equal(
       resourcesSource,
-      await buildResourcesSource(),
+      (await buildResourcesSource()).replaceAll('\r\n', '\n'),
       'lib/i18n/resources.ts is out of date; run `npm run gen:i18n`.',
     );
 
