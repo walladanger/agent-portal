@@ -1,10 +1,9 @@
 name: Validate
 
-# Single source of truth for the pre-release gate. Called by pr-validate.yml,
-# build.yml, and ios-release.yml so the checks cannot drift apart.
+# Single source of truth for the pre-release gate. Called by pr-validate.yml
+# (the only pull_request entrypoint, to avoid running the suite twice per PR)
+# so the checks cannot drift apart.
 on:
-  pull_request:
-    branches: [main]
   workflow_dispatch:
   workflow_call:
     inputs:
@@ -19,7 +18,6 @@ permissions:
 
 jobs:
   validate:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
       contents: read
