@@ -1,10 +1,9 @@
 name: Validate
 
-# Single source of truth for the pre-release gate. Called by pr-validate.yml,
-# build.yml, and ios-release.yml so the checks cannot drift apart.
+# Single source of truth for the pre-release gate. Called by pr-validate.yml
+# (the only pull_request entrypoint, to avoid running the suite twice per PR)
+# so the checks cannot drift apart.
 on:
-  pull_request:
-    branches: [main]
   workflow_dispatch:
   workflow_call:
     inputs:
@@ -17,10 +16,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
 
@@ -45,6 +48,18 @@ jobs:
 
       - name: Validate fake server harness
         run: npm run test:fake-server:self
+
+      - name: Resolve Playwright version
+        id: playwright-version
+        run: echo "version=$(node -p "require('./package-lock.json').packages['node_modules/@playwright/test'].version")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}
+          restore-keys: |
+            playwright-${{ runner.os }}-
 
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium

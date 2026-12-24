@@ -238,6 +238,8 @@ so Remove/Reset is not offered for a repository's own checkout.
 
 `.github/workflows/pr-validate.yml` runs the same validate steps on pull requests targeting `main`, so contributor branches get the static, fake-server, and Playwright gates before review. It does not build or publish releases, and it cancels superseded runs for the same PR.
 
+`.github/workflows/dependency-review.yml` runs the SHA-pinned `actions/dependency-review-action` on pull requests targeting `main` (read-only token, 10-minute timeout, cancels superseded runs per PR). It fails a PR when its dependency changes introduce vulnerabilities of `moderate` severity or higher; vulnerabilities already present on `main` and untouched by the PR are not flagged.
+
 `.github/workflows/ios-release.yml` owns the iOS release, a separate pipeline that runs only on manual dispatch (never on push or tag):
 
 - it re-runs the same `validate` gate before building, then builds and signs the iOS archive on `macos-26`
